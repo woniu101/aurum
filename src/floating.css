@@ -1,0 +1,71 @@
+/* Content determines native window height; each mode has no filler or empty footer rows. */
+.gold-peek { max-width: 100%; overflow: hidden; border: 1px solid var(--gold-line); border-radius: 12px; background: color-mix(in srgb, var(--surface) calc(var(--peek-opacity) * 100%), transparent); color: var(--text); font-variant-numeric: tabular-nums; }
+.peek-header { display: flex; align-items: center; gap: 3px; padding: 8px 9px 6px 12px; user-select: none; cursor: grab; }
+.peek-header.is-locked { cursor: default; }
+.peek-title { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--secondary); white-space: nowrap; margin-right: auto; }
+.peek-title > i { width: 5px; height: 5px; background: var(--gold); border-radius: 50%; }
+.float-modes { display: inline-flex; gap: 2px; padding: 2px; background: var(--bg); border: 1px solid var(--line-soft); border-radius: 7px; flex-shrink: 0; }
+.float-modes > button { font-size: 12px; padding: 4px 6px; line-height: 1.25; color: var(--muted); border-radius: 4px; white-space: nowrap; }
+.float-modes > button:hover { color: var(--text); }
+.float-modes > button.active { color: var(--gold-strong); background: var(--gold-bg); box-shadow: inset 0 0 0 1px var(--gold-line); }
+.peek-icon { display: inline-flex; align-items: center; justify-content: center; width: 25px; height: 25px; flex-shrink: 0; border-radius: 5px; color: var(--secondary); }
+.peek-icon:hover { color: var(--text); background: var(--surface-hover); }
+.peek-icon[aria-pressed="true"] { color: var(--gold); }
+.peek-content { padding: 5px 14px 0; }
+.peek-bank { display: flex; align-items: center; gap: 8px; padding: 0; font-size: 14px; color: var(--text); line-height: 21px; }
+.peek-bank > span { font-size: 13px; color: var(--muted); }
+.peek-bank:hover { color: var(--gold); }
+.peek-quote { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 5px; }
+.peek-quote > strong { font: 600 35px/1.15 "Segoe UI", sans-serif; letter-spacing: -.8px; font-variant-numeric: tabular-nums; }
+.peek-change { display: inline-flex; align-items: center; gap: 2px; font-size: 14px; font-weight: 500; }
+.peek-chart { height: 72px; margin-top: 3px; }
+.peek-range { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); line-height: 18px; }
+.peek-footer { display: flex; align-items: center; justify-content: space-between; gap: 5px; padding: 6px 10px 7px 14px; min-height: 34px; }
+.peek-footer > div { display: flex; gap: 3px; }
+.peek-time { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.peek-time > i { background: var(--negative); width: 4px; height: 4px; border-radius: 50%; }
+.peek-time.stale { color: var(--gold); }
+.peek-time.stale > i { background: var(--gold); }
+.peek-dual { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 12px; }
+.peek-dual > div + div { border-left: 1px solid var(--line); padding-left: 14px; }
+.peek-dual > div > span { display: flex; align-items: baseline; gap: 5px; font-size: 13px; color: var(--secondary); }
+.peek-dual small { font-size: 11px; color: var(--muted); }
+.peek-dual strong { display: block; margin-top: 4px; font: 600 29px/1.2 "Segoe UI", sans-serif; letter-spacing: -.5px; }
+.peek-spread { display: flex; align-items: baseline; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 12px; padding-top: 9px; border-top: 1px solid var(--line-soft); }
+.peek-spread b { color: var(--secondary); font-weight: 400; }
+.peek-alert { display: flex; align-items: center; gap: 6px; width: 100%; padding: 7px 0 2px; margin-top: 7px; border-top: 1px solid var(--line-soft); font-size: 12px; color: var(--gold); text-align: left; }
+.peek-alert > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.peek-alert small { margin-left: auto; }
+.peek-preview { background: var(--surface); margin: auto; box-shadow: 0 8px 24px #0002; }
+html.native-floating, html.native-floating body, html.native-floating #root { min-width: 0; min-height: 0; height: auto; overflow: hidden; background: transparent; }
+html.native-floating .gold-peek { border-radius: 12px; }
+.surface-preview { display: grid; place-items: center; padding: 20px 10px; border: 1px solid var(--line-soft); border-radius: 10px; background: var(--bg); }
+.surface-settings .setting-row { padding-top: 17px; padding-bottom: 17px; }
+.surface-settings .setting-row p { max-width: 290px; }
+.surface-shared p { font-size: 13px; color: var(--muted); line-height: 1.7; margin-top: 14px; }
+.surface-shared > .select-wrap { width: 100%; }
+.taskbar-design-preview { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 22px 12px; border-radius: 9px; background: var(--bg); }
+.taskbar-design-preview > span { font-size: 14px; color: var(--secondary); }
+.taskbar-design-preview > strong { font-size: 25px; color: var(--gold); }
+.taskbar-design-preview .change { font-size: 14px; }
+.taskbar-diagnostic { font-size: 13px; line-height: 1.7; padding: 10px 12px; background: var(--gold-bg); color: var(--secondary); border-radius: 6px; }
+.desktop-control { display: flex; align-items: center; gap: 2px; margin-bottom: 5px; }
+.desktop-control .nav-item { flex: 1; min-width: 0; width: auto; gap: 8px; padding: 12px 6px 12px 10px; margin: 0; font-size: 15px; }
+.desktop-control .tiny-state { font-size: 11px; padding: 0 3px; margin-left: auto; }
+.desktop-control .switch { flex-shrink: 0; width: 28px; height: 17px; margin-right: 2px; }
+.desktop-control .switch-thumb { width: 11px; height: 11px; transform: translateX(2px); }
+.desktop-control .switch[data-state="checked"] .switch-thumb { transform: translateX(13px); }
+@media (min-width: 931px) { .sidebar { width: 228px; } .workspace { margin-left: 228px; width: calc(100% - 228px); } }
+.demo-card { padding: 10px 9px; gap: 7px; margin-bottom: 10px; }
+.demo-card strong { font-size: 13px; line-height: 19px; }
+.demo-card span { font-size: 12px; line-height: 19px; margin-top: 2px; white-space: nowrap; letter-spacing: 0; }
+.modal:has(.surface-settings) { max-height: calc(100dvh - 40px); overflow-y: auto; }
+@media (max-width: 930px) { .desktop-control > .switch { display: none; } .desktop-control .nav-item { padding: 14px; justify-content: center; } }
+
+/* Same rail everywhere; reveal on scroll, near the page edge or over a scrollable panel. */
+* { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-thumb { background: transparent; border-radius: 5px; }
+.scroll-active, .scroll-active *, html.scroll-edge, .sidebar:hover, .modal:hover, .table-scroll:hover { scrollbar-color: var(--muted) transparent; }
+html.scroll-active::-webkit-scrollbar-thumb, .scroll-active ::-webkit-scrollbar-thumb, html.scroll-edge::-webkit-scrollbar-thumb, .sidebar:hover::-webkit-scrollbar-thumb, .modal:hover::-webkit-scrollbar-thumb, .table-scroll:hover::-webkit-scrollbar-thumb { background: var(--muted); }
+@media (forced-colors: active) { * { scrollbar-color: auto; } }

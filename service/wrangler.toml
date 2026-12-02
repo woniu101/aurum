@@ -1,0 +1,7 @@
+name = "aurum-market-api"
+main = "worker.ts"
+compatibility_date = "2026-12-02"
+
+[vars]
+# 部署前改为实际网页 origin；没有末尾斜杠，也不包含仓库子路径。
+ALLOWED_ORIGINS = "https://woniu101.github.io,http://localhost:1420,http://127.0.0.1:1420,http://localhost:4173,http://127.0.0.1:4173"

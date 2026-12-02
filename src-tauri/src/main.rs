@@ -1,0 +1,84 @@
+#![cfg_attr(target_os = "windows", windows_subsystem = "windows")]
+mod market;mod store;mod alerts;mod engine;mod notifications;mod menus;
+use std::sync::Arc;
+use tauri::{Emitter,Manager,State};
+use engine::{Engine,Snapshot};
+
+#[tauri::command] async fn snapshot(engine:State<'_,Arc<Engine>>)->Result<Snapshot,String> {Ok(engine.snapshot())}
+#[tauri::command] async fn set_setting(key:String,value:serde_json::Value,engine:State<'_,Arc<Engine>>,app:tauri::AppHandle)->Result<(),String>{engine.settings(key,value,&app)}
+#[tauri::command] async fn set_rules(rules:Vec<alerts::Rule>,engine:State<'_,Arc<Engine>>,app:tauri::AppHandle)->Result<(),String>{engine.rules(rules,&app)}
+#[tauri::command] fn refresh(engine:State<Arc<Engine>>){engine.wake.notify_waiters();}
+#[tauri::command] async fn acknowledge_alert(id:Option<String>,engine:State<'_,Arc<Engine>>,app:tauri::AppHandle)->Result<(),String>{engine.acknowledge(id,&app)}
+#[tauri::command] fn test_notification(app:tauri::AppHandle,sound:bool){notifications::dispatch(app,None,"这是一条测试通知，不代表价格触发。".into(),true,sound);}
+#[tauri::command] fn show_main(app:tauri::AppHandle,page:Option<String>,panel:Option<String>){if let Some(w)=app.get_webview_window("main"){let _=app.emit_to("main","navigate",serde_json::json!({"page":page.unwrap_or("overview".into()),"panel":panel}));let _=w.unminimize();let _=w.show();let _=w.set_focus();}}
+#[tauri::command] async fn fit_floating(window:tauri::Window,app:tauri::AppHandle,width:f64,height:f64)->Result<(),String>{
+    if window.label()!="floating" || !width.is_finite() || !height.is_finite() || !(112.0..=380.0).contains(&width) || !(40.0..=460.0).contains(&height){return Err("悬浮窗尺寸无效".into())}
+    if let Some(w)=app.get_webview_window("floating"){
+        w.set_size(tauri::LogicalSize::new(width,height)).map_err(|e|e.to_string())?;
+    }Ok(())
+}
+#[tauri::command] fn taskbar_status(engine:State<Arc<Engine>>)->serde_json::Value {
+    std::fs::read(engine.dir.join("taskbar-status.json")).ok().and_then(|s|serde_json::from_slice::<serde_json::Value>(&s).ok())
+        .filter(|s|s["updatedAt"].as_i64().is_some_and(|time|market::now()-time<5000))
+        .unwrap_or(serde_json::json!({"embedded":false,"message":"任务栏程序未运行"}))
+}
+fn main(){
+    tauri::Builder::default().plugin(tauri_plugin_notification::init())
+        .invoke_handler(tauri::generate_handler![snapshot,set_setting,set_rules,refresh,show_main,taskbar_status,fit_floating,acknowledge_alert,test_notification,menus::open_menu,menus::menu_context,menus::menu_action])
+        .setup(|app|{
+            let dir=std::env::var_os("AURUM_DATA_DIR").map(std::path::PathBuf::from).unwrap_or(app.path().app_data_dir()?);
+            let engine=Engine::open(dir).map_err(std::io::Error::other)?;
+            app.manage(engine.clone());app.manage(menus::MenuState::default());
+            use tauri::{menu::{Menu,MenuItem},tray::TrayIconBuilder};
+            let open=MenuItem::with_id(app,"open","打开 Aurum",true,None::<&str>)?;
+            let float=MenuItem::with_id(app,"float","切换悬浮窗",true,None::<&str>)?;
+            let quit=MenuItem::with_id(app,"quit","退出 Aurum",true,None::<&str>)?;
+            let menu=Menu::with_items(app,&[&open,&float,&quit])?;
+            let mut tray=TrayIconBuilder::new().tooltip("Aurum · 积存金工作台").on_menu_event(|app,event|{
+                match event.id.as_ref(){
+                    "open"=>show_main(app.clone(),None,None),
+                    "float"=>{let e=app.state::<Arc<Engine>>();let value=!e.snapshot().settings.get("floating").and_then(|v|v.as_bool()).unwrap_or(false);let _=e.settings("floating".into(),value.into(),app);},
+                    "quit"=>app.exit(0),_=>{}
+                }
+            }).on_tray_icon_event(move |tray,event|{
+                use tauri::tray::{TrayIconEvent,MouseButton,MouseButtonState};
+                if matches!(event,TrayIconEvent::DoubleClick{button:MouseButton::Left,..}){show_main(tray.app_handle().clone(),None,None);}
+                if matches!(event,TrayIconEvent::Click{button:MouseButton::Right,button_state:MouseButtonState::Up,..}){
+                    let app=tray.app_handle().clone();let tray=tray.clone();let fallback=menu.clone();
+                    tauri::async_runtime::spawn(async move{if menus::show(&app,"tray",None).is_err(){let _=tray.set_menu(Some(fallback));}});
+                }
+            });
+            if let Some(icon)=app.default_window_icon(){tray=tray.icon(icon.clone());}tray.build(app)?;
+            let saved=engine.snapshot();
+            engine.publish(app.handle());
+            if saved.settings.get("floating").and_then(|v|v.as_bool())==Some(true){let _=engine.floating(app.handle(),true);}
+            if saved.settings.get("taskbar").and_then(|v|v.as_bool())==Some(true){let _=engine.taskbar(app.handle(),true);}
+            engine.start(app.handle().clone());Ok(())
+        })
+        .on_window_event(|window,event|{
+            if window.label()=="context-menu" && matches!(event,tauri::WindowEvent::Focused(false)){let _=window.hide();}
+            if let tauri::WindowEvent::Resized(size)=event {
+                if window.label()=="floating"{round_floating(window);}
+                if size.width>0 && size.height>0 {if let Some(view)=window.app_handle().get_webview_window(window.label()){let webview:&tauri::Webview=view.as_ref();let _=webview.set_size(*size);}}
+            }
+            if let tauri::WindowEvent::CloseRequested{api,..}=event {api.prevent_close();let _=window.hide();if window.label()=="floating" {let app=window.app_handle();let e=app.state::<Arc<Engine>>();let _=e.settings("floating".into(),false.into(),app);}}
+        })
+        .build(tauri::generate_context!()).expect("无法启动 Aurum")
+        .run(|app,event|{if matches!(event,tauri::RunEvent::Exit){if let Some(e)=app.try_state::<Arc<Engine>>(){let _=std::fs::write(e.dir.join("taskbar.json"),r#"{"enabled":false}"#); // preserve preference, restore Explorer before exiting
+            if let Some(mut child)=e.helper.lock().unwrap().take(){for _ in 0..20{if child.try_wait().ok().flatten().is_some(){break}std::thread::sleep(std::time::Duration::from_millis(100));}}
+        }}});
+}
+
+// CSS rounds the content; the native region also removes rectangular WebView/frame corners on Windows 10.
+fn round_floating(window:&tauri::Window){
+    if let (Ok(Some(monitor)),Ok(position),Ok(size))=(window.current_monitor(),window.outer_position(),window.outer_size()){
+        let area=monitor.work_area();let x=position.x.clamp(area.position.x,area.position.x+(area.size.width.saturating_sub(size.width)) as i32);let y=position.y.clamp(area.position.y,area.position.y+(area.size.height.saturating_sub(size.height)) as i32);
+        if x!=position.x||y!=position.y{let _=window.set_position(tauri::PhysicalPosition::new(x,y));}
+    }
+    #[cfg(windows)]unsafe{
+        use windows_sys::Win32::{Foundation::RECT,Graphics::Gdi::{CreateRoundRectRgn,DeleteObject,SetWindowRgn},UI::{WindowsAndMessaging::GetClientRect,HiDpi::GetDpiForWindow}};
+        if let Ok(handle)=window.hwnd(){let hwnd=handle.0 as _;let mut r:RECT=std::mem::zeroed();GetClientRect(hwnd,&mut r);let radius=(20.*GetDpiForWindow(hwnd) as f64/96.).round() as i32;
+            let region=CreateRoundRectRgn(0,0,r.right+1,r.bottom+1,radius,radius);if SetWindowRgn(hwnd,region,1)==0{DeleteObject(region);}
+        }
+    }
+}
