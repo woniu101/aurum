@@ -2,6 +2,8 @@
 
 支持 Windows 桌面及电脑／手机网页的积存金行情工具。React + TypeScript + Vite + ECharts、Tauri 2 + Rust、SQLite，以及独立 Rust/Win32 任务栏程序。
 
+[打开在线版](https://woniu101.github.io/aurum/) · [部署与公网验证记录](docs/deployment-status.md)
+
 ## 使用
 
 双击安装包或发行目录中的 `aurum-desktop.exe`。发行版本已内嵌页面，不需要 Node、Vite 或终端。需要系统已安装 WebView2；安装包会检测运行环境。
@@ -46,7 +48,7 @@ npm run desktop:build
 
 分时转换按来源数组缓存；复用日期格式器；普通报价更新只推送变化字段，不重新传输历史图表。大历史缓存仅在变化时写入，tick 去重、建立时间索引并按小时清理过期数据。图表只在数据或尺寸实际变化时更新。
 
-网页使用 GitHub Pages + Cloudflare Workers 行情 API，无需自有服务器；仓库已含 Pages workflow 和 Worker 源码，需在自己的账号配置并发布。网页适配手机底部导航、日期范围选择器与区域横向表格，历史及偏好存于当前浏览器 IndexedDB。网页仅前台提醒，桌面仍由本机 Rust 后台监控。
+网页使用 GitHub Pages + Cloudflare Workers 行情 API，无需自有服务器；本仓库实例已发布，仓库同时提供 Pages workflow 和 Worker 源码用于自行部署。网页适配手机底部导航、日期范围选择器与区域横向表格，历史及偏好存于当前浏览器 IndexedDB。网页仅前台提醒，桌面仍由本机 Rust 后台监控。
 
 邮件与 Webhook 为后续扩展，当前不提供远程常驻监控；电脑休眠或程序退出后停止桌面采集，网页关闭或后台暂停监控。免费云服务有额度和 CPU 限制，默认 2 秒并不保证上游每两秒产生新价格。
 

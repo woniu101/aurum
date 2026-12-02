@@ -2,7 +2,7 @@
 
 采用 **GitHub Pages 静态前端 + Cloudflare Workers 行情 API**。无需购买 VPS，也无需自有域名；需要 GitHub 和 Cloudflare 账号。GitHub Pages 不能执行行情采集服务。
 
-当前交付的是可构建代码和发行包，尚未发布到你的账号。桌面程序仍由 Rust 直接采集，不依赖此 API。网页规则和缓存属于当前浏览器，不会自动同步桌面 SQLite。
+本仓库实例已发布，地址及验证结果见 [部署记录](deployment-status.md)。以下步骤用于重新部署或部署到其他账号。桌面程序仍由 Rust 直接采集，不依赖此 API。网页规则和缓存属于当前浏览器，不会自动同步桌面 SQLite。
 
 ## 本机体验
 
