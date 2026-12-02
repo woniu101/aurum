@@ -56,7 +56,12 @@ Copy-File "src-tauri/target/release/bundle/nsis/Aurum_${version}_x64-setup.exe.s
 & node (Join-Path $PSScriptRoot 'release-manifest.mjs')
 if ($LASTEXITCODE -ne 0) { throw 'Update manifest failed' }
 $fileNames = @($setupName,"$setupName.sig",'latest.json') + @($archives.Name)
-$hashes = foreach ($name in $fileNames) { $hash=Get-FileHash -LiteralPath (Join-Path $releaseRoot $name) -Algorithm SHA256; $hash.Hash.ToLowerInvariant() + '  ' + $name }
+$hashes = foreach ($name in $fileNames) {
+    $stream=[IO.File]::OpenRead((Join-Path $releaseRoot $name))
+    $algorithm=[Security.Cryptography.SHA256]::Create()
+    try { ([BitConverter]::ToString($algorithm.ComputeHash($stream))).Replace('-','').ToLowerInvariant() + '  ' + $name }
+    finally { $stream.Dispose(); $algorithm.Dispose() }
+}
 [IO.File]::WriteAllLines((Join-Path $releaseRoot 'SHA256SUMS.txt'),[string[]]$hashes,[Text.UTF8Encoding]::new($false))
 if ($CleanHistory) {
     $keep = @($portableName,'SHA256SUMS.txt') + $fileNames
