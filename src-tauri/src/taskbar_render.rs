@@ -59,8 +59,8 @@ mod tests {
                             bank: "广发",
                             sell: false,
                             price: "781.19",
-                            change: "+0.99%",
-                            direction: Some(1),
+                            change: if unread == 12 { "-0.99%" } else { "+0.99%" },
+                            direction: Some(if unread == 12 { -1 } else { 1 }),
                             compact: true,
                             light,
                             fresh: true,
@@ -491,7 +491,7 @@ impl Renderer {
         let points = if direction > 0 {
             [(2., 10.), (10., 2.), (2., 2.), (10., 2.), (10., 10.)]
         } else if direction < 0 {
-            [(2., 2.), (10., 10.), (2., 10.), (10., 10.), (10., 2.)]
+            [(10., 2.), (2., 10.), (2., 2.), (2., 10.), (10., 10.)]
         } else {
             [(2., 6.), (10., 6.), (7., 3.), (10., 6.), (7., 9.)]
         };
