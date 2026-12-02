@@ -83,7 +83,7 @@ export function FloatingCard({ native = false, onClose, onSettings, onExpand }: 
     </div>
     {dragError && <div className="peek-drag-error" role="alert">拖动失败，请重试或重新打开速览。</div>}
     <footer className="peek-footer"><span className={cn('peek-time', stale && 'stale')} title={'来源报价时间 ' + quoteClock(bank.timestamp)}>{stale ? <TriangleAlert size={13} /> : <Clock3 size={13} />}{stale ? '行情过期' : quoteClock(bank.timestamp)}</span>
-      {mode === 'price' ? <button className={cn('peek-mini-alert', unread.length > 0 && 'triggered')} aria-label={bank.name+' · '+summary.label} title={bank.name+' · '+summary.label+(last ? '\n'+last.message : '')} onClick={() => void showMain('alerts')}><ReminderIndicator summary={summary} size={15} showLabel/></button> : <div><button className="peek-icon" title="设置" aria-label="打开悬浮窗设置" onClick={onSettings}><Settings2 size={15} /></button><button className="peek-icon" title="打开完整走势" aria-label="打开完整走势" onClick={onExpand}><ArrowUpRight size={17} /></button></div>}
+      {mode === 'price' ? (summary.monitoring || summary.unread > 0) && <button className={cn('peek-mini-alert', unread.length > 0 && 'triggered')} aria-label={bank.name+' · '+summary.label} title={bank.name+' · '+summary.label+(last ? '\n'+last.message : '')} onClick={() => void showMain('alerts')}><ReminderIndicator summary={summary} size={15} showLabel/></button> : <div><button className="peek-icon" title="设置" aria-label="打开悬浮窗设置" onClick={onSettings}><Settings2 size={15} /></button><button className="peek-icon" title="打开完整走势" aria-label="打开完整走势" onClick={onExpand}><ArrowUpRight size={17} /></button></div>}
     </footer>
   </section>
 }

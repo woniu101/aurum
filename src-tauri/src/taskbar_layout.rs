@@ -14,7 +14,7 @@ pub fn layout(list_left:i32,list_right:i32,boundary:i32,width:i32,inset:i32,left
     #[test]fn refuses_insufficient_space(){assert!(layout(440,700,720,224,0,false).is_none());}
     #[test]fn alarm_collapses_width_and_keeps_the_right_edge(){
         let with=layout(440,1420,1468,compact_width(6,true),0,false).unwrap();let without=layout(440,1420,1468,compact_width(6,false),0,false).unwrap();
-        assert_eq!(with.quote_right,without.quote_right);assert_eq!(without.quote_left-with.quote_left,20);assert_eq!(compact_width(6,false),110);assert!(compact_width(7,false)>compact_width(6,false));
+        assert_eq!(with.quote_right,without.quote_right);assert_eq!(without.quote_left-with.quote_left,20);assert_eq!(compact_width(6,false),124);assert!(compact_width(7,false)>compact_width(6,false));
     }
 }
-pub fn compact_width(digits:usize,alert:bool)->i32{34+(digits.max(6).min(12) as i32*11+10).max(76)+if alert{20}else{0}}
+pub fn compact_width(digits:usize,alert:bool)->i32{48+(digits.max(6).min(12) as i32*11+10).max(76)+if alert{20}else{0}}

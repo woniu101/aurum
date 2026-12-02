@@ -4,6 +4,9 @@ use std::path::Path;
 
 pub struct Store(Connection, i64);
 impl Store {
+    pub fn backup(&self,path:&Path)->Result<(),String>{
+        self.0.execute("VACUUM INTO ?1",[path.to_string_lossy().as_ref()]).map_err(|_|"数据库备份失败，已停止更新".to_string())?;Ok(())
+    }
     pub fn open(path: &Path) -> Result<Self, String> {
         let db = Connection::open(path).map_err(|e|e.to_string())?;
         db.execute_batch("PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000;
@@ -43,6 +46,16 @@ impl Store {
 
 #[cfg(test)] mod tests {
     use super::*;
+    #[test] fn update_backup_preserves_preferences_and_refuses_to_overwrite() {
+        let db=Store::open(Path::new(":memory:")).unwrap();
+        db.set("settings",&serde_json::json!({"bank":"cgb","floating":true})).unwrap();
+        let path=std::env::temp_dir().join(format!("aurum-backup-{}-{}.sqlite3",std::process::id(),std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+        db.backup(&path).unwrap();
+        let backup=Connection::open(&path).unwrap();
+        let value:String=backup.query_row("SELECT value FROM kv WHERE key='settings'",[],|r|r.get(0)).unwrap();
+        assert_eq!(serde_json::from_str::<serde_json::Value>(&value).unwrap()["bank"],"cgb");
+        assert!(db.backup(&path).is_err());drop(backup);std::fs::remove_file(path).unwrap();
+    }
     #[test] fn ticks_deduplicate_and_bars_upsert() {
         let mut db=Store::open(Path::new(":memory:")).unwrap();let time=crate::market::now();
         let q=crate::market::Quote{bank_id:"cgb".into(),buy:779.,sell:775.5,previous:780.,sell_previous:776.5,timestamp:time,received_at:time};

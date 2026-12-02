@@ -19,12 +19,20 @@ fn delta(data:&Snapshot, previous:Option<&Snapshot>)->Value {
     patch.insert("updatedAt".into(),json!(data.updated_at));Value::Object(patch)
 }
 pub struct Engine {
+    pub updating: std::sync::atomic::AtomicBool,
     pub data:Mutex<Snapshot>,pub db:Mutex<Store>,pub tracker:Mutex<Tracker>,pub wake:tokio::sync::Notify,
     pub client:Client,pub dir:PathBuf,pub helper:Mutex<Option<std::process::Child>>,
     controls:Mutex<()>, publishing:Mutex<()>,
     last_sent:Mutex<Option<Snapshot>>,
 }
 impl Engine {
+    pub fn stop_helper(&self)->Result<(),String>{
+        self.updating.store(true,std::sync::atomic::Ordering::SeqCst);
+        std::fs::write(self.dir.join("taskbar.json"),r#"{"enabled":false}"#).map_err(|_|"无法停止任务栏程序")?;
+        let mut helper=self.helper.lock().unwrap();
+        if let Some(child)=helper.as_mut(){for _ in 0..30{if child.try_wait().map_err(|_|"无法检查任务栏程序")?.is_some(){*helper=None;return Ok(())}std::thread::sleep(std::time::Duration::from_millis(100));}return Err("任务栏程序尚未退出，请稍后重试更新".into())}
+        Ok(())
+    }
     pub fn open(dir:PathBuf)->Result<Arc<Self>,String> {
         std::fs::create_dir_all(&dir).map_err(|e|e.to_string())?;
         let db=Store::open(&dir.join("aurum.sqlite3"))?;
@@ -34,7 +42,7 @@ impl Engine {
         let tracker=db.get("alert_tracker").unwrap_or_default();
         data.settings=db.get("settings").unwrap_or_default();data.rules=db.get("rules").unwrap_or_default();
         for(id,_,_) in market::BANKS {let rows=db.load_bars(id)?;if !rows.is_empty(){data.bars.insert(id.into(),Arc::new(rows));}}
-        Ok(Arc::new(Self {data:Mutex::new(data),db:Mutex::new(db),tracker:Mutex::new(tracker),wake:tokio::sync::Notify::new(),client:Client::new()?,dir,helper:Mutex::new(None),controls:Mutex::new(()),publishing:Mutex::new(()),last_sent:Mutex::new(None)}))
+        Ok(Arc::new(Self {updating:std::sync::atomic::AtomicBool::new(false),data:Mutex::new(data),db:Mutex::new(db),tracker:Mutex::new(tracker),wake:tokio::sync::Notify::new(),client:Client::new()?,dir,helper:Mutex::new(None),controls:Mutex::new(()),publishing:Mutex::new(()),last_sent:Mutex::new(None)}))
     }
     pub fn snapshot(&self)->Snapshot { self.data.lock().unwrap().clone() }
     pub fn publish(&self,app:&tauri::AppHandle) {
@@ -54,7 +62,7 @@ impl Engine {
         let bank=data.settings.get("bank").and_then(Value::as_str).unwrap_or("cgb");
         let side=data.settings.get("side").and_then(Value::as_str).unwrap_or("buy");
         let q=data.quotes.get(bank);
-        let payload=json!({"bank":market::BANKS.iter().find(|b|b.0==bank).map(|b|b.1).unwrap_or("广发银行"),"side":side,"quote":q,"enabled":data.settings.get("taskbar").and_then(Value::as_bool).unwrap_or(false),"redUp":data.settings.get("redUp").and_then(Value::as_bool).unwrap_or(true),"theme":data.settings.get("taskbarTheme").and_then(Value::as_str).unwrap_or("auto"),"unread":data.events.iter().filter(|e|(e["bankId"].is_null()||e["bankId"]==bank)&&e["read"]!=true).count(),"monitoring":data.rules.iter().any(|r|r.enabled&&r.bank_id==bank),"error":data.errors.get(bank),"commandFile":self.dir.join("taskbar-command.json").to_string_lossy(),"align":data.settings.get("taskbarAlign").and_then(Value::as_str).unwrap_or("right"),"inset":data.settings.get("taskbarInset").and_then(Value::as_i64).unwrap_or(0),"layout":data.settings.get("taskbarLayout").and_then(Value::as_str).unwrap_or("compact"),"width":if data.settings.get("taskbarLayout").and_then(Value::as_str)==Some("standard"){data.settings.get("taskbarWidth").and_then(Value::as_i64).unwrap_or(240)}else{data.settings.get("taskbarCompactWidth").and_then(Value::as_i64).unwrap_or(176)}});
+        let payload=json!({"bank":market::BANKS.iter().find(|b|b.0==bank).map(|b|b.1).unwrap_or("广发银行"),"side":side,"quote":q,"enabled":!self.updating.load(std::sync::atomic::Ordering::SeqCst)&&data.settings.get("taskbar").and_then(Value::as_bool).unwrap_or(false),"redUp":data.settings.get("redUp").and_then(Value::as_bool).unwrap_or(true),"theme":data.settings.get("taskbarTheme").and_then(Value::as_str).unwrap_or("auto"),"unread":data.events.iter().filter(|e|(e["bankId"].is_null()||e["bankId"]==bank)&&e["read"]!=true).count(),"monitoring":data.rules.iter().any(|r|r.enabled&&r.bank_id==bank),"error":data.errors.get(bank),"commandFile":self.dir.join("taskbar-command.json").to_string_lossy(),"align":data.settings.get("taskbarAlign").and_then(Value::as_str).unwrap_or("right"),"inset":data.settings.get("taskbarInset").and_then(Value::as_i64).unwrap_or(0),"layout":data.settings.get("taskbarLayout").and_then(Value::as_str).unwrap_or("compact"),"width":if data.settings.get("taskbarLayout").and_then(Value::as_str)==Some("standard"){data.settings.get("taskbarWidth").and_then(Value::as_i64).unwrap_or(240)}else{data.settings.get("taskbarCompactWidth").and_then(Value::as_i64).unwrap_or(176)}});
         // Replace a closed temp file so the helper never observes a partially written document.
         let tmp=self.dir.join("taskbar.tmp");let dest=self.dir.join("taskbar.json");
         if std::fs::write(&tmp,payload.to_string()).is_ok() {let _=std::fs::rename(tmp,dest);}
@@ -62,12 +70,14 @@ impl Engine {
     }
     pub fn settings(&self,key:String,value:Value,app:&tauri::AppHandle)->Result<(),String> {
         let _guard=self.controls.lock().unwrap();
-        if !["bank","side","theme","compact","redUp","floating","taskbar","floatMode","floatLocked","opacity","silent","interval","taskbarAlign","taskbarInset","taskbarWidth","taskbarTheme","notifyDesktop","notifySound","taskbarLayout","taskbarCompactWidth","chartInteraction"].contains(&key.as_str()) {return Err("未知设置".into())}
+        if !["bank","side","theme","compact","redUp","floating","taskbar","floatMode","floatLocked","opacity","silent","interval","taskbarAlign","taskbarInset","taskbarWidth","taskbarTheme","notifyDesktop","notifySound","taskbarLayout","taskbarCompactWidth","chartInteraction","updateAutoCheck","updateLastCheck","updateSkipVersion"].contains(&key.as_str()) {return Err("未知设置".into())}
         match key.as_str() {
             "bank" if !market::BANKS.iter().any(|b|Some(b.0)==value.as_str())=>return Err("银行无效".into()),
             "side" if ![Some("buy"),Some("sell")].contains(&value.as_str())=>return Err("报价方向无效".into()),
             "interval" if ![Some("1"),Some("2"),Some("5"),Some("10"),Some("30")].contains(&value.as_str())=>return Err("刷新间隔无效".into()),
             "opacity" if !value.as_f64().is_some_and(|v|(70.0..=100.0).contains(&v))=>return Err("透明度无效".into()),
+            "updateLastCheck" if !value.as_i64().is_some_and(|v|v>=0)=>return Err("更新检查时间无效".into()),
+            "updateSkipVersion" if !value.as_str().is_some_and(|v|v.len()<=40&&v.chars().all(|c|c.is_ascii_alphanumeric()||c=='.'||c=='-'))=>return Err("跳过版本无效".into()),
             "chartInteraction" if ![Some("standard"),Some("mouse")].contains(&value.as_str())=>return Err("图表操作配置无效".into()),
             "taskbarLayout" if ![Some("compact"),Some("standard")].contains(&value.as_str())=>return Err("任务栏布局无效".into()),
             "taskbarCompactWidth" if !value.as_i64().is_some_and(|v|(152..=224).contains(&v))=>return Err("任务栏紧凑宽度无效".into()),
@@ -77,7 +87,7 @@ impl Engine {
             "taskbarAlign" if ![Some("left"),Some("right")].contains(&value.as_str())=>return Err("任务栏位置无效".into()),
             "taskbarInset" if !value.as_i64().is_some_and(|v|(0..=120).contains(&v))=>return Err("任务栏边距无效".into()),
             "taskbarWidth" if !value.as_i64().is_some_and(|v|(224..=280).contains(&v))=>return Err("任务栏宽度无效".into()),
-            "compact"|"redUp"|"floating"|"taskbar"|"silent"|"floatLocked"|"notifyDesktop"|"notifySound" if !value.is_boolean()=>return Err("开关设置无效".into()),
+            "compact"|"redUp"|"floating"|"taskbar"|"silent"|"floatLocked"|"notifyDesktop"|"notifySound"|"updateAutoCheck" if !value.is_boolean()=>return Err("开关设置无效".into()),
             _=>{}
         }
         let mut settings=self.data.lock().unwrap().settings.clone();settings.insert(key.clone(),value.clone());

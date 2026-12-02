@@ -16,25 +16,14 @@ foreach ($path in @($releaseRoot,$portable,(Join-Path $portable 'binaries'),$web
 function Copy-File([string]$source,[string]$destination) {
     Copy-Item -LiteralPath (Join-Path $root $source) -Destination $destination -Force
 }
-function Copy-Docs([string]$destination) {
-    $docs = Join-Path $destination 'docs'
-    New-Item -ItemType Directory -Path $docs -Force | Out-Null
-    foreach ($name in @('verification-1.0.md','web-deployment.md','deployment-status.md')) { Copy-File "docs/$name" $docs }
-}
 Copy-File 'src-tauri/target/release/Aurum.exe' (Join-Path $portable 'Aurum.exe')
 Copy-File 'src-tauri/binaries/AurumTaskbar.exe' (Join-Path $portable 'binaries/AurumTaskbar.exe')
-Copy-File 'docs/portable-guide.md' (Join-Path $portable 'README.md')
-Copy-Docs $portable
 foreach ($item in Get-ChildItem -LiteralPath (Join-Path $root 'dist-web')) { Copy-Item -LiteralPath $item.FullName -Destination $web -Recurse -Force }
-Copy-File 'docs/web-package.md' (Join-Path $web 'README.md')
-Copy-Docs $web
 foreach ($name in @('worker.ts','dev.mjs','worker.wrangler.toml')) { Copy-File "service/$name" (Join-Path $service 'service') }
 New-Item -ItemType Directory -Path (Join-Path $service 'service/pages') -Force | Out-Null
 Copy-Item -LiteralPath (Join-Path $root '.qa/pages-api') -Destination (Join-Path $service 'pages-api') -Recurse -Force
 $pagesConfig=(Get-Content -LiteralPath (Join-Path $root 'service/pages/wrangler.toml') -Raw).Replace('../../.qa/pages-api','../../pages-api')
 [IO.File]::WriteAllText((Join-Path $service 'service/pages/wrangler.toml'),$pagesConfig,[Text.UTF8Encoding]::new($false))
-Copy-File 'docs/service-package.md' (Join-Path $service 'README.md')
-Copy-Docs $service
 $servicePackage = @{name='aurum-market-service';version=$version;type='module';private=$true;scripts=@{'service:dev'='node --experimental-strip-types service/dev.mjs';'service:deploy'='npx wrangler@4 pages deploy ../../pages-api --project-name aurum-api --branch main --cwd service/pages';'service:deploy-worker'='npx wrangler@4 deploy --config service/worker.wrangler.toml'}} | ConvertTo-Json -Depth 4
 [IO.File]::WriteAllText((Join-Path $service 'package.json'),$servicePackage,[Text.UTF8Encoding]::new($false))
 $setupName = "Aurum-$version-Windows-x64-Setup.exe"
@@ -55,8 +44,18 @@ foreach ($archive in $archives) {
         }
     } finally { $zip.Dispose() }
 }
+$portableTarget=[IO.Path]::GetFullPath((Join-Path $releaseRoot $portableName))
+if (-not $portableTarget.StartsWith($releaseRoot+[IO.Path]::DirectorySeparatorChar,[StringComparison]::OrdinalIgnoreCase)) { throw 'Unsafe portable target' }
+if (Test-Path -LiteralPath $portableTarget) {
+    $all=@(Get-Item -LiteralPath $portableTarget)+@(Get-ChildItem -LiteralPath $portableTarget -Recurse -Force)
+    if (@($all | Where-Object { $_.Attributes -band [IO.FileAttributes]::ReparsePoint }).Count -gt 0) { throw 'Portable target contains links' }
+    Remove-Item -LiteralPath $portableTarget -Recurse -Force
+}
 Copy-Item -LiteralPath $portable -Destination $releaseRoot -Recurse -Force
-$fileNames = @($setupName) + @($archives.Name)
+Copy-File "src-tauri/target/release/bundle/nsis/Aurum_${version}_x64-setup.exe.sig" (Join-Path $releaseRoot "$setupName.sig")
+& node (Join-Path $PSScriptRoot 'release-manifest.mjs')
+if ($LASTEXITCODE -ne 0) { throw 'Update manifest failed' }
+$fileNames = @($setupName,"$setupName.sig",'latest.json') + @($archives.Name)
 $hashes = foreach ($name in $fileNames) { $hash=Get-FileHash -LiteralPath (Join-Path $releaseRoot $name) -Algorithm SHA256; $hash.Hash.ToLowerInvariant() + '  ' + $name }
 [IO.File]::WriteAllLines((Join-Path $releaseRoot 'SHA256SUMS.txt'),[string[]]$hashes,[Text.UTF8Encoding]::new($false))
 if ($CleanHistory) {

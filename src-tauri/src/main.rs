@@ -1,5 +1,5 @@
 #![cfg_attr(target_os = "windows", windows_subsystem = "windows")]
-mod market;mod store;mod alerts;mod engine;mod notifications;mod menus;
+mod updates;mod market;mod store;mod alerts;mod engine;mod notifications;mod menus;
 use std::sync::Arc;
 use tauri::{Emitter,Manager,State};
 use engine::{Engine,Snapshot};
@@ -28,8 +28,8 @@ use engine::{Engine,Snapshot};
         .unwrap_or(serde_json::json!({"embedded":false,"message":"任务栏程序未运行"}))
 }
 fn main(){
-    tauri::Builder::default().plugin(tauri_plugin_notification::init())
-        .invoke_handler(tauri::generate_handler![snapshot,set_setting,set_rules,refresh,show_main,taskbar_status,fit_floating,begin_floating_drag,acknowledge_alert,test_notification,menus::open_menu,menus::menu_context,menus::menu_action])
+    tauri::Builder::default().plugin(tauri_plugin_notification::init()).plugin(tauri_plugin_updater::Builder::new().build()).manage(updates::Updates::default())
+        .invoke_handler(tauri::generate_handler![updates::update_check,updates::update_download,updates::update_install,updates::update_open_download,snapshot,set_setting,set_rules,refresh,show_main,taskbar_status,fit_floating,begin_floating_drag,acknowledge_alert,test_notification,menus::open_menu,menus::menu_context,menus::menu_action])
         .setup(|app|{
             let dir=std::env::var_os("AURUM_DATA_DIR").map(std::path::PathBuf::from).unwrap_or(app.path().app_data_dir()?);
             let engine=Engine::open(dir).map_err(std::io::Error::other)?;

@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  release:
+    types: [published]
 permissions:
   contents: read
   pages: write
@@ -29,6 +31,10 @@ jobs:
         env:
           VITE_MARKET_API_URL: ${{ vars.AURUM_API_URL }}
           VITE_MARKET_API_FALLBACKS: ${{ vars.AURUM_API_FALLBACKS }}
+      - name: Preserve the published stable update channel
+        run: node scripts/resolve-updates.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist-web

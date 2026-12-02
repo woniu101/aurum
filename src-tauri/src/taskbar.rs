@@ -114,13 +114,16 @@ mod native {
             let unread=self.value["unread"].as_u64().unwrap_or(0)>0;let monitored=self.value["monitoring"]==true;let compact=self.value["layout"]!="standard";
             let alert=unread||monitored;let logical_height=rect.bottom as f64/scale;let split=px(logical_height*0.34);
             if compact{
-                let mark=bank.chars().next().unwrap_or('金').to_string();
-                let bank_size=px(15_f64.min(logical_height/2.-2.));
-                text_box(dc,&mark,px(3.),px(28.),0,rect.bottom/2,bank_size,600,0xffffff);
-                text_box(dc,if sell{"赎"}else{"买"},px(3.),px(28.),rect.bottom/2,rect.bottom,bank_size,600,0xffffff);
+                // A bank seal identifies the institution; a separate neutral label identifies the quote side.
+                let short=if bank.starts_with("工商"){"工行".to_string()}else{bank.chars().take(2).collect::<String>()};
+                let seal_height=px(24_f64.min(logical_height-4.));let top=(rect.bottom-seal_height)/2;
+                let pen=CreatePen(PS_SOLID,px(1.).max(1),0xffffff);let old_pen=SelectObject(dc,pen as _);let old_brush=SelectObject(dc,GetStockObject(NULL_BRUSH));
+                RoundRect(dc,px(2.),top,px(29.),top+seal_height,px(5.),px(5.));SelectObject(dc,old_pen);SelectObject(dc,old_brush);DeleteObject(pen as _);
+                text_box(dc,&short,px(5.),px(29.),top,top+seal_height,px(11.),500,0xffffff);
+                text_box(dc,if sell{"赎"}else{"买"},px(32.),px(45.),0,rect.bottom,px(12.),500,0xffffff);
                 let right=rect.right-px(if alert{19.}else{3.});
-                text_box(dc,&change,px(31.),right,0,split+px(1.),px(12_f64.min(logical_height*0.3)),600,0xffffff);
-                text_box(dc,&value,px(31.),right,split,rect.bottom,px(22_f64.min(logical_height*0.55)),600,0xffffff);
+                text_box(dc,&change,px(45.),right,0,split+px(1.),px(12_f64.min(logical_height*0.3)),600,0xffffff);
+                text_box(dc,&value,px(45.),right,split,rect.bottom,px(22_f64.min(logical_height*0.55)),600,0xffffff);
             }else{
                 text(dc,&context,px(2.),px(59.),rect.bottom,px(14.),500,0xffffff);
                 text(dc,&value,px(62.),px(145.),rect.bottom,px(20.),600,0xffffff);
@@ -129,7 +132,7 @@ mod native {
             if alert{bell(dc,rect.right-px(9.),rect.bottom/2,scale*1.35,unread);}GdiFlush();
             let pixels=std::slice::from_raw_parts_mut(bits as *mut u8,(rect.right*rect.bottom*4) as usize);
             for (i,p) in pixels.chunks_exact_mut(4).enumerate(){
-                let x=i as i32%rect.right;let y=i as i32/rect.right;let color=if alert&&x>=rect.right-px(17.){amber}else if compact{if x<px(29.){amber}else if y<split{change_color}else if self.fresh{foreground}else{amber}}else if x<px(62.){secondary}else if x<px(149.){if self.fresh{foreground}else{amber}}else{change_color};
+                let x=i as i32%rect.right;let y=i as i32/rect.right;let color=if alert&&x>=rect.right-px(17.){if unread{amber}else{secondary}}else if compact{if x<px(30.){amber}else if x<px(44.){secondary}else if y<split{change_color}else if self.fresh{foreground}else{amber}}else if x<px(62.){secondary}else if x<px(149.){if self.fresh{foreground}else{amber}}else{change_color};
                 let a=p[0].max(p[1]).max(p[2]) as u32;
                 p[0]=(((color>>16)&255)*a/255) as u8;p[1]=(((color>>8)&255)*a/255) as u8;p[2]=((color&255)*a/255) as u8;p[3]=a.max(1) as u8;
             }

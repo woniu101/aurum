@@ -6,6 +6,8 @@ import { CanvasRenderer } from 'echarts/renderers'
 import { CircleHelp, Minus, Plus, RotateCcw, Radio } from 'lucide-react'
 import type { EChartsCoreOption } from 'echarts/core'
 import { Select } from './ui'
+import { useCompactViewport } from '../useCompactViewport'
+import { extremaMarks } from '../chartGeometry'
 import { BANKS, history, intraday, fiveDay, aggregateBars, money } from '../data'
 import type { Bank, PriceSide, Period, AlertRule } from '../data'
 
@@ -13,6 +15,9 @@ echarts.use([LineChart, CandlestickChart, GridComponent, TooltipComponent, MarkL
 type Option = EChartsCoreOption & { xAxis?: any; series?: any; dataZoom?: any }
 export const Chart = memo(function Chart({ option, className = '', label, viewKey = '', compact = false, interaction = 'standard', onInteractionChange, fit = false }: { interaction?: 'standard'|'mouse'; onInteractionChange?: (value: 'standard'|'mouse') => void; fit?: boolean; option: EChartsCoreOption; className?: string; label: string; viewKey?: string; compact?: boolean }) {
   const container = useRef<HTMLDivElement>(null), active = useRef(false), profile = useRef(interaction), ticksRef = useRef<() => void>(() => {})
+  const small = useCompactViewport(), mobile = small && !compact && document.documentElement.dataset.platform === 'web'
+  const mobileRef = useRef(mobile); mobileRef.current = mobile
+  const [point, setPoint] = useState<{time:string;value:string} | null>(null)
   const [height, setHeight] = useState<number>()
   profile.current = interaction
   const element = useRef<HTMLDivElement>(null), instance = useRef<echarts.ECharts | null>(null)
@@ -46,7 +51,8 @@ export const Chart = memo(function Chart({ option, className = '', label, viewKe
       const value = Array.isArray(raw) ? raw[1] : raw
       const pixel = chart.convertToPixel({ xAxisIndex: 0, yAxisIndex: 0 }, [index, value]) as number[]
       if (pixel?.every(Number.isFinite)) chart.dispatchAction({ type: 'updateAxisPointer', x: pixel[0], y: pixel[1] })
-      chart.dispatchAction({ type: 'showTip', seriesIndex, dataIndex: index })
+      if (mobileRef.current) { setPoint({time: labels()[index], value: Array.isArray(raw) ? `开 ${money(raw[0])} · 收 ${money(raw[1])} · 低 ${money(raw[2])} · 高 ${money(raw[3])}` : `${money(Number(raw))} 元/克`}); chart.dispatchAction({type:'hideTip'}) }
+      else chart.dispatchAction({ type: 'showTip', seriesIndex, dataIndex: index })
     }
     const zoom = (factor: number) => {
       const z = (chart.getOption().dataZoom as any[])?.[0]
@@ -57,7 +63,7 @@ export const Chart = memo(function Chart({ option, className = '', label, viewKe
     }
     zoomRef.current = zoom
     resetRef.current = () => {
-      pinned.current = null; selected.current = -1; browsing.current = false; setInspecting(false)
+      pinned.current = null; selected.current = -1; browsing.current = false; setInspecting(false); setPoint(null)
       chart.setOption({ tooltip: { triggerOn: 'none' } })
       chart.dispatchAction({ type: 'dataZoom', start: 0, end: 100 }, { silent: true }); updateTicks()
       browsing.current = false; setInspecting(false); chart.dispatchAction({ type: 'hideTip' })
@@ -108,6 +114,18 @@ export const Chart = memo(function Chart({ option, className = '', label, viewKe
     const wheel = (e: WheelEvent) => { if (((profile.current === 'mouse' && active.current) || e.ctrlKey || e.shiftKey) && latest.current.dataZoom?.length) e.preventDefault() }
     const node = element.current
     const blur = (e: FocusEvent) => { if (!container.current?.contains(e.relatedTarget as Node)) { active.current = false; applyInteraction() } }
+    let touch: {x:number;y:number;inspect:boolean} | null = null, hold: ReturnType<typeof setTimeout> | undefined
+    const touchShow = (event: PointerEvent) => {
+      const rect=node.getBoundingClientRect(), x=event.clientX-rect.left, y=event.clientY-rect.top
+      if (!chart.containPixel('grid',[x,y])) return
+      const index=Math.round(chart.convertFromPixel({xAxisIndex:0},x) as number)
+      if (valid(index)) { pinned.current=labels()[index]; setInspecting(true); show(index) }
+    }
+    const pointerDown = (event:PointerEvent) => { if (!mobileRef.current || event.pointerType==='mouse') return; touch={x:event.clientX,y:event.clientY,inspect:false};hold=setTimeout(()=>{if(touch){touch.inspect=true;touchShow(event)}},300) }
+    const pointerMove = (event:PointerEvent) => { if(!touch)return; const dx=Math.abs(event.clientX-touch.x),dy=Math.abs(event.clientY-touch.y);if(dy>dx&&dy>6){clearTimeout(hold);touch=null;return}if(dx>6){clearTimeout(hold);touch.inspect=true;touchShow(event)} }
+    const pointerUp = (event:PointerEvent) => {clearTimeout(hold);if(touch)touchShow(event);touch=null}
+    const pointerCancel = () => {clearTimeout(hold);touch=null}
+    node.addEventListener('pointerdown',pointerDown);node.addEventListener('pointermove',pointerMove);node.addEventListener('pointerup',pointerUp);node.addEventListener('pointercancel',pointerCancel)
     node.addEventListener('blur', blur)
     node.addEventListener('keydown', keydown); node.addEventListener('wheel', wheel, { passive: false })
     const observer = new ResizeObserver(() => {
@@ -118,7 +136,7 @@ export const Chart = memo(function Chart({ option, className = '', label, viewKe
       })
     })
     observer.observe(node)
-    return () => { node.removeEventListener('blur', blur); node.removeEventListener('keydown', keydown); node.removeEventListener('wheel', wheel); cancelAnimationFrame(frame); observer.disconnect(); chart.dispose(); instance.current = null }
+    return () => { pointerCancel();node.removeEventListener('pointerdown',pointerDown);node.removeEventListener('pointermove',pointerMove);node.removeEventListener('pointerup',pointerUp);node.removeEventListener('pointercancel',pointerCancel);node.removeEventListener('blur', blur); node.removeEventListener('keydown', keydown); node.removeEventListener('wheel', wheel); cancelAnimationFrame(frame); observer.disconnect(); chart.dispose(); instance.current = null }
   }, [])
   useEffect(() => {
     const chart = instance.current
@@ -127,25 +145,25 @@ export const Chart = memo(function Chart({ option, className = '', label, viewKe
     const same = previousKey.current === viewKey
     const oldZoom = same && browsing.current ? (chart.getOption().dataZoom as any[])?.[0] : null
     const newLabels = next.xAxis?.data ?? []
-    let zooms = next.dataZoom?.map((z: any) => z.type === 'inside' ? { ...z, zoomOnMouseWheel: interaction === 'mouse' ? active.current : 'ctrl', moveOnMouseWheel: interaction === 'mouse' ? false : 'shift' } : z)
+    let zooms = next.dataZoom?.map((z: any) => z.type === 'inside' ? { ...z, zoomOnMouseWheel: interaction === 'mouse' ? active.current : 'ctrl', moveOnMouseWheel: interaction === 'mouse' ? false : 'shift', ...(mobile ? {disabled:true} : {}) } : mobile ? {...z,show:false} : z)
     if (oldZoom && zooms?.length) {
       const first = newLabels.indexOf(oldLabels[oldZoom.startValue]), last = newLabels.indexOf(oldLabels[oldZoom.endValue])
       zooms = zooms.map((z: any) => first >= 0 && last >= first ? { ...z, startValue: first, endValue: last, start: undefined, end: undefined } : { ...z, start: oldZoom.start, end: oldZoom.end })
     }
-    if (!same) { pinned.current = null; browsing.current = false; selected.current = -1; setInspecting(false) }
+    if (!same) { setPoint(null); pinned.current = null; browsing.current = false; selected.current = -1; setInspecting(false) }
     latest.current = next; previousKey.current = viewKey
-    chart.setOption({ ...next, dataZoom: zooms, axisPointer: { triggerOn: 'none' }, tooltip: { ...(next.tooltip as object), triggerOn: 'none' } }, { notMerge: true, lazyUpdate: false })
+    chart.setOption({ ...next, ...(mobile ? {grid:{left:12,right:55,top:34,bottom:38}, yAxis:{...(next.yAxis as object),axisLabel:{...((next.yAxis as any)?.axisLabel||{}),fontSize:12,margin:8}}, xAxis:{...next.xAxis,axisLabel:{...next.xAxis?.axisLabel,fontSize:12,margin:12}}} : {}), dataZoom: zooms, axisPointer: { triggerOn: 'none' }, tooltip: { ...(next.tooltip as object), show: !mobile, triggerOn: 'none' } }, { notMerge: true, lazyUpdate: false })
     ticksRef.current()
     if (pinned.current) {
       const index = newLabels.indexOf(pinned.current)
-      if (index >= 0) { selected.current = index; const seriesIndex = next.series?.findIndex((s: any) => s.data?.[index] != null) ?? -1; if (seriesIndex >= 0) chart.dispatchAction({ type: 'showTip', seriesIndex, dataIndex: index }) }
+      if (index >= 0) { selected.current = index; const seriesIndex = next.series?.findIndex((s: any) => s.data?.[index] != null) ?? -1; if (seriesIndex >= 0 && !mobile) chart.dispatchAction({ type: 'showTip', seriesIndex, dataIndex: index }) }
       else { pinned.current = null; setInspecting(browsing.current); chart.setOption({ tooltip: { triggerOn: 'none' } }) }
     }
-  }, [option, viewKey, interaction])
+  }, [option, viewKey, interaction, mobile])
   useEffect(() => {
     if (!fit) { setHeight(undefined); return }
     let frame = 0
-    const measure = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => { if (container.current) setHeight(window.innerWidth < 768 ? 330 : Math.max(260, Math.min(620, window.innerHeight - container.current.getBoundingClientRect().top - 44))) }) }
+    const measure = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => { if (container.current) setHeight(window.innerWidth < 768 ? 300 : Math.max(260, Math.min(620, window.innerHeight - container.current.getBoundingClientRect().top - 44))) }) }
     const observer = new ResizeObserver(measure)
     container.current?.closest('.price-panel')?.querySelectorAll('.quote-overview,.chart-toolbar,.panel-heading').forEach(node => observer.observe(node))
     window.addEventListener('resize', measure); measure()
@@ -154,6 +172,7 @@ export const Chart = memo(function Chart({ option, className = '', label, viewKe
   const series = (option.series ?? []) as { data?: unknown[] }[]
   const empty = !series.some(s => s.data?.some(value => value !== null && value !== undefined))
   return <div ref={container} className={'chart ' + className} role="region" aria-label={label} style={{ position: 'relative', height }}>
+    {mobile && <div className="chart-point-readout" aria-live="polite"><span>{point?.time || '点击曲线查看点位'}</span>{point && <strong>{point.value}</strong>}{inspecting && <button onClick={()=>resetRef.current()}>实时</button>}</div>}
     {!compact && <div className="chart-navigation">{onInteractionChange && <Select label="图表操作配置" value={interaction} onChange={v => onInteractionChange(v as 'standard'|'mouse')} options={[{value:'standard',label:'鼠标＋键盘'},{value:'mouse',label:'纯鼠标'}]} />}<span className="chart-navigation-spacer"/><button title="缩小（－）" aria-label="缩小图表" onClick={() => zoomRef.current(1.4)}><Minus size={15} /></button><button title="放大（＋）" aria-label="放大图表" onClick={() => zoomRef.current(.7)}><Plus size={15} /></button><button title="重置视图（R）" aria-label="重置图表" onClick={() => resetRef.current()}><RotateCcw size={14} /></button><button title="操作说明" aria-label="图表操作说明" aria-expanded={help} onClick={() => setHelp(v => !v)}><CircleHelp size={15} /></button>{inspecting && <button className="chart-live" onClick={() => resetRef.current()}><Radio size={12} />返回实时</button>}</div>}
     <div className="chart-stage"><div ref={element} className="chart-canvas" tabIndex={0} aria-label={label + '；左右键查看数据，R重置，Esc取消固定'} style={{ width: '100%', height: '100%', touchAction: 'pan-y' }} />
     {compact && inspecting && <button className="chart-live" onClick={() => resetRef.current()}>返回实时</button>}
@@ -198,7 +217,7 @@ export function priceOption(bank: Bank, side: PriceSide, period: Period, theme: 
   const alertLines = rules.filter(r => r.enabled && r.bankId === bank.id && r.side === side).map(r => ({ yAxis: r.value, name: '提醒', lineStyle: { color: c.gold, type: 'dashed' }, label: { formatter: `提醒 ${money(r.value)}`, color: c.gold, position: 'insideEndTop' } }))
   const series = isCandles
     ? [{ name: period === 'weekly' ? '周 K' : period === 'monthly' ? '月 K' : '日 K', type: 'candlestick', data: daily.map(r => [r.open, r.close, r.low, r.high]), itemStyle: { color: c.red, color0: c.green, borderColor: c.red, borderColor0: c.green }, barMaxWidth: 16, markLine: { symbol: 'none', data: alertLines } }]
-    : [{ name: side === 'buy' ? '买入价' : '赎回价', type: 'line', data: prices, smooth: false, symbol: 'circle', symbolSize: 6, showSymbol: false, connectNulls: false, lineStyle: { color: c.gold, width: 2 }, itemStyle: { color: c.gold }, areaStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: theme === 'dark' ? 'rgba(214,180,120,.17)' : 'rgba(165,119,50,.13)' }, { offset: 1, color: 'rgba(214,180,120,0)' }]) }, markPoint: { symbol: 'circle', symbolSize: 7, data: [{ type: 'max', name: '最高' }, { type: 'min', name: '最低' }], itemStyle: { color: c.gold }, label: { color: c.tooltip, fontSize: 14, fontWeight: 600, backgroundColor: c.surface, borderColor: c.gold, borderWidth: 1, borderRadius: 5, padding: [5, 8], position: 'top', formatter: (p: { name: string; value: number }) => `${p.name} ${money(p.value)}`, distance: 13 } }, markLine: { silent: true, symbol: 'none', lineStyle: { color: c.text, width: 1, opacity: 0.45, type: 'dashed' }, label: { show: false }, data: [...(Number.isFinite(reference) ? [{ yAxis: reference }] : []), ...alertLines] }, markArea: { silent: true, itemStyle: { color: theme === 'dark' ? '#8d96a615' : '#71809512' }, label: { color: c.text, fontSize: 13, position: 'insideTop' }, data: isToday ? today.gaps.map(g => [{ name: '时段间隔', xAxis: Math.max(0, g.index - 1) }, { xAxis: g.index + 1 }]) : [] } }]
+    : [{ name: side === 'buy' ? '买入价' : '赎回价', type: 'line', data: prices, smooth: false, symbol: 'circle', symbolSize: 6, showSymbol: false, connectNulls: false, lineStyle: { color: c.gold, width: 2 }, itemStyle: { color: c.gold }, areaStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: theme === 'dark' ? 'rgba(214,180,120,.17)' : 'rgba(165,119,50,.13)' }, { offset: 1, color: 'rgba(214,180,120,0)' }]) }, markPoint: { symbol: 'circle', symbolSize: 7, data: extremaMarks(prices), itemStyle: { color: c.gold }, label: { color: c.tooltip, fontSize: 14, fontWeight: 600, backgroundColor: c.surface, borderColor: c.gold, borderWidth: 1, borderRadius: 5, padding: [5, 8], position: 'top', formatter: (p: { name: string; value: number }) => `${p.name} ${money(p.value)}`, distance: 13 } }, markLine: { silent: true, symbol: 'none', lineStyle: { color: c.text, width: 1, opacity: 0.45, type: 'dashed' }, label: { show: false }, data: [...(Number.isFinite(reference) ? [{ yAxis: reference }] : []), ...alertLines] }, markArea: { silent: true, itemStyle: { color: theme === 'dark' ? '#8d96a615' : '#71809512' }, label: { color: c.text, fontSize: 13, position: 'insideTop' }, data: isToday ? today.gaps.map(g => [{ name: '时段间隔', xAxis: Math.max(0, g.index - 1) }, { xAxis: g.index + 1 }]) : [] } }]
   if (showMA) series.push({ name: isCandles ? 'MA5' : '均线', type: 'line', data: average, smooth: true, symbol: 'none', lineStyle: { color: theme === 'dark' ? '#8e9cab' : '#8795a5', width: 1, type: 'dashed' }, itemStyle: { color: c.text } } as never)
   return {
     animation: false,

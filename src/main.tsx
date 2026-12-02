@@ -8,9 +8,11 @@ import './desktop-v04.css'
 import './desktop-v05.css'
 import './desktop-v1.css'
 import './mobile.css'
+import './updates.css'
 import { initialize, desktop } from './market'
 
 document.documentElement.dataset.platform = desktop ? 'desktop' : 'web'
+if (!desktop) history.scrollRestoration = 'manual'
 if (new URLSearchParams(location.search).get('window') === 'floating') document.documentElement.classList.add('native-floating')
 const menuWindow = new URLSearchParams(location.search).get('window') === 'menu'
 if (menuWindow) document.documentElement.classList.add('native-menu')
