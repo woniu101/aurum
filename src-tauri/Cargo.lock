@@ -210,6 +210,7 @@ name = "aurum-desktop"
 version = "1.0.0"
 dependencies = [
  "chrono",
+ "png",
  "reqwest 0.12.28",
  "rusqlite",
  "serde",
@@ -219,6 +220,8 @@ dependencies = [
  "tauri-plugin-notification",
  "tauri-plugin-updater",
  "tokio",
+ "windows",
+ "windows-numerics",
  "windows-sys 0.59.0",
 ]
 

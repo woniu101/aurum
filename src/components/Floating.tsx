@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, MouseEvent } from 'react'
-import { ArrowDownLeft, ArrowUpRight, Bell, LockKeyhole, LockKeyholeOpen, Settings2, X, Check, MoreHorizontal, Clock3, TriangleAlert, Minus } from 'lucide-react'
+import { ArrowDownLeft, ArrowUpRight, LockKeyhole, LockKeyholeOpen, Settings2, X, Check, MoreHorizontal, Clock3, TriangleAlert, Minus } from 'lucide-react'
 import { invoke } from '@tauri-apps/api/core'
 import { BANKS, changeFor, intraday, money, quoteClock, signed, sideLabel, shanghaiDate } from '../data'
 import type { BankId, PriceSide } from '../data'
@@ -9,7 +9,7 @@ import { alertDistance } from '../alertState'
 import { Chart, chartColors, priceTooltip } from './Chart'
 import { cn } from './ui'
 import { reminderSummary } from '../reminderState'
-import { ReminderIndicator } from './ReminderIndicator'
+import { ReminderIndicator, ReminderBell } from './ReminderIndicator'
 
 export type FloatMode = 'micro' | 'price' | 'dual' | 'chart'
 export const FLOAT_WIDTH = { micro: 136, price: 240, dual: 290, chart: 340 }
@@ -79,11 +79,11 @@ export function FloatingCard({ native = false, onClose, onSettings, onExpand }: 
       {mode === 'dual' ? <div className="peek-dual peek-movable" onMouseDown={drag}><div><span>买入价</span><strong>{money(bank.buy)}</strong></div><div><span>赎回价</span><strong>{money(bank.sell)}</strong></div></div> : <div className="peek-quote peek-movable" onMouseDown={drag}><strong>{money(bank[side])}</strong><span className={cn('peek-change', change >= 0 ? 'up' : 'down')}>{change >= 0 ? <ArrowUpRight size={13} /> : <ArrowDownLeft size={13} />}{signed(change)}%</span></div>}
       {mode === 'chart' && <><Chart compact viewKey={bank.id + ':' + side} option={option} className="peek-chart" label={bank.name + '当天分时走势'} /><div className="peek-range"><span>低 {money(prices.length ? Math.min(...prices) : NaN)}</span><span>高 {money(prices.length ? Math.max(...prices) : NaN)}</span></div></>}
       {mode === 'dual' && <div className="peek-spread"><span>价差 {money(bank.buy - bank.sell)} 元/克</span><span className={change >= 0 ? 'up' : 'down'}>{signed(change)}%</span></div>}
-      {mode !== 'price' && (last || nearest) && <div className={cn('peek-alert', last && 'triggered')}><button onClick={() => void showMain('alerts')}><Bell size={13} /><span>{last ? last.message : (nearest!.side === 'buy' ? '买' : '赎') + (nearest!.direction === 'below' ? '≤' : '≥') + money(nearest!.value) + ' · ' + (stale ? '等待有效行情' : alertDistance(nearest!))}</span></button>{last && <button title="标记该条已读" aria-label="标记提醒已读" onClick={() => void acknowledgeAlert(last.id)}><Check size={14} /></button>}</div>}
+      {mode !== 'price' && (last || nearest) && <div className={cn('peek-alert', last && 'triggered')}><button onClick={() => void showMain('alerts')}><ReminderBell size={13} unread={Boolean(last)}/><span>{last ? last.message : (nearest!.side === 'buy' ? '买' : '赎') + (nearest!.direction === 'below' ? '≤' : '≥') + money(nearest!.value) + ' · ' + (stale ? '等待有效行情' : alertDistance(nearest!))}</span></button>{last && <button title="标记该条已读" aria-label="标记提醒已读" onClick={() => void acknowledgeAlert(last.id)}><Check size={14} /></button>}</div>}
     </div>
     {dragError && <div className="peek-drag-error" role="alert">拖动失败，请重试或重新打开速览。</div>}
     <footer className="peek-footer"><span className={cn('peek-time', stale && 'stale')} title={'来源报价时间 ' + quoteClock(bank.timestamp)}>{stale ? <TriangleAlert size={13} /> : <Clock3 size={13} />}{stale ? '行情过期' : quoteClock(bank.timestamp)}</span>
-      {mode === 'price' ? (summary.monitoring || summary.unread > 0) && <button className={cn('peek-mini-alert', unread.length > 0 && 'triggered')} aria-label={bank.name+' · '+summary.label} title={bank.name+' · '+summary.label+(last ? '\n'+last.message : '')} onClick={() => void showMain('alerts')}><ReminderIndicator summary={summary} size={15} showLabel/></button> : <div><button className="peek-icon" title="设置" aria-label="打开悬浮窗设置" onClick={onSettings}><Settings2 size={15} /></button><button className="peek-icon" title="打开完整走势" aria-label="打开完整走势" onClick={onExpand}><ArrowUpRight size={17} /></button></div>}
+      {mode === 'price' ? (summary.monitoring || summary.unread > 0) && <button className={cn('peek-mini-alert', unread.length > 0 && 'triggered')} aria-label={bank.name+' · '+summary.label} title={bank.name+' · '+summary.label+(last ? '\n'+last.message : '')} onClick={() => void showMain('alerts')}><ReminderIndicator summary={summary} size={18}/></button> : <div><button className="peek-icon" title="设置" aria-label="打开悬浮窗设置" onClick={onSettings}><Settings2 size={15} /></button><button className="peek-icon" title="打开完整走势" aria-label="打开完整走势" onClick={onExpand}><ArrowUpRight size={17} /></button></div>}
     </footer>
   </section>
 }

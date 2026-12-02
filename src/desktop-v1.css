@@ -1,16 +1,12 @@
 /* Release surfaces: shared reminder vocabulary and antialiased floating edges. */
 :root { --notice-success: #25876c; --notice-error: #c94b59; }
 :root[data-theme="dark"] { --notice-success: #62bda3; --notice-error: #f08080; }
-.unread-badge { display: inline-flex; flex: none; align-items: center; justify-content: center; min-width: 16px; color: var(--gold-strong); font: 600 13px/20px "Segoe UI",sans-serif; font-variant-numeric: tabular-nums; }
-.nav-item > .unread-badge { margin-left: auto; }
 .reminder-indicator { display: inline-flex; align-items: center; gap: 5px; position: relative; color: var(--secondary); font-size: 12px; line-height: 19px; }
 .reminder-indicator > svg { flex: none; }
 .reminder-indicator[data-state="unread"] { color: var(--gold-strong); }
-.notification-button .reminder-indicator > .unread-badge { position: static; }
 .topbar-actions .notification-button { width: auto; min-width: 36px; padding: 5px 8px; border-radius: 9px; }
-.notification-button:has([data-state="unread"]) { background: var(--gold-bg); }
+.notification-button:has([data-state="unread"]) { background: transparent; }
 .reminder-indicator { gap: 6px; min-height: 20px; }
-.peek-mini-alert .unread-badge { height: 18px; min-width: 18px; line-height: 18px; }
 .notification-test-block { margin: 0 20px 20px; }
 .notification-test-row { margin: 0 !important; border-bottom: 0; gap: 18px; }
 .notification-test-row > .button { flex: none; min-width: 114px; justify-content: center; }
@@ -35,7 +31,32 @@ html.native-floating .gold-peek { background-clip: padding-box; }
 .gold-peek.is-locked .peek-header, .gold-peek.is-locked .peek-movable, .peek-mode-micro.is-locked { cursor: default; }
 .peek-drag-error { padding: 4px 12px; color: var(--notice-error); font-size: 12px; }
 .taskbar-design-preview { gap: 5px; }
-.taskbar-design-preview > .reminder-indicator .unread-badge { display: none; }
+.reminder-symbol { position:relative; display:inline-grid; place-items:center; flex:none; width:calc(var(--bell-size) + 12px); height:calc(var(--bell-size) + 12px); --counter-cutout:var(--surface); }
+.reminder-symbol > svg { display:block; }
+.reminder-counter { position:absolute; top:0; right:0; display:flex; align-items:center; justify-content:center; height:15px; min-width:15px; padding:0 3px; border-radius:10px; background:#dec18b; color:#231c11; box-shadow:0 0 0 2px var(--counter-cutout); font:650 10px/15px "Segoe UI",sans-serif; font-variant-numeric:tabular-nums; }
+:root[data-theme="light"] .reminder-counter { background:#b48a43; color:#fff; }
+.reminder-counter[data-wide="true"] { right:-2px; }
+.topbar-actions .notification-button { padding:0; width:36px; height:36px; }
+.peek-mini-alert { display:inline-flex; align-items:center; justify-content:center; height:28px; min-height:28px; padding:0; background:none!important; }
+.peek-mini-alert .reminder-symbol { width:27px; height:27px; }
+.peek-mini-alert .reminder-counter { min-width:12px; height:12px; font-size:9px; line-height:12px; padding:0 2px; box-shadow:0 0 0 1.5px var(--counter-cutout); }
+.peek-mode-price .peek-footer { min-height:32px; }
+.taskbar-bank-badge { flex-direction:column; gap:0; width:28px; min-width:28px; line-height:17px; text-align:center; }
+.taskbar-bank-badge b,.taskbar-bank-badge small { display:block; height:auto; padding:0; border:0; border-radius:0; font-size:13px; line-height:17px; font-weight:500; }
+.taskbar-bank-badge b { color:var(--gold-strong); }
+.taskbar-bank-badge small { color:var(--secondary); font-weight:400; }
+.taskbar-design-preview .reminder-symbol { width:24px; height:30px; }
+.taskbar-design-preview .reminder-counter { top:0; min-width:12px; height:12px; font-size:9px; line-height:12px; padding:0 2px; box-shadow:0 0 0 1.5px var(--counter-cutout); }
+.taskbar-design-preview .reminder-symbol { --counter-cutout:var(--bg); }
+.taskbar-design-preview.stacked .taskbar-values { width:max-content; }
+.taskbar-design-preview.stacked .reminder-symbol { margin-left:-4px; }
+.taskbar-design-preview.stacked .taskbar-values .change { font-size:11px; line-height:13px; }
+.nav-item > .reminder-indicator { margin-left:-6px; margin-right:-6px; }
+.mobile-navigation .reminder-indicator { height:24px; }
+.mobile-navigation .reminder-symbol { height:28px; }
+.alert-event > svg { color:var(--secondary); }
+.alert-event.unread > svg { color:var(--gold-strong); }
+
 @media (max-width: 767px) {
   .notification-test-block { margin-left: 16px; margin-right: 16px; }
   html[data-platform="web"] .toast { bottom: calc(75px + env(safe-area-inset-bottom)); }

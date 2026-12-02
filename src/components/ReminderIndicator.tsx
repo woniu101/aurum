@@ -1,13 +1,16 @@
-import { Bell } from 'lucide-react'
+import type { CSSProperties } from 'react'
 import type { ReminderSummary } from '../reminderState'
+import { BELL_BODY, BELL_CLAPPER, unreadLabel } from '../reminderGlyph'
 
-export function UnreadBadge({ count }: { count: number }) {
-  return count > 0 ? <span className="unread-badge" aria-hidden="true">{count > 99 ? '99+' : count}</span> : null
+export function ReminderBell({unread=false,size=22}:{unread?:boolean;size?:number}) {
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={BELL_BODY} fill={unread?'currentColor':'none'}/><path d={BELL_CLAPPER}/></svg>
 }
-export function ReminderIndicator({ summary, size = 18, showLabel = false }: { summary: ReminderSummary; size?: number; showLabel?: boolean }) {
+export function ReminderIndicator({ summary, size = 22, showLabel = false }: { summary: ReminderSummary; size?: number; showLabel?: boolean }) {
   return <span className="reminder-indicator" data-state={summary.unread ? 'unread' : summary.monitoring ? 'monitoring' : 'idle'}>
-    <Bell size={size} strokeWidth={1.8}/>
-    <UnreadBadge count={summary.unread}/>
+    <span className="reminder-symbol" style={{'--bell-size':`${size}px`} as CSSProperties} aria-hidden="true">
+      <ReminderBell size={size} unread={summary.unread>0}/>
+      {summary.unread>0&&<span className="reminder-counter" data-wide={summary.unread>9}>{unreadLabel(summary.unread)}</span>}
+    </span>
     {showLabel && !summary.unread && summary.state !== 'idle' && <span>{summary.label}</span>}
   </span>
 }

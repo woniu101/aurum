@@ -33,13 +33,6 @@
 .update-nudge > button:not(.icon-button) { text-align:left; }
 .update-nudge strong { display:block; font-size:15px; }
 .update-nudge span { display:flex; align-items:center; gap:6px; font-size:13px; color:var(--secondary); margin-top:5px; }
-.taskbar-bank-badge { flex-direction:row; align-items:center; gap:3px; }
-.taskbar-bank-badge b { display:flex; align-items:center; justify-content:center; min-width:30px; height:28px; padding:0 3px; border:1px solid currentColor; border-radius:6px; font-size:12px; font-weight:500; }
-.taskbar-bank-badge small { font-size:12px; font-weight:500; }
-.peek-mini-alert .reminder-indicator { gap:5px; line-height:20px; min-height:20px; }
-.peek-mini-alert { display:inline-flex; align-items:center; min-height:22px; background:none!important; }
-.peek-mini-alert:not(.triggered) { color:var(--secondary); }
-.peek-mini-alert .unread-badge { height:auto; min-width:12px; padding:0; line-height:20px; border-radius:0; background:none; }
 .session-note { display:block; }
 .session-note summary { display:flex; align-items:center; gap:6px; cursor:pointer; list-style:none; }
 .session-note summary::-webkit-details-marker { display:none; }
