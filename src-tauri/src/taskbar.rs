@@ -97,7 +97,7 @@ mod native {
             self.placed=RECT{left:layout.list_left-host_rect.left,right:layout.list_right-host_rect.left,..self.original};
             if !same(&rect,&self.placed){MoveWindow(self.list,self.placed.left,self.placed.top,self.placed.right-self.placed.left,height,1);dirty=true;}
             let desired=RECT{left:layout.quote_left,top:host_rect.top+self.original.top,right:layout.quote_right,bottom:host_rect.top+self.original.bottom};
-            if !same(&relative(self.child,self.shell),&desired){MoveWindow(self.child,desired.left,desired.top,width,height,1);dirty=true;}
+            if !same(&relative(self.child,self.shell),&desired){MoveWindow(self.child,desired.left,desired.top,width,height,0);dirty=true; /* redraw is queued after layout measurement */}
             SetWindowPos(self.child,HWND_TOP,0,0,0,0,SWP_NOMOVE|SWP_NOSIZE|SWP_NOACTIVATE);
             ShowWindow(self.child,SW_SHOWNOACTIVATE);if dirty{InvalidateRect(self.child,null(),0);}
             if dirty{
