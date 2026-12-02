@@ -28,6 +28,7 @@ jobs:
       - run: npm run web:build
         env:
           VITE_MARKET_API_URL: ${{ vars.AURUM_API_URL }}
+          VITE_MARKET_API_FALLBACKS: ${{ vars.AURUM_API_FALLBACKS }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist-web

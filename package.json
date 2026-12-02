@@ -1,23 +1,29 @@
 {
-  "name": "aurum-gold-workbench",
+  "name": "aurum",
   "private": true,
-  "version": "0.5.1",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "build": "tsc -b && vite build",
+    "build": "npm run check:version && tsc -b && vite build",
     "preview": "vite preview --host 127.0.0.1",
     "desktop:build-helper": "node scripts/build-helper.mjs",
     "desktop:dev": "npm run desktop:build-helper && tauri dev",
     "desktop:build": "npm run desktop:build-helper && tauri build",
-    "check:rust": "cargo test --manifest-path src-tauri/Cargo.toml --bin aurum-desktop --bin aurum-taskbar",
+    "check:rust": "npm run desktop:build-helper && cargo test --manifest-path src-tauri/Cargo.toml --bin aurum-desktop --bin aurum-taskbar --locked",
     "check:live": "cargo run --manifest-path src-tauri/Cargo.toml --bin quote-probe",
     "web:dev": "vite --host 127.0.0.1 --mode web",
-    "web:build": "tsc -b && vite build --mode web",
+    "web:build": "npm run check:version && tsc -b && vite build --mode web",
     "web:preview": "vite preview --host 127.0.0.1 --mode web",
     "service:dev": "node --experimental-strip-types service/dev.mjs",
-    "service:deploy": "npx wrangler@4 deploy --config service/wrangler.toml",
-    "check:web": "tsc -p tsconfig.service.json && node --experimental-strip-types --test tests/*.test.mjs"
+    "service:deploy": "npm run service:deploy-pages",
+    "check:web": "npm run check:version && tsc -p tsconfig.service.json && node --experimental-strip-types --test tests/*.test.mjs",
+    "version:sync": "node scripts/sync-version.mjs",
+    "check:version": "node scripts/sync-version.mjs --check",
+    "release:package": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package-release.ps1",
+    "service:build-pages": "node scripts/build-pages-api.mjs",
+    "service:deploy-pages": "npm run service:build-pages && npx wrangler@4 pages deploy ../../.qa/pages-api --project-name aurum-api --branch main --cwd service/pages",
+    "service:deploy-worker": "npx wrangler@4 deploy --config service/worker.wrangler.toml"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.15",
@@ -46,6 +52,7 @@
     "@vitejs/plugin-react": "^5.1.1",
     "tailwindcss": "^4.1.17",
     "typescript": "~5.9.3",
-    "vite": "^7.2.4"
+    "vite": "^7.2.4",
+    "esbuild": "0.28.2"
   }
 }

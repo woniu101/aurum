@@ -9,13 +9,18 @@ use engine::{Engine,Snapshot};
 #[tauri::command] async fn set_rules(rules:Vec<alerts::Rule>,engine:State<'_,Arc<Engine>>,app:tauri::AppHandle)->Result<(),String>{engine.rules(rules,&app)}
 #[tauri::command] fn refresh(engine:State<Arc<Engine>>){engine.wake.notify_waiters();}
 #[tauri::command] async fn acknowledge_alert(id:Option<String>,engine:State<'_,Arc<Engine>>,app:tauri::AppHandle)->Result<(),String>{engine.acknowledge(id,&app)}
-#[tauri::command] fn test_notification(app:tauri::AppHandle,sound:bool){notifications::dispatch(app,None,"这是一条测试通知，不代表价格触发。".into(),true,sound);}
+#[tauri::command] async fn test_notification(app:tauri::AppHandle,sound:bool)->Result<String,String>{notifications::test(app,sound).await}
 #[tauri::command] fn show_main(app:tauri::AppHandle,page:Option<String>,panel:Option<String>){if let Some(w)=app.get_webview_window("main"){let _=app.emit_to("main","navigate",serde_json::json!({"page":page.unwrap_or("overview".into()),"panel":panel}));let _=w.unminimize();let _=w.show();let _=w.set_focus();}}
 #[tauri::command] async fn fit_floating(window:tauri::Window,app:tauri::AppHandle,width:f64,height:f64)->Result<(),String>{
     if window.label()!="floating" || !width.is_finite() || !height.is_finite() || !(112.0..=380.0).contains(&width) || !(40.0..=460.0).contains(&height){return Err("悬浮窗尺寸无效".into())}
     if let Some(w)=app.get_webview_window("floating"){
         w.set_size(tauri::LogicalSize::new(width,height)).map_err(|e|e.to_string())?;
     }Ok(())
+}
+#[tauri::command] async fn begin_floating_drag(window:tauri::Window,engine:State<'_,Arc<Engine>>)->Result<(),String>{
+    if window.label()!="floating"{return Err("仅金价速览可调用拖动".into())}
+    if engine.snapshot().settings.get("floatLocked").and_then(serde_json::Value::as_bool).unwrap_or(false){return Err("位置已锁定，请先解锁".into())}
+    window.start_dragging().map_err(|e|e.to_string())
 }
 #[tauri::command] fn taskbar_status(engine:State<Arc<Engine>>)->serde_json::Value {
     std::fs::read(engine.dir.join("taskbar-status.json")).ok().and_then(|s|serde_json::from_slice::<serde_json::Value>(&s).ok())
@@ -24,7 +29,7 @@ use engine::{Engine,Snapshot};
 }
 fn main(){
     tauri::Builder::default().plugin(tauri_plugin_notification::init())
-        .invoke_handler(tauri::generate_handler![snapshot,set_setting,set_rules,refresh,show_main,taskbar_status,fit_floating,acknowledge_alert,test_notification,menus::open_menu,menus::menu_context,menus::menu_action])
+        .invoke_handler(tauri::generate_handler![snapshot,set_setting,set_rules,refresh,show_main,taskbar_status,fit_floating,begin_floating_drag,acknowledge_alert,test_notification,menus::open_menu,menus::menu_context,menus::menu_action])
         .setup(|app|{
             let dir=std::env::var_os("AURUM_DATA_DIR").map(std::path::PathBuf::from).unwrap_or(app.path().app_data_dir()?);
             let engine=Engine::open(dir).map_err(std::io::Error::other)?;
@@ -57,6 +62,7 @@ fn main(){
         })
         .on_window_event(|window,event|{
             if window.label()=="context-menu" && matches!(event,tauri::WindowEvent::Focused(false)){let _=window.hide();}
+            if window.label()=="floating" && matches!(event,tauri::WindowEvent::ScaleFactorChanged{..}){round_floating(window);}
             if let tauri::WindowEvent::Resized(size)=event {
                 if window.label()=="floating"{round_floating(window);}
                 if size.width>0 && size.height>0 {if let Some(view)=window.app_handle().get_webview_window(window.label()){let webview:&tauri::Webview=view.as_ref();let _=webview.set_size(*size);}}
@@ -69,7 +75,8 @@ fn main(){
         }}});
 }
 
-// CSS rounds the content; the native region also removes rectangular WebView/frame corners on Windows 10.
+// CSS content is inset 2 logical pixels. The larger native guard stays outside its
+// antialiased edge, while still removing WebView/frame corner remnants on Windows 10.
 fn round_floating(window:&tauri::Window){
     if let (Ok(Some(monitor)),Ok(position),Ok(size))=(window.current_monitor(),window.outer_position(),window.outer_size()){
         let area=monitor.work_area();let x=position.x.clamp(area.position.x,area.position.x+(area.size.width.saturating_sub(size.width)) as i32);let y=position.y.clamp(area.position.y,area.position.y+(area.size.height.saturating_sub(size.height)) as i32);
@@ -77,7 +84,7 @@ fn round_floating(window:&tauri::Window){
     }
     #[cfg(windows)]unsafe{
         use windows_sys::Win32::{Foundation::RECT,Graphics::Gdi::{CreateRoundRectRgn,DeleteObject,SetWindowRgn},UI::{WindowsAndMessaging::GetClientRect,HiDpi::GetDpiForWindow}};
-        if let Ok(handle)=window.hwnd(){let hwnd=handle.0 as _;let mut r:RECT=std::mem::zeroed();GetClientRect(hwnd,&mut r);let radius=(20.*GetDpiForWindow(hwnd) as f64/96.).round() as i32;
+        if let Ok(handle)=window.hwnd(){let hwnd=handle.0 as _;let mut r:RECT=std::mem::zeroed();GetClientRect(hwnd,&mut r);let radius=(16.*GetDpiForWindow(hwnd) as f64/96.).round() as i32;
             let region=CreateRoundRectRgn(0,0,r.right+1,r.bottom+1,radius,radius);if SetWindowRgn(hwnd,region,1)==0{DeleteObject(region);}
         }
     }

@@ -14,6 +14,17 @@ impl NotificationChannel for Sound{
         Ok(())
     }
 }
+pub async fn test(app:AppHandle,sound:bool)->Result<String,String>{
+    tauri::async_runtime::spawn_blocking(move||{
+        let mut results=vec![];let mut failed=false;
+        let mut channels:Vec<Box<dyn NotificationChannel>>=vec![Box::new(Desktop(app))];
+        if sound{channels.push(Box::new(Sound))}
+        for channel in channels{results.push(match channel.deliver("Aurum 通知测试","这是一条测试通知，不代表价格触发。"){
+            Ok(())=>format!("{}已提交",channel.name()),Err(e)=>{failed=true;format!("{}失败：{e}",channel.name())}
+        });}
+        let result=results.join(" · ");if failed{Err(result)}else{Ok(format!("{result}；实际显示与声音受系统设置影响。"))}
+    }).await.map_err(|e|e.to_string())?
+}
 pub fn dispatch(app:AppHandle,id:Option<String>,body:String,desktop:bool,sound:bool){
     tauri::async_runtime::spawn_blocking(move||{
         let mut results=vec![];

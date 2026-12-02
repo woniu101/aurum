@@ -1,13 +1,14 @@
 # Aurum 行情 API
 
-`worker.ts` 是 Cloudflare Workers 入口；`dev.mjs` 用相同代码提供本机 HTTP 网关。仅允许六家银行和固定京东公开行情路由，不需要银行登录信息。
+默认入口为 <https://aurum-api.pages.dev>，通过 Cloudflare Pages Functions 提供报价、分时、五日与历史数据。
 
-在完整项目根目录运行 `npm run service:dev` / `npm run service:deploy`。若仅使用此服务 ZIP，安装 Node.js 22.18+ 后，在本目录运行：
+在项目根目录：
 
 ```sh
-node --experimental-strip-types dev.mjs
-# 修改 wrangler.toml 的 ALLOWED_ORIGINS 后部署：
-npx wrangler@4 deploy --config wrangler.toml
+npm run service:dev
+npm run service:deploy
 ```
 
-本机默认端口 8787。公网部署、CORS、免费额度、网页配置及提醒边界见 [部署说明](web-deployment.md)（源码项目内为 `docs/web-deployment.md`）。服务不执行用户提醒，也不存储用户规则；实时接口缓存不是持续采集历史数据库。
+开发服务使用 `worker.ts`；Pages 由 `pages.ts` 复用同一网关，并打包为 `_worker.js`。配置在 `pages/wrangler.toml`。独立 Worker 是可选目标 `npm run service:deploy-worker`，使用 `worker.wrangler.toml`。
+
+服务不保存用户规则，不执行远程提醒；缓存只共享已完成 JSON，不复用其他请求创建的异步任务。部署步骤见 [网页部署](../docs/web-deployment.md)。

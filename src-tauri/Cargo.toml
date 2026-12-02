@@ -1,6 +1,6 @@
 [package]
 name = "aurum-desktop"
-version = "0.5.1"
+version = "1.0.0"
 edition = "2021"
 default-run = "aurum-desktop"
 
@@ -28,6 +28,3 @@ path = "src/taskbar.rs"
 name = "quote-probe"
 path = "src/probe.rs"
 
-# Keep dependencies fully optimized while making desktop UI iterations practical.
-[profile.release.package.aurum-desktop]
-opt-level = 0

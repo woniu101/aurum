@@ -1,0 +1,74 @@
+/* Mobile is a compact quote workspace, with the same readable price hierarchy. */
+.web-mobile-brand,.date-short,.add-alert-short { display: none; }
+.market-meta { display: inline-flex; align-items: center; gap: 12px; }
+.settings-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.settings-grid > *, .web-connection, .connection-advanced { min-width: 0; }
+.connection-status { display: flex; gap: 10px; align-items: flex-start; margin: 16px 20px 0; padding: 14px; border: 1px solid var(--line); border-radius: 9px; background: var(--bg); }
+.connection-status > svg { flex: none; margin-top: 2px; color: var(--gold); }
+.connection-status > div { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.connection-status strong { font-size: 15px; font-weight: 500; }
+.connection-status span { font-size: 14px; color: var(--secondary); line-height: 1.65; overflow-wrap: anywhere; }
+.connection-status small { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.connection-status[data-state="connected"] > svg { color: var(--notice-success); }
+.connection-report { margin: 12px 20px 0; font-size: 14px; line-height: 1.7; overflow-wrap: anywhere; }
+.connection-report[data-kind="success"] { color: var(--notice-success); }
+.connection-report[data-kind="error"] { color: var(--notice-error); }
+.connection-advanced { margin: 20px; padding-top: 14px; border-top: 1px solid var(--line-soft); }
+.connection-advanced summary { color: var(--secondary); font-size: 14px; cursor: pointer; padding: 4px 0; }
+.connection-advanced > input { display: block; width: 100%; min-width: 0; padding: 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--bg); font-size: 15px; }
+.connection-advanced .web-connection-actions { margin-left: 0; margin-right: 0; }
+.connection-advanced > p { color: var(--muted); font-size: 13px; line-height: 1.7; }
+.web-connection-actions { flex-wrap: wrap; }
+.service-status-banner { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; margin-bottom: 16px; background: var(--surface); border: 1px solid var(--gold-line); border-radius: 10px; }
+.service-status-banner > svg { flex: none; color: var(--gold); margin-top: 3px; }
+.service-status-banner > div:first-of-type { min-width: 0; flex: 1; }
+.service-status-banner strong { font-size: 14px; font-weight: 500; }
+.service-status-banner p { font-size: 13px; color: var(--secondary); line-height: 1.65; margin: 4px 0 0; }
+.service-status-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.service-status-actions > button { display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 5px 8px; font-size: 13px; color: var(--gold-strong); border-radius: 6px; background: var(--gold-bg); }
+@media (min-width:768px) and (max-width:1150px) { .settings-grid { grid-template-columns: minmax(0,1fr); } }
+@media (max-width:767px) {
+  html[data-platform="web"] { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  html[data-platform="web"] .workspace { min-width: 0; }
+  html[data-platform="web"] .topbar { position: sticky; top: 0; z-index: 35; display: flex; flex-wrap: nowrap; gap: 12px; height: 56px; min-height: 56px; padding: 8px 16px; background: var(--bg); }
+  html[data-platform="web"] .web-mobile-brand { display: inline-flex; align-items: center; gap: 7px; color: var(--text); font-size: 14px; letter-spacing: 1.5px; }
+  html[data-platform="web"] .topbar-actions { width: auto; margin-left: auto; gap: 10px; }
+  html[data-platform="web"] .topbar .demo-badge { display: none; }
+  html[data-platform="web"] .topbar-actions .icon-button { width: 34px; height: 34px; }
+  html[data-platform="web"] .topbar-actions .notification-button { display: inline-flex; }
+  html[data-platform="web"] .main-content { padding: 16px 14px 0; }
+  html[data-platform="web"] .page-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
+  html[data-platform="web"] .page-heading h1 { font-size: 24px; line-height: 1.4; }
+  html[data-platform="web"] .page-heading p { display: none; }
+  html[data-platform="web"] .page-actions { width: auto; margin-left: auto; gap: 10px; align-items: center; }
+  html[data-platform="web"] .page-actions .date-label { font-size: 14px; gap: 5px; }
+  html[data-platform="web"] .date-label > svg { width: 15px; height: 15px; }
+  html[data-platform="web"] .date-label .date-long { display: none; }
+  html[data-platform="web"] .date-label .date-short { display: inline; color: inherit; margin: 0; }
+  html[data-platform="web"] .add-alert-label { display: none; }
+  html[data-platform="web"] .add-alert-short { display: inline; }
+  html[data-platform="web"] .page-actions .button { min-height: 36px; padding: 6px 9px; gap: 4px; font-size: 14px; }
+  html[data-platform="web"] .market-status { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 8px; margin-bottom: 12px; }
+  html[data-platform="web"] .market-status > div:first-child { display: flex; min-width: 0; gap: 6px; font-size: 13px; }
+  html[data-platform="web"] .market-status > div:first-child > strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 500; }
+  html[data-platform="web"] .market-state-icon { width: 16px; height: 16px; flex: none; }
+  html[data-platform="web"] .market-meta { display: none; }
+  html[data-platform="web"] .market-status > div:last-child { display: flex; align-items: center; gap: 3px; white-space: nowrap; }
+  html[data-platform="web"] .market-status .muted-text { font-size: 12px; }
+  html[data-platform="web"] .bank-grid { gap: 10px; margin-bottom: 14px; }
+  html[data-platform="web"] .bank-card { min-height: 124px; padding: 12px; }
+  html[data-platform="web"] .bank-card-heading { font-size: 14px; gap: 6px; }
+  html[data-platform="web"] .bank-card .bank-mark-small { width: 23px; height: 23px; }
+  html[data-platform="web"] .bank-card-value { margin-top: 8px; font-size: 28px; line-height: 1.25; }
+  html[data-platform="web"] .bank-card-footer { display: flex; flex-wrap: nowrap; align-items: center; gap: 5px; margin-top: 4px; }
+  html[data-platform="web"] .bank-card-footer .sparkline { width: 65px; height: 24px; }
+  html[data-platform="web"] .bank-card .change { font-size: 13px; }
+  html[data-platform="web"] .quote-source-time { margin-top: 3px; font-size: 12px; }
+  html[data-platform="web"] .settings-grid { grid-template-columns: minmax(0,1fr); gap: 14px; }
+  html[data-platform="web"] .settings-grid .web-connection { order: -1; }
+  html[data-platform="web"] .service-status-banner { display: grid; grid-template-columns: 18px minmax(0,1fr); padding: 12px; gap: 8px; margin-bottom: 12px; }
+  html[data-platform="web"] .service-status-actions { grid-column: 2; }
+  html[data-platform="web"] .service-status-banner p { font-size: 13px; }
+  html[data-platform="web"] input, html[data-platform="web"] textarea, html[data-platform="web"] select { font-size: 16px; }
+  html[data-platform="web"] .mobile-navigation { z-index: 45; }
+}

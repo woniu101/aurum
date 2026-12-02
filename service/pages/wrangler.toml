@@ -1,0 +1,6 @@
+name = "aurum-api"
+pages_build_output_dir = "../../.qa/pages-api"
+compatibility_date = "2026-12-02"
+
+[vars]
+ALLOWED_ORIGINS = "https://woniu101.github.io,http://localhost:1420,http://127.0.0.1:1420,http://localhost:4173,http://127.0.0.1:4173"

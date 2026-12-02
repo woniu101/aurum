@@ -10,7 +10,8 @@ export interface AlertEvent { id?: string; time: number; sourceTime?: number; ru
 export interface MarketSnapshot {
   quotes: Record<string, Quote>; trends: Record<string, { time: string; price: number }[]>;
   bars: Record<string, HistoryRow[]>; errors: Record<string, string>; rules: AlertRule[];
-  settings: Record<string, unknown>; events: AlertEvent[]; updatedAt: number
+  settings: Record<string, unknown>; events: AlertEvent[]; updatedAt: number;
+  connection?: { endpoint: string; lastSuccess: number }
 }
 export const desktop = isTauri()
 let state: MarketSnapshot = { quotes: {}, trends: {}, bars: {}, errors: {}, rules: [], settings: {}, events: [], updatedAt: 0 }
@@ -25,7 +26,6 @@ export async function initialize() {
   let ready = false
   await listen<Partial<MarketSnapshot>>('market', event => ready ? update(event.payload) : pending.push(event.payload))
   await listen<{ page: string; panel?: string }>('navigate', event => window.dispatchEvent(new CustomEvent('aurum-navigate', { detail: event.payload })))
-  await listen<string>('notification-test', event => window.dispatchEvent(new CustomEvent('aurum-error', { detail: event.payload })))
   update(await invoke<MarketSnapshot>('snapshot'))
   ready = true
   pending.forEach(update)
@@ -44,10 +44,12 @@ export function usePreference<T>(key: string, initial: T): [T, (value: T | ((pre
   return [value, set]
 }
 export async function refreshQuotes() { if (desktop) await invoke('refresh'); else await browser.refresh() }
+export async function diagnoseService() { return browser.diagnose() }
 export async function acknowledgeAlert(id?: string) { if (desktop) await invoke('acknowledge_alert', { id: id ?? null }); else await browser.acknowledge(id) }
 export async function testNotification(sound: boolean) {
-  try { if (desktop) await invoke('test_notification', { sound }); else await browser.test(sound) }
-  catch (error) { window.dispatchEvent(new CustomEvent('aurum-error', { detail: String(error) })) }
+  if (desktop) return invoke<string>('test_notification', { sound })
+  await browser.test(sound)
+  return '浏览器通知已提交；显示与声音仍受浏览器和系统设置影响。'
 }
 export async function showMain(page = 'overview', panel?: 'floating' | 'taskbar') { if (desktop) await invoke('show_main', { page, panel }) }
 export async function taskbarStatus(): Promise<{ embedded: boolean; message: string }> {

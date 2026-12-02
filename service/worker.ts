@@ -1,3 +1,5 @@
+import packageInfo from '../package.json' with { type: 'json' }
+const version = packageInfo.version
 export interface Env { ALLOWED_ORIGINS?: string }
 const BANKS: Record<string, [string,string]> = { cgb:['2024345112','CGB-JCJ0'], czb:['1961543816','CZB-JCJ'], cib:['2039007297','CIB-JCJ0'], cmbc:['21001001000001','CMBC-JCJ'], cncb:['2045976593','CNCB-JCJ'], icbc:['2005453243','ICBC-JCJ'] }
 const money = (value: unknown) => { const n = Number(value); if (!['string','number'].includes(typeof value) || !Number.isFinite(n) || n <= 0 || n > 1000000) throw Error('来源价格无效'); return n }
@@ -11,29 +13,27 @@ function sourceTime(value: unknown) {
 function json(value: unknown, status = 200) { return new Response(JSON.stringify(value), { status, headers: { 'Content-Type':'application/json; charset=utf-8', 'Cache-Control':'no-store' } }) }
 
 export function createGateway(fetcher: typeof fetch = fetch) {
-  const memory = new Map<string, { expires: number; value: unknown }>(), pending = new Map<string, Promise<unknown>>()
+  // Share completed JSON values only. Workers I/O promises belong to the request
+  // that created them; retaining them can poison later requests after cancellation.
+  const memory = new Map<string, { expires: number; value: unknown }>()
   const edgeCache = (globalThis as unknown as { caches?: { default?: Cache } }).caches?.default
   async function cached<T>(origin: string, key: string, ttl: number, producer: () => Promise<T>): Promise<T> {
     const entry = memory.get(key)
     if (entry && entry.expires > Date.now()) return entry.value as T
-    const running = pending.get(key); if (running) return running as Promise<T>
-    const result = (async () => {
-      const cacheKey = new Request(origin+'/__aurum_cache/v05/'+encodeURIComponent(key))
+      const cacheKey = new Request(origin+'/__aurum_cache/v1/'+encodeURIComponent(key))
       if (edgeCache) try {
         const hit = await edgeCache.match(cacheKey)
         if (hit) { const entry = await hit.json() as {expires:number;value:T}; if (entry.expires > Date.now()) { memory.set(key, entry); return entry.value } }
       } catch { /* Memory cache remains usable when edge storage is unavailable. */ }
-      const value = await producer(), entry = { expires:Date.now()+ttl, value }
-      memory.set(key, entry)
-      if (edgeCache) try { await edgeCache.put(cacheKey,new Response(JSON.stringify(entry),{headers:{'Cache-Control':`public, max-age=${Math.ceil(ttl/1000)}`,'Content-Type':'application/json'}})) } catch { /* A cache write must not discard a valid source response. */ }
+      const value = await producer(), completed = { expires:Date.now()+ttl, value }
+      memory.set(key, completed)
+      if (edgeCache) try { await edgeCache.put(cacheKey,new Response(JSON.stringify(completed),{headers:{'Cache-Control':`public, max-age=${Math.ceil(ttl/1000)}`,'Content-Type':'application/json'}})) } catch { /* A cache write must not discard a valid source response. */ }
       return value
-    })().finally(() => pending.delete(key))
-    pending.set(key, result); return result
   }
   async function call(method: string, payload: unknown, five = false) {
     const path = five ? 'quotegate/h5/m/getTimeSharingInfo5Day' : `hj/h5/m/${method}`
     const response = await fetcher(`https://api.jdjygold.com/gw2/generic/${path}?_=${Date.now()}`, {
-      method:'POST', headers:{ 'Referer':'https://m.jdjygold.com/', 'User-Agent':'Mozilla/5.0 Aurum/0.5', 'Content-Type':'application/x-www-form-urlencoded' },
+      method:'POST', headers:{ 'Referer':'https://m.jdjygold.com/', 'User-Agent':`Mozilla/5.0 Aurum/${version}`, 'Content-Type':'application/x-www-form-urlencoded' },
       body: new URLSearchParams({ reqData:JSON.stringify(payload) }), signal:AbortSignal.timeout(10000)
     })
     if (!response.ok) throw Error(`来源 HTTP ${response.status}`)
@@ -50,7 +50,7 @@ export function createGateway(fetcher: typeof fetch = fetch) {
       if (request.method === 'OPTIONS') return cors(new Response(null,{status:204}))
       if (request.method !== 'GET') return cors(json({error:'仅支持 GET'},405))
       const url = new URL(request.url), bank = url.searchParams.get('bank') ?? 'cgb', side = url.searchParams.get('side') ?? 'buy'
-      if (url.pathname === '/health') return cors(json({ok:true,version:'0.5.1'}))
+      if (url.pathname === '/health') return cors(json({ok:true,version}))
       if (!['/api/quotes','/api/trend','/api/history','/api/five'].includes(url.pathname)) return cors(json({error:'接口不存在'},404))
       if (!Object.hasOwn(BANKS,bank) || !['buy','sell'].includes(side)) return cors(json({error:'银行或报价方向无效'},400))
       if ([...url.searchParams.keys()].some(key => !['bank','side'].includes(key))) return cors(json({error:'不支持该参数'},400))

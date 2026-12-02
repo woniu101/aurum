@@ -3,6 +3,8 @@ import type { MarketSnapshot, Quote, AlertEvent } from '../market'
 import { load, save } from './storage'
 import { checkRule, reconcileMemory, validateRules } from './webRules'
 import type { RuleMemory } from './webRules'
+import { requestServices } from './transport'
+import { serviceBases,serviceOrigin } from './serviceEndpoints'
 
 const banks = ['cgb','czb','cib','cmbc','cncb','icbc']
 type Update = (patch: Partial<MarketSnapshot>) => void
@@ -16,6 +18,7 @@ export class WebRuntime {
   private pendingCharts = new Set<string>()
   private revision = 0
   private lastCache = 0
+  private activeEndpoint = ''
   private queue: Promise<unknown> = Promise.resolve()
   constructor(private current: () => MarketSnapshot, private update: Update) {}
   async start() {
@@ -29,6 +32,7 @@ export class WebRuntime {
       clearTimeout(this.timer)
       if (!document.hidden) { this.baseline = true; void this.refresh() }
     })
+    window.addEventListener('online',()=>{this.baseline=true;void this.refresh()})
     void this.refresh()
   }
   private async persist() {
@@ -44,7 +48,7 @@ export class WebRuntime {
         this.update({ rules: next })
         this.evaluate(this.current().quotes)
       } else {
-        if (key === 'apiUrl') { this.apiBase(String(value)); this.lastCharts.clear(); this.revision++ }
+        if (key === 'apiUrl') { serviceOrigin(String(value)); this.lastCharts.clear(); this.revision++;this.activeEndpoint='' }
         this.update({ settings: { ...this.current().settings, [key]: value } })
       }
       try { await this.persist() } catch { throw Error('浏览器未能保存设置，请检查存储权限') }
@@ -52,19 +56,23 @@ export class WebRuntime {
     })
     return this.queue
   }
-  private apiBase(value?: string) {
-    const configured = value ?? String(this.current().settings.apiUrl ?? import.meta.env.VITE_MARKET_API_URL ?? '')
-    if (!configured) throw Error('尚未配置行情服务，请在偏好设置中填写服务地址')
-    const url = new URL(configured)
-    if (url.username || url.password || (url.protocol !== 'https:' && !(url.protocol === 'http:' && ['localhost','127.0.0.1'].includes(url.hostname)))) throw Error('行情服务需使用 HTTPS（本机开发地址除外）')
-    if (url.pathname !== '/' || url.search || url.hash) throw Error('请填写行情服务根地址，例如 https://aurum-api.example.com')
-    return url.origin
+  private bases() {
+    return serviceBases(String(import.meta.env.VITE_MARKET_API_URL??''),String(import.meta.env.VITE_MARKET_API_FALLBACKS??'').split(',').filter(Boolean),this.current().settings.apiUrl as string|undefined,this.activeEndpoint)
   }
   private async request<T>(path: string): Promise<T> {
-    const response = await fetch(this.apiBase() + path, { signal: AbortSignal.timeout(15000), credentials: 'omit' })
-    const result = await response.json()
-    if (!response.ok) throw Error(result.error ?? `行情服务 HTTP ${response.status}`)
-    return result as T
+    const revision=this.revision
+    const result=await requestServices<T>(this.bases(),path,{timeoutMs:path.includes('/history')?25000:12000})
+    if(revision===this.revision)this.activeEndpoint=result.endpoint
+    return result.value
+  }
+  async diagnose() {
+    const start=Date.now()
+    const health=await requestServices<{ok:boolean}>(this.bases(),'/health',{timeoutMs:8000})
+    if(!health.value.ok)throw Error('服务已响应，但健康检查未通过。')
+    const quotes=await requestServices<{quotes:Record<string,Quote>}>([health.endpoint],'/api/quotes',{timeoutMs:12000})
+    const count=Object.keys(quotes.value.quotes??{}).length
+    if(!count)throw Error('服务可以连接，但报价暂不可用。')
+    return `检测通过：${count} 家银行报价可用，耗时 ${(Date.now()-start)/1000} 秒。`
   }
   private evaluate(quotes: Record<string, Quote>) {
     const now = Date.now(), snapshot = this.current(), additions: AlertEvent[] = [], completed = new Set<string>()
@@ -124,7 +132,7 @@ export class WebRuntime {
       const quotes = { ...this.current().quotes, ...valid }, errors = { ...this.current().errors }
       delete errors.gateway
       for (const bank of banks) { delete errors[bank]; if (issues[bank]) errors[bank] = issues[bank] }
-      this.update({ quotes, errors, updatedAt: Date.now() })
+      this.update({ quotes, errors, updatedAt: Date.now(),connection:{endpoint:this.activeEndpoint,lastSuccess:Date.now()} })
       if (!document.hidden) { this.evaluate(valid); void this.loadCharts() }
       else this.baseline = true
     } catch (error) { if (revision === this.revision) this.update({ errors: { ...this.current().errors, gateway: error instanceof Error ? error.message : '行情服务连接失败' } }) }

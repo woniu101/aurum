@@ -118,18 +118,18 @@ mod native {
                 let bank_size=px(15_f64.min(logical_height/2.-2.));
                 text_box(dc,&mark,px(3.),px(28.),0,rect.bottom/2,bank_size,600,0xffffff);
                 text_box(dc,if sell{"赎"}else{"买"},px(3.),px(28.),rect.bottom/2,rect.bottom,bank_size,600,0xffffff);
-                let right=rect.right-px(if alert{21.}else{4.});
-                text_box(dc,&change,px(34.),right,0,split+px(1.),px(12_f64.min(logical_height*0.3)),600,0xffffff);
-                text_box(dc,&value,px(34.),right,split,rect.bottom,px(22_f64.min(logical_height*0.55)),600,0xffffff);
+                let right=rect.right-px(if alert{19.}else{3.});
+                text_box(dc,&change,px(31.),right,0,split+px(1.),px(12_f64.min(logical_height*0.3)),600,0xffffff);
+                text_box(dc,&value,px(31.),right,split,rect.bottom,px(22_f64.min(logical_height*0.55)),600,0xffffff);
             }else{
                 text(dc,&context,px(2.),px(59.),rect.bottom,px(14.),500,0xffffff);
                 text(dc,&value,px(62.),px(145.),rect.bottom,px(20.),600,0xffffff);
                 text(dc,&change,px(149.),rect.right-px(if alert{17.}else{2.}),rect.bottom,px(13.),600,0xffffff);
             }
-            if alert{bell(dc,rect.right-px(10.),rect.bottom/2,scale*1.35,unread);}GdiFlush();
+            if alert{bell(dc,rect.right-px(9.),rect.bottom/2,scale*1.35,unread);}GdiFlush();
             let pixels=std::slice::from_raw_parts_mut(bits as *mut u8,(rect.right*rect.bottom*4) as usize);
             for (i,p) in pixels.chunks_exact_mut(4).enumerate(){
-                let x=i as i32%rect.right;let y=i as i32/rect.right;let color=if alert&&x>=rect.right-px(18.){amber}else if compact{if x<px(32.){amber}else if y<split{change_color}else if self.fresh{foreground}else{amber}}else if x<px(62.){secondary}else if x<px(149.){if self.fresh{foreground}else{amber}}else{change_color};
+                let x=i as i32%rect.right;let y=i as i32/rect.right;let color=if alert&&x>=rect.right-px(17.){amber}else if compact{if x<px(29.){amber}else if y<split{change_color}else if self.fresh{foreground}else{amber}}else if x<px(62.){secondary}else if x<px(149.){if self.fresh{foreground}else{amber}}else{change_color};
                 let a=p[0].max(p[1]).max(p[2]) as u32;
                 p[0]=(((color>>16)&255)*a/255) as u8;p[1]=(((color>>8)&255)*a/255) as u8;p[2]=((color&255)*a/255) as u8;p[3]=a.max(1) as u8;
             }
@@ -141,10 +141,10 @@ mod native {
     }
     unsafe fn system_light()->bool{let mut value=0u32;let mut size=4u32;RegGetValueW(HKEY_CURRENT_USER,w("Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize").as_ptr(),w("SystemUsesLightTheme").as_ptr(),RRF_RT_REG_DWORD,null_mut(),&mut value as *mut _ as _,&mut size)==0&&value!=0}
     fn chrono_time(time:i64)->Option<String>{chrono::DateTime::from_timestamp_millis(time).map(|t|t.with_timezone(&chrono::FixedOffset::east_opt(28800).unwrap()).format("%m-%d %H:%M:%S").to_string())}
-    unsafe fn bell(dc:HDC,cx:i32,cy:i32,scale:f64,filled:bool){
+    unsafe fn bell(dc:HDC,cx:i32,cy:i32,scale:f64,unread:bool){
         let px=|n:f64|(n*scale).round() as i32;
         let points=[(-5.,3.),(-4.,1.),(-4.,-2.),(-3.,-5.),(0.,-6.),(3.,-5.),(4.,-2.),(4.,1.),(5.,3.),(-5.,3.)].map(|(x,y)|POINT{x:cx+px(x),y:cy+px(y)});
-        let pen=CreatePen(PS_SOLID,px(1.).max(1),0xffffff);let old_pen=SelectObject(dc,pen as _);let brush=if filled{GetStockObject(WHITE_BRUSH)}else{GetStockObject(NULL_BRUSH)};let old_brush=SelectObject(dc,brush);
+        let pen=CreatePen(PS_SOLID,px(if unread{1.5}else{1.}).max(1),0xffffff);let old_pen=SelectObject(dc,pen as _);let brush=GetStockObject(NULL_BRUSH);let old_brush=SelectObject(dc,brush);
         Polygon(dc,points.as_ptr(),points.len() as i32);MoveToEx(dc,cx-px(1.),cy+px(6.),null_mut());LineTo(dc,cx+px(2.),cy+px(6.));SelectObject(dc,old_pen);SelectObject(dc,old_brush);DeleteObject(pen as _);
     }
     fn rgb(r:u32,g:u32,b:u32)->u32{r|(g<<8)|(b<<16)}

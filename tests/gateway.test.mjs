@@ -13,14 +13,26 @@ test('gateway rejects unapproved origin and arbitrary proxy input without upstre
  assert.equal((await gateway.fetch(request('/api/quotes?url=https://private.example'),env)).status,400)
  assert.equal(calls,0)
 })
-test('six-bank requests are merged and cached, outgoing origin is not forwarded',async()=>{
+test('completed six-bank data is cached without sharing request-owned promises',async()=>{
  let calls=0
  const gateway=createGateway(async(_,options)=>{calls++;assert.equal(options.headers['Referer'],'https://m.jdjygold.com/');assert.equal(options.headers.Origin,undefined);return envelope(quote())})
  // Fetch mock inspects real outbound request options; no network is used.
  const responses=await Promise.all([gateway.fetch(request('/api/quotes'),env),gateway.fetch(request('/api/quotes'),env)])
  assert.equal(responses[0].status,200);assert.equal(Object.keys((await responses[0].json()).quotes).length,6)
  assert.equal(responses[0].headers.get('Access-Control-Allow-Origin'),'https://example.github.io')
- await gateway.fetch(request('/api/quotes'),env);assert.equal(calls,6)
+ await gateway.fetch(request('/api/quotes'),env);assert.equal(calls,12)
+})
+test('a stalled caller cannot block a later caller in the same gateway instance',async()=>{
+ let calls=0,release
+ const gate=new Promise(resolve=>{release=resolve})
+ const gateway=createGateway(async()=>{if(++calls<=6)await gate;return envelope(quote())})
+ const first=gateway.fetch(request('/api/quotes'),env)
+ await new Promise(resolve=>setImmediate(resolve))
+ let timer
+ try {
+  const second=await Promise.race([gateway.fetch(request('/api/quotes'),env),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('request-owned promise leaked')),500)})])
+  assert.equal(second.status,200);assert.equal(Object.keys((await second.json()).quotes).length,6)
+ } finally {clearTimeout(timer);release();await first}
 })
 test('one invalid bank is reported without losing other valid bank quotes',async()=>{
  const gateway=createGateway(async(_,options)=>{const sku=JSON.parse(options.body.get('reqData')).productSku;return envelope(sku==='2024345112'?{...quote(),buyPrice:0}:quote())})

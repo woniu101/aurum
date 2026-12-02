@@ -1,4 +1,4 @@
-# Aurum 0.5.1
+# Aurum 1.0.0
 
 React + TypeScript + Vite、ECharts、Tauri 2 + Rust、SQLite。任务栏为独立 Rust/Win32 进程，首版支持 Windows 10 主屏标准水平任务栏。
 
@@ -72,7 +72,7 @@ fit_floating 校验调用窗口身份和尺寸。关闭仅隐藏并保存开关�
 
 任务栏通过原子替换 taskbar.json 读取同一报价与提醒，不自行请求接口。
 真实 WS_CHILD 嵌入 Shell_TrayWnd，避让天气和通知区，需要时收缩任务按钮区域；退出恢复。
-紧凑约 116px 起，左侧银行首字和买/赎，中部上方涨跌／下方价格，右侧铃铛按监控或未读自动出现。取消监控并确认未读后缩短 22px，保持右边缘位置。宽度按价格位数自动计算；完整约 240px，仍可手调。
+紧凑约 110px 起，左侧银行首字和买/赎，中部上方涨跌／下方价格，右侧铃铛按监控或未读自动出现。取消监控并确认未读后缩短 20px，保持右边缘位置。宽度按价格位数自动计算；完整约 240px，仍可手调。
 跟随 SystemUsesLightTheme 或手动指定深浅背景，独立于主程序主题。
 白色灰度文字遮罩转换成预乘 Alpha 后 UpdateLayeredWindow 合成，无矩形聚焦背景。
 每 200ms 检查报价文件，未变化时减少布局检查；布局及父进程至少每秒检查。
@@ -99,6 +99,16 @@ UI 使用统一 Radix Select、Dialog、Switch、Tooltip、Popover 和 react-day
 
 `src/platform/web.ts` 对接统一行情快照；浏览器保存偏好、事件、规则状态及有限历史缓存至 IndexedDB。报价单请求在途、配置版本隔离，页面后台暂停，恢复建立基线。桌面继续使用原 Rust / SQLite 路径。
 
-`service/worker.ts` 提供固定 GET 路由和明确 CORS 白名单、校验来源价格与日期、合并并发请求、内存及边缘缓存；不接受任意代理目标。不保存用户身份或提醒规则，无永久云数据库。Cache API 不跨数据中心复制；报价 2 秒、分时 10 秒、五日 60 秒、历史 15 分钟缓存。
+`service/worker.ts` 提供固定 GET 路由和明确 CORS 白名单、校验来源价格与日期、仅共享完成的 JSON 数据、内存及边缘缓存；不接受任意代理目标。不保存用户身份或提醒规则，无永久云数据库。Cache API 不跨数据中心复制；报价 2 秒、分时 10 秒、五日 60 秒、历史 15 分钟缓存。
 
 `vite --mode web` 输出 `dist-web`；Pages workflow 读取仓库变量 AURUM_API_URL。移动端隐藏桌面入口，以底部导航、单列布局、横向表格及底部弹窗适配。详见 [部署说明](web-deployment.md) 和 [人工验收清单](verification-0.5.md)。
+
+## 首发收尾
+
+窗口内容四周有 2 个逻辑像素透明缓冲区，原生裁剪保护区位于 CSS 抗锯齿边缘之外；缩放变化时重算保护区。名称与价格区域可拖动，原生命令校验窗口身份及锁定状态。
+
+全局提醒与当前银行提醒由同一状态模型派生，未读优先于过期与监控，通知测试独立反馈且不产生价格事件。
+
+默认 API 是 aurum-api.pages.dev，旧官方配置只迁移地址，不再发往旧 Worker；自定义服务不会暗中改用其他提供者。请求使用兼容手机的 AbortController 截止时间和中文错误。
+
+Cloudflare 函数不能在不同请求之间复用在途 I/O Promise；只缓存已解析 JSON。冷启动并发请求可独立回源，避免一个结束的请求污染后续调用。参考：[Cloudflare 请求隔离说明](https://developers.cloudflare.com/workers/observability/errors/)。

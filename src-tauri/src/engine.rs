@@ -54,7 +54,7 @@ impl Engine {
         let bank=data.settings.get("bank").and_then(Value::as_str).unwrap_or("cgb");
         let side=data.settings.get("side").and_then(Value::as_str).unwrap_or("buy");
         let q=data.quotes.get(bank);
-        let payload=json!({"bank":market::BANKS.iter().find(|b|b.0==bank).map(|b|b.1).unwrap_or("广发银行"),"side":side,"quote":q,"enabled":data.settings.get("taskbar").and_then(Value::as_bool).unwrap_or(false),"redUp":data.settings.get("redUp").and_then(Value::as_bool).unwrap_or(true),"theme":data.settings.get("taskbarTheme").and_then(Value::as_str).unwrap_or("auto"),"unread":data.events.iter().filter(|e|e["bankId"]==bank&&e["read"]!=true).count(),"monitoring":data.rules.iter().any(|r|r.enabled&&r.bank_id==bank),"error":data.errors.get(bank),"commandFile":self.dir.join("taskbar-command.json").to_string_lossy(),"align":data.settings.get("taskbarAlign").and_then(Value::as_str).unwrap_or("right"),"inset":data.settings.get("taskbarInset").and_then(Value::as_i64).unwrap_or(0),"layout":data.settings.get("taskbarLayout").and_then(Value::as_str).unwrap_or("compact"),"width":if data.settings.get("taskbarLayout").and_then(Value::as_str)==Some("standard"){data.settings.get("taskbarWidth").and_then(Value::as_i64).unwrap_or(240)}else{data.settings.get("taskbarCompactWidth").and_then(Value::as_i64).unwrap_or(176)}});
+        let payload=json!({"bank":market::BANKS.iter().find(|b|b.0==bank).map(|b|b.1).unwrap_or("广发银行"),"side":side,"quote":q,"enabled":data.settings.get("taskbar").and_then(Value::as_bool).unwrap_or(false),"redUp":data.settings.get("redUp").and_then(Value::as_bool).unwrap_or(true),"theme":data.settings.get("taskbarTheme").and_then(Value::as_str).unwrap_or("auto"),"unread":data.events.iter().filter(|e|(e["bankId"].is_null()||e["bankId"]==bank)&&e["read"]!=true).count(),"monitoring":data.rules.iter().any(|r|r.enabled&&r.bank_id==bank),"error":data.errors.get(bank),"commandFile":self.dir.join("taskbar-command.json").to_string_lossy(),"align":data.settings.get("taskbarAlign").and_then(Value::as_str).unwrap_or("right"),"inset":data.settings.get("taskbarInset").and_then(Value::as_i64).unwrap_or(0),"layout":data.settings.get("taskbarLayout").and_then(Value::as_str).unwrap_or("compact"),"width":if data.settings.get("taskbarLayout").and_then(Value::as_str)==Some("standard"){data.settings.get("taskbarWidth").and_then(Value::as_i64).unwrap_or(240)}else{data.settings.get("taskbarCompactWidth").and_then(Value::as_i64).unwrap_or(176)}});
         // Replace a closed temp file so the helper never observes a partially written document.
         let tmp=self.dir.join("taskbar.tmp");let dest=self.dir.join("taskbar.json");
         if std::fs::write(&tmp,payload.to_string()).is_ok() {let _=std::fs::rename(tmp,dest);}
@@ -90,7 +90,7 @@ impl Engine {
             self.db.lock().unwrap().set("settings",&self.data.lock().unwrap().settings)?;
             self.publish(app);return Err(error);
         }
-        if key=="floatMode" {if let Some(w)=app.get_webview_window("floating"){let (width,height)=floating_size(value.as_str().unwrap_or("chart"));w.set_size(tauri::LogicalSize::new(width,height)).map_err(|e|e.to_string())?;}}
+        if key=="floatMode" {if let Some(w)=app.get_webview_window("floating"){let (width,height)=floating_size(value.as_str().unwrap_or("chart"));w.set_size(tauri::LogicalSize::new(width+4.,height+4.)).map_err(|e|e.to_string())?;}}
         if key=="interval"||key=="bank"{self.wake.notify_waiters();}
         Ok(())
     }
@@ -112,7 +112,7 @@ impl Engine {
             let settings=self.data.lock().unwrap().settings.clone();
             let (width,height)=floating_size(settings.get("floatMode").and_then(Value::as_str).unwrap_or("chart"));
             let mut builder=tauri::WebviewWindowBuilder::new(app,"floating",tauri::WebviewUrl::App("index.html?window=floating".into()))
-                .title("金价速览").inner_size(width,height).min_inner_size(112.,40.).decorations(false).transparent(true).shadow(false).always_on_top(true).skip_taskbar(true).resizable(false);
+                .title("金价速览").inner_size(width+4.,height+4.).min_inner_size(112.,40.).decorations(false).transparent(true).shadow(false).always_on_top(true).skip_taskbar(true).resizable(false);
             if let Some(monitor)=app.get_webview_window("main").and_then(|w|w.current_monitor().ok().flatten()){
                 let area=monitor.work_area();let scale=monitor.scale_factor();
                 builder=builder.position((area.position.x as f64+area.size.width as f64)/scale-width-20.,(area.position.y as f64+area.size.height as f64)/scale-height-20.);
@@ -124,8 +124,8 @@ impl Engine {
         let mut guard=self.helper.lock().unwrap();
         if let Some(child)=guard.as_mut() {if child.try_wait().map_err(|e|e.to_string())?.is_none() {return Ok(())} *guard=None;}
         if !show {return Ok(())}
-        let mut candidates=vec![std::env::current_exe().map_err(|e|e.to_string())?.with_file_name("aurum-taskbar.exe")];
-        if let Ok(r)=app.path().resource_dir() { candidates.push(r.join("binaries/aurum-taskbar.exe")); }
+        let mut candidates=vec![std::env::current_exe().map_err(|e|e.to_string())?.with_file_name("AurumTaskbar.exe")];
+        if let Ok(r)=app.path().resource_dir() { candidates.push(r.join("binaries/AurumTaskbar.exe")); }
         let path=candidates.into_iter().find(|p|p.exists()).ok_or("任务栏程序缺失，请先运行 npm run desktop:build-helper")?;
         let mut cmd=std::process::Command::new(path);cmd.arg(self.dir.join("taskbar.json"));
         #[cfg(windows)] {use std::os::windows::process::CommandExt;cmd.creation_flags(0x08000000);}
@@ -244,7 +244,7 @@ impl Engine {
         }
     }
 }
-fn floating_size(mode:&str)->(f64,f64){match mode {"micro"=>(128.,46.),"price"=>(240.,88.),"dual"=>(290.,150.),_=>(340.,242.)}}
+fn floating_size(mode:&str)->(f64,f64){match mode {"micro"=>(136.,46.),"price"=>(240.,88.),"dual"=>(290.,150.),_=>(340.,242.)}}
 
 #[cfg(test)] mod tests {
     use super::*;

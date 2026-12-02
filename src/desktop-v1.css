@@ -1,0 +1,41 @@
+/* Release surfaces: shared reminder vocabulary and antialiased floating edges. */
+:root { --notice-success: #25876c; --notice-error: #c94b59; }
+:root[data-theme="dark"] { --notice-success: #62bda3; --notice-error: #f08080; }
+.unread-badge { display: inline-flex; flex: none; align-items: center; justify-content: center; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 6px; background: var(--gold); color: var(--gold-ink); font: 600 12px/19px "Segoe UI",sans-serif; font-variant-numeric: tabular-nums; }
+.nav-item > .unread-badge { margin-left: auto; }
+.reminder-indicator { display: inline-flex; align-items: center; gap: 5px; position: relative; color: var(--secondary); font-size: 12px; line-height: 19px; }
+.reminder-indicator > svg { flex: none; }
+.reminder-indicator[data-state="monitoring"], .reminder-indicator[data-state="unread"], .reminder-indicator[data-state="stale"] { color: var(--gold-strong); }
+.notification-button .reminder-indicator > .unread-badge { position: absolute; top: -9px; right: -11px; }
+.notification-button { overflow: visible; }
+.peek-mini-alert .unread-badge { height: 18px; min-width: 18px; line-height: 18px; }
+.notification-test-block { margin: 0 20px 20px; }
+.notification-test-row { margin: 0 !important; border-bottom: 0; gap: 18px; }
+.notification-test-row > .button { flex: none; min-width: 114px; justify-content: center; }
+.notification-test-result { display: flex; align-items: flex-start; gap: 7px; margin-top: 2px; font-size: 13px; line-height: 1.7; overflow-wrap: anywhere; }
+.notification-test-result > svg { flex: none; margin-top: 3px; }
+.notification-test-result[data-kind="success"] { color: var(--notice-success); }
+.notification-test-result[data-kind="error"] { color: var(--notice-error); }
+.is-spinning { animation: notice-spin .9s linear infinite; }
+@keyframes notice-spin { to { transform: rotate(360deg); } }
+.toast[data-kind="error"] { border-color: var(--notice-error); }
+.toast[data-kind="error"] > svg { color: var(--notice-error); }
+.toast[data-kind="success"] > svg { color: var(--notice-success); }
+.toast[data-kind="info"] > svg { color: var(--secondary); }
+.toast[data-kind="price"] > svg, .toast[data-kind="warning"] > svg { color: var(--gold-strong); }
+html.native-floating #root { padding: 2px; width: max-content; }
+html.native-floating .gold-peek { background-clip: padding-box; }
+.peek-mode-micro { gap: 5px; padding: 3px 8px; }
+.micro-direction > svg { width: 22px; height: 22px; }
+.gold-peek .peek-bank { cursor: inherit; user-select: none; }
+.gold-peek.is-unlocked .peek-header, .gold-peek.is-unlocked .peek-movable, .peek-mode-micro.is-unlocked { cursor: grab; user-select: none; }
+.gold-peek.is-unlocked .peek-header:active, .gold-peek.is-unlocked .peek-movable:active { cursor: grabbing; }
+.gold-peek.is-locked .peek-header, .gold-peek.is-locked .peek-movable, .peek-mode-micro.is-locked { cursor: default; }
+.peek-drag-error { padding: 4px 12px; color: var(--notice-error); font-size: 12px; }
+.taskbar-design-preview { gap: 5px; }
+.taskbar-design-preview > .reminder-indicator .unread-badge { display: none; }
+@media (max-width: 767px) {
+  .notification-test-block { margin-left: 16px; margin-right: 16px; }
+  html[data-platform="web"] .toast { bottom: calc(75px + env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: reduce) { .is-spinning { animation: none; } }

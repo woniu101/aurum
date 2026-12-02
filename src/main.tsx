@@ -6,6 +6,8 @@ import './styles.css'
 import './floating.css'
 import './desktop-v04.css'
 import './desktop-v05.css'
+import './desktop-v1.css'
+import './mobile.css'
 import { initialize, desktop } from './market'
 
 document.documentElement.dataset.platform = desktop ? 'desktop' : 'web'
