@@ -33,6 +33,12 @@ $servicePackage = @{name='aurum-market-service';version=$version;type='module';p
 [IO.File]::WriteAllText((Join-Path $service 'package.json'),$servicePackage,[Text.UTF8Encoding]::new($false))
 $setupName = "Aurum-$version-Windows-x64-Setup.exe"
 Copy-File "src-tauri/target/release/bundle/nsis/Aurum_${version}_x64-setup.exe" (Join-Path $releaseRoot $setupName)
+Copy-File "src-tauri/target/release/bundle/nsis/Aurum_${version}_x64-setup.exe.sig" (Join-Path $releaseRoot "$setupName.sig")
+& node (Join-Path $PSScriptRoot 'release-manifest.mjs')
+if ($LASTEXITCODE -ne 0) { throw 'Update manifest failed' }
+# Bundle the signed release manifest, rather than the first-publish placeholder.
+New-Item -ItemType Directory -Path (Join-Path $web 'updates') -Force | Out-Null
+Copy-Item -LiteralPath (Join-Path $releaseRoot 'latest.json') -Destination (Join-Path $web 'updates/latest.json') -Force
 $archives = @(
     @{Name="$portableName.zip";Paths=@($portable)},
     @{Name="Aurum-$version-Web.zip";Paths=@((Get-ChildItem -LiteralPath $web).FullName)},
@@ -57,9 +63,6 @@ if (Test-Path -LiteralPath $portableTarget) {
     Remove-Item -LiteralPath $portableTarget -Recurse -Force
 }
 Copy-Item -LiteralPath $portable -Destination $releaseRoot -Recurse -Force
-Copy-File "src-tauri/target/release/bundle/nsis/Aurum_${version}_x64-setup.exe.sig" (Join-Path $releaseRoot "$setupName.sig")
-& node (Join-Path $PSScriptRoot 'release-manifest.mjs')
-if ($LASTEXITCODE -ne 0) { throw 'Update manifest failed' }
 $fileNames = @($setupName,"$setupName.sig",'latest.json') + @($archives.Name)
 $hashes = foreach ($name in $fileNames) {
     $stream=[IO.File]::OpenRead((Join-Path $releaseRoot $name))
