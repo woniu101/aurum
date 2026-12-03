@@ -47,3 +47,9 @@ README 按 60 秒宣传片的功能顺序介绍，配图由实际页面与组件
 2026-12-03 已发布 [v1.0.0](https://github.com/woniu101/aurum/releases/tag/v1.0.0)。云端最终构建通过 28 项网页／数据测试及 16 项 Rust 测试，候选安装包已验证签名、防篡改、SHA-256、MIT 授权和无 README/docs 的分发内容。
 
 首发标签直接触发 Pages 时被仅允许 `main` 的环境规则拒绝。发布流程已拆分：正式发行触发 `Refresh Web After Release`，由它分派 `main` 分支的 Pages 工作流，不放宽环境部署范围。
+
+发布后检查已通过：正式下载可访问；线上更新清单为 v1.0.0，签名与已核验的云端附件一致；宣传片视频 SHA-256 与固定配置一致，字幕可用。无界面浏览器在 1440px 与 390px 下验证 60 秒完整视频、8 个章节、字幕轨道、章节跳转及无横向溢出；README 的 16 个本地图像引用已逐项验证公网可达。
+
+修复后的交接演练：[Refresh Web After Release #47021707245](https://github.com/woniu101/aurum/actions/runs/47021707245) 成功分派 [main 分支 Pages #47021720601](https://github.com/woniu101/aurum/actions/runs/47021720601)，两者均成功。首次标签部署失败的历史记录保留，不再由标签直接申请 Pages 环境部署。
+
+更新签名公钥已与本机材料核对一致，云端发行实际签名验证通过；私钥仍仅保留在被 Git 忽略的本机目录及仓库加密 Actions Secret，未进入源码、视频或发行包。维护者应另行保管可恢复的离线副本。
