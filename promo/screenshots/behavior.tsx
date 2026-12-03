@@ -16,11 +16,21 @@ document.documentElement.dataset.platform='desktop'
 const demo:DesktopNotice={id:'demo',eventId:null,title:'价格提醒',message:'固定演示数据，不代表真实触发',bank:'广发银行',side:'buy',price:781.19,target:781,direction:'above',test:true}
 let nativeItems=[demo]
 if(kind==='window'){
+  document.documentElement.classList.add('native-notification')
+  if(params.has('noFrames'))window.requestAnimationFrame=()=>0
+  const qa={visible:false,fits:0,rejected:0}
+  ;(window as any).__noticeQA=qa
   mockIPC(async(command,args:any)=>{
     if(command==='notice_snapshot')return {notices:nativeItems,theme:params.get('theme')||'dark'}
-    if(command==='notice_fit'){document.documentElement.dataset.fitted=String(args.height);return}
+    if(command==='notice_fit'){
+      qa.fits++
+      if(!nativeItems.length||JSON.stringify(args.ids)!==JSON.stringify(nativeItems.map(n=>n.id))){qa.rejected++;if(!nativeItems.length)qa.visible=false;return false}
+      if(!Number.isFinite(args.height)||args.height<80||args.height>1100)throw '提醒尺寸无效'
+      if(params.has('fitError'))throw '模拟窗口适配失败'
+      qa.visible=true;document.documentElement.dataset.fitted=String(args.height);return true
+    }
     if(command==='notice_rendered'){document.documentElement.dataset.rendered=JSON.stringify(args.ids);return}
-    if(command==='notice_dismiss'){nativeItems=[];await emit('desktop-notices',{notices:nativeItems,theme:params.get('theme')||'dark'});return}
+    if(command==='notice_dismiss'){nativeItems=[];qa.visible=false;await emit('desktop-notices',{notices:nativeItems,theme:params.get('theme')||'dark'});return}
   },{shouldMockEvents:true})
 }
 function Fixture(){

@@ -19,6 +19,8 @@ const scenarios=[
  {name:'calendar',page:'calendar',calendar:true,theme:'light',height:1260},
  {name:'history',page:'history',theme:'light'},
  {name:'alerts',page:'alerts'},
+ {name:'desktop-reminders',kind:'notices',width:1100,height:560},
+ {name:'close-window',kind:'close',width:800,height:540},
  {name:'settings',page:'settings'},
  {name:'updates',page:'settings',update:true},
  {name:'mobile-overview',page:'overview',web:true,width:390,height:900},
@@ -38,7 +40,7 @@ try{
   const query=new URLSearchParams({kind:shot.kind||'app',theme:shot.theme||'dark',...(shot.web?{web:'true'}:{})});
   await send('Page.navigate',{url:'http://127.0.0.1:4174/promo/screenshots/index.html?'+query+'#'+(shot.page||'overview')});
   let ready=false;
-  for(let i=0;i<100;i++){if(await evaluate(`Boolean(window.readmeReady&&document.querySelector('.app-shell,.doc-gallery,.doc-float'))`)){ready=true;break;}await pause(150);}
+  for(let i=0;i<100;i++){if(await evaluate(`Boolean(window.readmeReady&&document.querySelector('.app-shell,.doc-gallery,.doc-float,[role=dialog]'))`)){ready=true;break;}await pause(150);}
   if(!ready)throw Error('Fixture failed '+shot.name+': '+JSON.stringify(errors));
   if(shot.kind==='modes')for(let i=0;i<60;i++){if(await evaluate(`[...document.querySelectorAll('iframe')].length===4&&[...document.querySelectorAll('iframe')].every(f=>f.contentDocument?.querySelector('.gold-peek'))`))break;await pause(150);}
   await pause(900);

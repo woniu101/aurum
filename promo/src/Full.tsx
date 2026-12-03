@@ -132,10 +132,10 @@ function Desktop({ frame }: { frame: number }) {
 }
 
 function AlertJourney({ frame }: { frame: number }) {
-  const sync = ease(frame, 146, 164);
+  const sync = ease(frame, 205, 217);
   return (
     <>
-      <Alerts frame={frame - 50} triggerFrame={35} />
+      <Alerts frame={frame} triggerFrame={85} />
       <div
         className="alert-sync"
         style={{ opacity: sync, transform: `translateY(${(1 - sync) * 12}px)` }}
@@ -158,7 +158,7 @@ function AlertJourney({ frame }: { frame: number }) {
         <div className="sync-taskbar">
           <Taskbar unread />
         </div>
-        <small>桌面程序在托盘时继续监控；网页仅前台监控。</small>
+        <small>桌面需保持程序运行；网页仅前台监控。</small>
       </div>
     </>
   );
@@ -210,7 +210,7 @@ function AnimatedDevices({ frame }: { frame: number }) {
         opacity: ease(frame, 0, 18),
       }}
     >
-      <Everywhere />
+      <Everywhere frame={frame} />
     </div>
   );
 }

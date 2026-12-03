@@ -31,6 +31,8 @@ import {
   X,
 } from "lucide-react";
 import { ReminderBell } from "../../src/components/ReminderIndicator";
+import { DesktopNoticeBanner, DesktopNoticeCard, type DesktopNotice } from "../../src/components/DesktopNotice";
+import "../../src/desktop-notices.css";
 import { DEMO_SERIES, getOpeningState, openingTaskbarFile, type OpeningState } from "./opening";
 import "./style.css";
 
@@ -875,7 +877,7 @@ function Exploration({
               ? frame < 125
                 ? "吸附查看点位"
                 : frame < 206
-                  ? "滚轮缩放，聚焦区间"
+                  ? "Ctrl＋滚轮缩放，聚焦区间"
                   : "拖拽平移，查看前后"
               : "鼠标与键盘 / 纯鼠标"}
           </span>
@@ -895,88 +897,42 @@ function Exploration({
     </Shell>
   );
 }
-function Alerts({
-  frame,
-  triggerFrame = 35,
-}: {
-  frame: number;
-  triggerFrame?: number;
-}) {
+const FILM_NOTICE: DesktopNotice = {
+  id: "promo-notice", eventId: "promo-event", title: "Aurum 金价提醒",
+  message: "广发银行买入价已达到目标", bank: "广发银行", side: "buy",
+  price: 781.19, target: 781, direction: "above", test: false,
+};
+const noop = () => {};
+function Alerts({ frame, triggerFrame = 85 }: { frame: number; triggerFrame?: number }) {
   const active = frame >= triggerFrame;
-  const toast = spring({
-    frame: frame - triggerFrame,
-    fps: 30,
-    config: { damping: 24, stiffness: 110 },
-  });
-  return (
-    <Shell scene={4}>
-      <div className="alert-copy">
-        <span className="eyebrow">SET IT. GET BACK TO WORK.</span>
-        <h1>
-          设好目标价，
-          <br />
-          到价再关注。
-        </h1>
-        <p>
-          不用一直盯盘。
-          <br />
-          重要变化，让 Aurum 提醒你。
-        </p>
-        <div className="alert-state">
-          <Bell size={35} />
-          <span>监控中</span>
-          <span className="state-arrow">→</span>
-          <Bell unread size={35} />
-          <span>1 条未读</span>
-        </div>
-      </div>
-      <div className="alert-rule-card">
-        <div className="rule-card-title">
-          <ReminderBell size={25} />
-          <span>价格提醒</span>
-          <span className="monitoring-label">
-            {active ? "已触发" : "监控中"}
-          </span>
-        </div>
-        <div className="rule-bank">
-          广发银行 <span>买入价</span>
-        </div>
-        <div className="rule-condition">
-          <span>高于或等于</span>
-          <strong>
-            781.00<small>元/克</small>
-          </strong>
-        </div>
-        <div className="rule-current">
-          当前报价 <b>{active ? "781.19" : "780.96"}</b>
-          <span>{active ? "已达到目标" : "等待目标价"}</span>
-        </div>
-      </div>
-      <div
-        className="alert-result"
-        style={{
-          opacity: toast,
-          transform: `translateY(${(1 - toast) * 16}px)`,
-        }}
-      >
-        <Bell unread size={32} />
-        <div>
-          <strong>广发银行买入价已达到目标</strong>
-          <span>当前 781.19 元/克 · 目标 ≥ 781.00 元/克</span>
-        </div>
-        <Check size={23} />
-      </div>
-      <div className="alert-surfaces">
-        <span>主界面</span>
-        <span>悬浮窗</span>
-        <span>任务栏</span>
-        <span>系统通知</span>
-      </div>
-      <p className="alert-note">桌面程序在托盘时继续监控；网页仅前台监控。</p>
-    </Shell>
-  );
+  const expanded = frame >= triggerFrame + 50;
+  const enter = spring({frame: frame - triggerFrame, fps:30, config:{damping:24,stiffness:110}});
+  const cursor = interpolate(frame,[triggerFrame+25,triggerFrame+46],[0,1],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
+  return <Shell scene={4}>
+    <div className="alert-copy">
+      <span className="eyebrow">SET IT. GET BACK TO WORK.</span>
+      <h1>设好目标价，<br/>到价再关注。</h1>
+      <p>不用一直盯盘。<br/>重要变化，让 Aurum 提醒你。</p>
+      <div className="alert-state"><Bell size={35}/><span>监控中</span><span className="state-arrow">→</span><Bell unread size={35}/><span>1 条未读</span></div>
+    </div>
+    <div className="notice-stage-label">{!active?"01 · 设置提醒目标":expanded?"03 · 展开查看详情":"02 · 到价，弹出桌面提醒"}</div>
+    {!active ? <div className="alert-rule-card">
+      <div className="rule-card-title"><ReminderBell size={25}/><span>提醒规则</span><span className="monitoring-label">监控中</span></div>
+      <div className="rule-bank">广发银行 <span>买入价</span></div>
+      <div className="rule-condition"><span>高于或等于</span><strong>781.00<small>元/克</small></strong></div>
+      <div className="rule-current">当前报价 <b>780.96</b><span>等待目标价</span></div>
+    </div> : <div className="film-notice" style={{opacity:enter,transform:`translateY(${(1-enter)*16}px) scale(1.7)`}}>
+      {expanded ? <DesktopNoticeCard notice={FILM_NOTICE} onClose={noop} onOpen={noop} onCollapse={noop}/> : <DesktopNoticeBanner notice={FILM_NOTICE} onClose={noop} onOpen={noop} onExpand={noop}/>}
+    </div>}
+    {active&&!expanded&&<MousePointer2 className="notice-demo-cursor" size={31} fill="#eef0f5" color="#101217" style={{left:1450-cursor*304,top:650-cursor*176,opacity:cursor}}/>}
+    <div className="notice-stage-caption">{!active?"按银行与报价方向，设定目标价。":expanded?"同一条提醒，按需展开与收起。":"点击「查看详情」，了解目标与当前报价。"}</div>
+    <div className="alert-surfaces"><span>主界面</span><span>悬浮窗</span><span>任务栏</span><span>桌面提醒</span></div>
+    <p className="alert-note">桌面需保持程序运行；网页仅前台监控。</p>
+  </Shell>;
 }
-function Everywhere() {
+function Everywhere({ frame = 0 }: { frame?: number }) {
+  const analysis=frame>=78;
+  const point=frame>=117;
   return (
     <Shell scene={5}>
       <Heading
@@ -995,29 +951,13 @@ function Everywhere() {
         </div>
         <Dashboard compact />
       </div>
-      <div className="phone">
+      <div className="phone actual-phone">
         <div className="phone-notch" />
-        <Dashboard mobile />
-        <div className="phone-nav">
-          {["行情", "走势", "对比", "提醒", "更多"].map((s, i) => (
-            <span key={s} className={i === 0 ? "selected" : ""}>
-              {i === 0 ? (
-                <LayoutDashboard size={21} />
-              ) : i === 3 ? (
-                <ReminderBell size={21} />
-              ) : i === 4 ? (
-                <Settings2 size={21} />
-              ) : i === 1 ? (
-                <ChartCandlestick size={21} />
-              ) : (
-                <ChartNoAxesCombined size={21} />
-              )}
-              <b>{s}</b>
-            </span>
-          ))}
-        </div>
+        <div className="actual-phone-screen"><Img src={staticFile(point?"mobile-analysis-point.png":analysis?"mobile-analysis.png":"mobile-overview.png")} /></div>
+        {analysis&&!point&&<div className="phone-touch" style={{left:205,top:416,opacity:interpolate(frame,[90,106,115],[0,.8,0],{extrapolateLeft:"clamp",extrapolateRight:"clamp"})}}/>}
         <div className="home-bar" />
       </div>
+      <div className="phone-feature-label">{point?"点击曲线，读数清楚呈现":analysis?"切换走势，查看当天波动":"双列总览，报价清楚易读"}</div>
       <div className="everywhere-cta">
         <span>Windows 桌面版</span>
         <i /> <span>电脑 / 手机网页</span>

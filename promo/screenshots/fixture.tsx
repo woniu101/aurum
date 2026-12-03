@@ -9,6 +9,7 @@ import '../../src/desktop-v05.css'
 import '../../src/desktop-v1.css'
 import '../../src/mobile.css'
 import '../../src/updates.css'
+import '../../src/desktop-notices.css'
 
 const params=new URLSearchParams(location.search),kind=params.get('kind')||'app',theme=params.get('theme')||'dark',web=params.get('web')==='true'
 const NOW=Date.parse('2026-12-03T20:36:08+08:00'),RealDate=Date
@@ -62,11 +63,18 @@ const {initialize}=await import('../../src/market')
 await initialize()
 const {default:App}=await import('../../src/App')
 const {FloatingCard}=await import('../../src/components/Floating')
+const {DesktopNoticeBanner,DesktopNoticeCard}=await import('../../src/components/DesktopNotice')
+const {ClosePrompt}=await import('../../src/components/WindowBehavior')
 const style=document.createElement('style');style.textContent=`#docstamp{position:fixed;right:16px;bottom:10px;z-index:100000;padding:6px 12px;border:1px solid #d6b47855;border-radius:6px;background:#181c23f2;color:#d6b478;font:12px 'Microsoft YaHei',sans-serif;pointer-events:none}.doc-gallery{max-width:1360px;margin:auto;padding:44px 38px;color:var(--text)}.doc-gallery h1{font-size:30px;margin:0 0 12px}.doc-gallery p{font-size:16px;color:var(--secondary)}.mode-grid{display:flex;justify-content:space-between;gap:16px;margin-top:30px}.mode-grid section{text-align:center}.mode-grid iframe{display:block;border:0;width:100%;height:368px}.mode-grid h2{font-size:22px;margin-top:10px}.native-row{display:flex;justify-content:center;align-items:center;gap:60px;margin-top:42px}.native-row figure{margin:0;padding:28px;background:#1f2e3f;border-radius:12px;border:1px solid var(--line)}.native-row figure:nth-child(2){background:#e6edf4}.native-row img{display:block;height:80px;width:auto}.native-row figcaption{margin-top:18px;font-size:16px;color:#d6b478}.doc-desktop{display:flex;gap:65px;align-items:center;justify-content:center;margin-top:35px}.doc-desktop>div:first-child{width:390px}.doc-desktop h2{font-size:25px;margin-bottom:18px}.doc-desktop p{line-height:1.9}.doc-desktop .gold-peek{box-shadow:var(--shadow)}.doc-float{height:100vh;display:flex;align-items:center;justify-content:center}body:has(.doc-float){min-width:0}`;document.head.append(style)
 if(web){style.textContent+=`#docstamp{top:16px;bottom:auto;right:88px;padding:4px 7px;font-size:9px}` }
 const stamp=<div id="docstamp">{web?'演示数据 · 功能截图':'演示数据 · 实际页面与组件截图'}</div>
 const noop=()=>{}
 let view:React.ReactNode=<App/>
+if(kind==='notices'){
+ const notice:any={id:'doc-notice',eventId:'demo-1',title:'Aurum 价格提醒',message:'广发银行买入价已达到目标',bank:'广发银行',side:'buy',price:781.19,target:781,direction:'above',test:false}
+ view=<main className="doc-gallery"><h1>到价提醒，按需展开。</h1><p>同一条提醒的两种状态 · 简短横条 → 点击查看详情</p><div style={{display:'grid',gridTemplateColumns:'392px 42px 392px',gap:28,alignItems:'center',justifyContent:'center',marginTop:28}}><div><h2 style={{fontSize:18,margin:'0 0 18px'}}>01 · 简短提醒</h2><DesktopNoticeBanner notice={notice} onClose={noop} onOpen={noop} onExpand={noop}/></div><div style={{fontSize:30,color:'var(--gold)'}}>→</div><div><h2 style={{fontSize:18,margin:'0 0 18px'}}>02 · 展开详情</h2><DesktopNoticeCard notice={notice} onClose={noop} onOpen={noop} onCollapse={noop}/></div></div></main>
+}
+if(kind==='close')view=<ClosePrompt open onOpenChange={noop} onChoose={noop} remember={false} onRemember={noop}/>
 if(kind==='floating')view=<div className="doc-float"><FloatingCard onSettings={noop} onExpand={noop}/></div>
 if(kind==='modes')view=<main className="doc-gallery"><h1>四种速览，刚好适合你。</h1><p>极简 · 简洁 · 双价 · 走势</p><div className="mode-grid">{['micro','price','dual','chart'].map((mode,i)=><section key={mode} style={{width:[200,270,320,380][i]}}><iframe src={'/promo/screenshots/index.html?kind=floating&mode='+mode+'&theme='+theme}/><h2>{['极简','简洁','双价','走势'][i]}</h2></section>)}</div></main>
 if(kind==='desktop')view=<main className="doc-gallery"><h1>在忙，也能瞄一眼。</h1><p>置顶金价速览与原生任务栏报价</p><div className="doc-desktop"><div><h2>让金价，留在视线里。</h2><p>解锁后拖动，锁定后固定位置。<br/>无需切换窗口，价格就在这里。</p><p>Windows 10 主屏标准水平任务栏</p></div><FloatingCard onSettings={noop} onExpand={noop}/></div><div className="native-row">{['dark','light'].map(t=><figure key={t}><img src={'/.qa/taskbar-b-native/taskbar-'+t+'-192-1.png'}/><figcaption>{t==='dark'?'深色任务栏':'浅色任务栏'} · 原生绘制输出</figcaption></figure>)}</div></main>

@@ -19,7 +19,11 @@ function Copy-File([string]$source,[string]$destination) {
 Copy-File 'src-tauri/target/release/Aurum.exe' (Join-Path $portable 'Aurum.exe')
 Copy-File 'src-tauri/binaries/AurumTaskbar.exe' (Join-Path $portable 'binaries/AurumTaskbar.exe')
 foreach ($folder in @($portable,$web,$service)) { Copy-File 'LICENSE' (Join-Path $folder 'LICENSE.txt') }
-foreach ($item in Get-ChildItem -LiteralPath (Join-Path $root 'dist-web')) { Copy-Item -LiteralPath $item.FullName -Destination $web -Recurse -Force }
+# Promotional media is deployed from the repository to Pages, not shipped as release assets.
+foreach ($item in Get-ChildItem -LiteralPath (Join-Path $root 'dist-web')) {
+    if ($item.Name -eq 'showcase') { continue }
+    Copy-Item -LiteralPath $item.FullName -Destination $web -Recurse -Force
+}
 foreach ($name in @('worker.ts','dev.mjs','worker.wrangler.toml')) { Copy-File "service/$name" (Join-Path $service 'service') }
 New-Item -ItemType Directory -Path (Join-Path $service 'service/pages') -Force | Out-Null
 Copy-Item -LiteralPath (Join-Path $root '.qa/pages-api') -Destination (Join-Path $service 'pages-api') -Recurse -Force

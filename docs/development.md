@@ -22,12 +22,12 @@ npm run service:build-pages
 
 ```powershell
 $env:VITE_MARKET_API_URL='https://aurum-api.pages.dev'
-$env:VITE_MARKET_API_FALLBACKS='https://aurum-market-api.aurum-gold-workbench.workers.dev'
+$env:VITE_MARKET_API_FALLBACKS=''
 npm run web:build
 npm run release:package
 ```
 
-发布脚本在 `.qa` 创建独立暂存目录，输出安装包、便携包、网页包、独立服务包和 `SHA256SUMS.txt`，不复制授权文件、个人数据库或开发缓存。
+发布脚本在 `.qa` 创建独立暂存目录，输出安装包、便携包、网页包、独立服务包和 `SHA256SUMS.txt`，不复制 CLI 授权凭证、个人数据库或开发缓存。网页分发包仅含应用本体，宣传片、封面和字幕由仓库及 Pages 单独发布，不放进 Release。
 
 `scripts/package-release.ps1 -CleanHistory` 在新包可读取并生成校验值后清理 `releases` 的旧 Aurum 产物，删除前核对绝对路径与符号链接。用户数据不在清理范围内。
 

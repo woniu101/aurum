@@ -84,11 +84,11 @@ try {
   const composition = compositions.find((c) => c.id === id);
   if (!composition) throw new Error("Missing composition " + id);
   if (process.argv.includes("--proofs")) {
-    const frames = [
-      0, 29, 60, 149, 270, 570, 810, 972, 988, 1001, 1012, 1050, 1135, 1215, 1310, 1370,
-      1450, 1620, 1765,
-    ];
-    for (const frame of frames.filter(
+    const frames = [0, 12, 29, 270, 570, 810, 1012, 1135, 1310, 1365, 1400, 1485, 1575, 1640, 1675, 1765];
+    const selected=process.argv.find(arg=>arg.startsWith("--frames="))?.slice(9);
+    const proofFrames=selected?selected.split(",").map(Number):frames;
+    if(proofFrames.some(f=>!Number.isInteger(f)||f<0||f>=composition.durationInFrames))throw Error("Invalid proof frame");
+    for (const frame of proofFrames.filter(
       (f) => f < composition.durationInFrames,
     )) {
       await renderStill({

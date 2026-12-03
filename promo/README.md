@@ -17,7 +17,7 @@ npm run check
 npm run render
 ```
 
-`npm run studio` 启动 Remotion 编辑预览。当前版本为 v4：`node scripts/render.mjs --revision=v4`，完成后运行 `node scripts/verify.mjs --revision=v4`。`npm run render` 生成完整片与交付文件；`node scripts/render.mjs --teaser` 生成 15 秒样片；`node scripts/render.mjs --stills-only` 仅生成关键画面；`node scripts/render.mjs --proofs` 抽查完整时间轴的重要画面。
+`npm run studio` 启动 Remotion 编辑预览。使用 `node scripts/render.mjs` 渲染，完成后运行 `node scripts/verify.mjs`。`npm run render` 生成完整片与交付文件；`node scripts/render.mjs --teaser` 生成 15 秒样片；`node scripts/render.mjs --stills-only` 仅生成关键画面；`node scripts/render.mjs --proofs` 抽查完整时间轴的重要画面。
 
 渲染默认使用本机 Chrome 或 Edge，也可通过 `AURUM_CHROME` 指定浏览器路径。生成网页压缩版需可用的 FFmpeg，也可通过 `AURUM_FFMPEG` 指定。不会启动或操作已安装的桌面应用。
 
@@ -34,8 +34,8 @@ npm run render
 | 13–23 秒 | 四种金价速览模式逐一聚焦 |
 | 23–32 秒 | 六家银行、切换关注银行、买入与赎回报价 |
 | 32–42 秒 | 可见的深浅主题切换、图表点位吸附、缩放平移、涨跌日历与历史导出 |
-| 42–51 秒 | 到价触发与主界面、悬浮窗、任务栏的统一提示 |
-| 51–57 秒 | 电脑与手机网页 |
+| 42–51 秒 | 设定目标、弹出横条、点击展开详情，随后展示主界面／速览／任务栏未读联动 |
+| 51–57 秒 | 电脑网页与实际手机双列总览，切换走势并点击查看点位读数 |
 | 57–60 秒 | 品牌片尾、下载与在线体验入口 |
 
 `out/` 中的交付文件：
@@ -47,7 +47,11 @@ npm run render
 - `Aurum-Film-60s.html`：本地播放页。
 - `Aurum-Film-60s.manifest.json`：视频规格、章节与时间轴。
 
-文件名加入 `--revision=v4` 时，版本后缀会同步应用到视频、字幕、播放页、清单与验证结果，保留旧版成片供对比。
+内部调试可使用 `--revision`；仓库交付始终只替换无修订号的 `docs/media/Aurum-Showcase.mp4`，不保留历史宣传视频。
+
+## 与当前程序的一致性
+
+2026-12-03 已对照当前实现和仓库实际 MP4 完成核查，详见 [功能与画面对照](implementation-audit.md)。本轮已重新渲染，修正提醒横条与详情交互、铃铛语义、手机实际布局和默认图表操作提示。详见对照记录中的交付检查。
 
 ## 当前镜头
 
@@ -60,12 +64,18 @@ npm run render
 | 05 | 阈值提醒与统一的空心／实心铃铛 |
 | 06 | 电脑与手机网页 |
 
-15 秒样片按 01、02、03 各 5 秒安排，用于确认视觉方向、字号和切换节奏。所有价格、曲线、日历为固定演示数据。界面是为宣传画面排版的展示组件，不是应用录屏；铃铛直接复用应用组件，任务栏使用原生离屏输出。图表与交互由时间轴驱动，不使用真实鼠标键盘。
+15 秒样片按 01、02、03 各 5 秒安排，用于确认视觉方向、字号和切换节奏。所有价格、曲线、日历为固定演示数据。部分界面是为宣传画面排版的展示组件，不是应用录屏；桌面提醒直接复用应用横条／详情组件，手机使用实际组件生成的演示截图，铃铛复用应用组件，任务栏使用原生离屏输出。图表与交互由时间轴驱动，不使用真实鼠标键盘。
 
 暖金／深灰颜色取自应用主题；不依赖在线字体。新版采用 104 BPM 的原创大调音乐，以拨弦、圆润键盘、木琴音色和轻打击乐替换低沉长音；由 `scripts/audio.mjs` 确定性生成，并规范到约 −18 LUFS，保留峰值余量。完整版保留到价提示音，无第三方音乐素材，无旁白。Remotion 版本固定在独立 lockfile 中，使用时遵循其许可证。
 
-渲染文件位于忽略的 `out/` 目录。项目 README 已按视频章节配图，并链接完整播放页 `/showcase/`。仓库仅保留 `docs/media/Aurum-Showcase.mp4` 最新视频和同目录字幕，封面保存在 `public/showcase/poster.webp`；文件名不带修订版本号。README 使用最新版 GitHub 视频附件内嵌播放，下载链接指向网页端的同名视频。Pages 工作流直接校验仓库视频 SHA-256 后部署，正式 Release 不放视频、封面或字幕。
+渲染文件位于忽略的 `out/` 目录。项目 README 已按视频章节配图，并链接完整播放页 `/showcase/`。仓库仅保留 `docs/media/Aurum-Showcase.mp4` 最新视频和同目录字幕，封面保存在 `public/showcase/poster.webp`；文件名不带修订版本号。README 使用 GitHub 视频附件内嵌播放，下载链接指向网页端的同名视频；本地重新渲染后，远程附件与线上 Pages 仍需发布时同步替换。Pages 工作流直接校验仓库视频 SHA-256 后部署，正式 Release 不放视频、封面或字幕。
 
 实际组件配图夹具在 `screenshots/`。根目录启动 `npm run dev -- --port 4174` 后，运行 `node promo/scripts/capture-readme.mjs` 重新生成图文配图；截图只使用演示数据，不操作桌面程序。
 
 片头变化报价由 `src/opening.ts` 确定性生成。渲染脚本自动调用 `native-taskbar/` 独立离屏工具，直接复用桌面端 Direct2D／DirectWrite 绘制器生成报价素材，不创建窗口或操作任务栏。素材仅供宣传视频使用，不加入应用运行依赖。
+
+手机视频素材由根目录的 `node promo/scripts/capture-mobile-video.mjs` 生成（先启动 Vite 4174），包含实际双列总览、走势及触摸选点读数，不接触真实账户或桌面应用。
+
+本轮保持 60 秒和既有音乐，仅更新提醒层级、手机画面和默认 Ctrl＋滚轮操作提示。按用户要求，不加入窗口记忆、关闭到托盘和检查更新的功能介绍。
+
+本次 1.0.0 再收尾已将最新版视频上传为新的 GitHub 原生附件并更新 README 链接，同时重生成 16 张实际组件配图。后续可参考 GitHub CLI 的 `--attach` 能力和官方 `internal/attachments/client.go` 上传协议，勿将视频混入正式 Release。
