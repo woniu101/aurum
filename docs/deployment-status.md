@@ -41,3 +41,9 @@ npm run service:deploy
 ## 宣传片与图文介绍
 
 README 按 60 秒宣传片的功能顺序介绍，配图由实际页面与组件在隔离夹具中生成，均标注演示数据。视频通过 GitHub Release 附件保存，Pages 工作流校验固定视频 SHA-256 后部署到 `/showcase/`，不会把多版 MP4 写入 Git 历史。
+
+## v1.0.0 正式发行
+
+2026-12-03 已发布 [v1.0.0](https://github.com/woniu101/aurum/releases/tag/v1.0.0)。云端最终构建通过 28 项网页／数据测试及 16 项 Rust 测试，候选安装包已验证签名、防篡改、SHA-256、MIT 授权和无 README/docs 的分发内容。
+
+首发标签直接触发 Pages 时被仅允许 `main` 的环境规则拒绝。发布流程已拆分：正式发行触发 `Refresh Web After Release`，由它分派 `main` 分支的 Pages 工作流，不放宽环境部署范围。

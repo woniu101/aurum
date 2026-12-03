@@ -11,7 +11,7 @@
 1. 修改根 `package.json` 版本，运行 `npm run version:sync`，更新 `docs/release-notes.md`。
 2. 在 GitHub Actions 手动运行 `Prepare Aurum Desktop Release`。工作流检查版本、测试、构建并签署安装包，生成下载包、`latest.json`、`.sig` 和 SHA-256 校验文件，上传到相应版本的 **草稿发行**。
 3. 人工验收后发布该草稿。已公开的版本禁止覆盖，应使用新版本号。
-4. `Publish Aurum Web` 在正式 Release 发布时重新部署网页，并从 GitHub 最新正式发行中提取 `latest.json`。草稿、预发布和无签名清单的版本不进入正式更新渠道。普通网页部署也会保留已公开的更新清单。
+4. 正式 Release 发布后，`Refresh Web After Release` 触发 `main` 分支的 `Publish Aurum Web`，从 GitHub 最新正式发行中提取 `latest.json` 并重新部署网页。Pages 环境继续只允许 `main`，不直接从版本标签部署。草稿、预发布和无签名清单的版本不进入正式更新渠道。普通网页部署也会保留已公开的更新清单。
 5. 客户端读取 `https://woniu101.github.io/aurum/updates/latest.json`，按版本比较下载该清单指定的 GitHub Release 安装包。首次正式发布前，该地址返回 `{"published":false}`，客户端明确显示尚无正式发行，不把草稿误报为更新。
 
 ## 签名维护
