@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { CAPTIONS, DURATION_SECONDS, FPS, TIMELINE } from "../src/timeline.ts";
+import { getOpeningState, openingTaskbarFile } from "../src/opening.ts";
 
 const root = path.resolve(fileURLToPath(new URL("..", import.meta.url)));
 process.chdir(root);
@@ -28,6 +29,19 @@ for (const [source, target] of [
     );
   copyFileSync(asset, path.join("public", target));
 }
+const openingQuotes = new Map();
+for (let frame = 0; frame < 162; frame++) {
+  const quote = getOpeningState(frame);
+  openingQuotes.set(quote.price, {
+    price: quote.price, change: quote.change, file: openingTaskbarFile(quote.price),
+  });
+}
+writeFileSync("out/opening-quotes.json", JSON.stringify([...openingQuotes.values()]));
+execFileSync("cargo", [
+  "run", "--manifest-path", "native-taskbar/Cargo.toml", "--locked",
+  "--target-dir", "../src-tauri/target", "--",
+  path.resolve("out/opening-quotes.json"), path.resolve("public"),
+], { stdio: "inherit" });
 const serveUrl = await bundle({
   entryPoint: path.resolve("src/index.ts"),
   publicDir: path.resolve("public"),

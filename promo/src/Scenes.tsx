@@ -31,6 +31,7 @@ import {
   X,
 } from "lucide-react";
 import { ReminderBell } from "../../src/components/ReminderIndicator";
+import { DEMO_SERIES, getOpeningState, openingTaskbarFile, type OpeningState } from "./opening";
 import "./style.css";
 
 const GOLD = "#d6b478";
@@ -48,16 +49,7 @@ const BANKS = [
     up: false,
   },
 ];
-const SERIES = Array.from(
-  { length: 100 },
-  (_, i) =>
-    773 +
-    i * 0.075 +
-    Math.sin(i * 0.19) * 1.4 +
-    Math.sin(i * 0.8) * 0.47 -
-    Math.exp(-Math.pow((i - 33) / 10, 2)) * 4.8,
-);
-SERIES[SERIES.length - 1] = 781.19;
+const SERIES = DEMO_SERIES;
 const LOW = Math.min(...SERIES).toFixed(2),
   HIGH = Math.max(...SERIES).toFixed(2);
 const SCENES = [
@@ -77,11 +69,11 @@ function Brand({ large = false }: { large?: boolean }) {
     </div>
   );
 }
-function Delta({ down = false }: { down?: boolean }) {
+function Delta({ down = false, text }: { down?: boolean; text?: string }) {
   return (
     <span className={"delta " + (down ? "down" : "")}>
       {down ? <ArrowDownLeft /> : <ArrowUpRight />}
-      {down ? "−0.19%" : "+0.99%"}
+      {text ?? (down ? "−0.19%" : "+0.99%")}
     </span>
   );
 }
@@ -161,6 +153,8 @@ function LineChart({
   endIndex = 99,
   valueOffset = 0,
   cursor = false,
+  series = SERIES,
+  pulse,
 }: {
   width?: number;
   height?: number;
@@ -172,16 +166,18 @@ function LineChart({
   endIndex?: number;
   valueOffset?: number;
   cursor?: boolean;
+  series?: readonly number[];
+  pulse?: number;
 }) {
   const top = detail ? 48 : 10,
     bottom = detail ? 55 : 12,
     left = detail ? 24 : 2,
-    right = detail ? 88 : 2;
+    right = detail ? 88 : pulse !== undefined ? 12 : 2;
   const innerW = width - left - right,
     innerH = height - top - bottom;
   const first = Math.max(0, Math.min(98, Math.round(startIndex)));
   const last = Math.max(first + 1, Math.min(99, Math.round(endIndex)));
-  const values = SERIES.slice(first, last + 1).map((n) => n + valueOffset);
+  const values = series.slice(first, last + 1).map((n) => n + valueOffset);
   const points = values.map((n, i) => [
     left + (i / (values.length - 1)) * innerW,
     top + ((783 - n) / 14) * innerH,
@@ -254,6 +250,12 @@ function LineChart({
           strokeLinejoin="round"
         />
       </g>
+      {pulse !== undefined && (
+        <g transform={`translate(${points.at(-1)![0]},${points.at(-1)![1]})`}>
+          <circle r={5 + pulse * 4} fill={color} opacity={0.18 - pulse * 0.12} />
+          <circle r="2.8" fill={color} stroke="#181c23" strokeWidth="1.5" />
+        </g>
+      )}
       {detail && (
         <>
           <line
@@ -319,12 +321,14 @@ function Peek({
   price = "781.19",
   progress = 1,
   locked = false,
+  opening,
 }: {
   mode?: "micro" | "price" | "dual" | "chart";
   unread?: boolean;
   price?: string;
   progress?: number;
   locked?: boolean;
+  opening?: OpeningState;
 }) {
   if (mode === "micro")
     return (
@@ -360,15 +364,15 @@ function Peek({
       ) : (
         <div className="peek-value">
           <strong>{price}</strong>
-          <Delta />
+          <Delta text={opening?.change} />
         </div>
       )}
       {mode === "chart" && (
         <>
-          <LineChart width={404} height={96} progress={progress} />
+          <LineChart width={404} height={96} progress={progress} series={opening?.curve} pulse={opening?.pulse} />
           <div className="peek-range">
-            <span>低 {LOW}</span>
-            <span>高 {HIGH}</span>
+            <span>低 {opening?.low ?? LOW}</span>
+            <span>高 {opening?.high ?? HIGH}</span>
           </div>
         </>
       )}
@@ -390,7 +394,7 @@ function Peek({
       <div className="peek-foot">
         <span>
           <Clock3 />
-          20:36:08
+          {opening?.clock ?? "20:36:08"}
         </span>
         {mode === "price" ? (
           <Bell unread={unread} size={21} />
@@ -404,7 +408,7 @@ function Peek({
     </div>
   );
 }
-function Taskbar({ unread = false }: { unread?: boolean }) {
+function Taskbar({ unread = false, opening }: { unread?: boolean; opening?: OpeningState }) {
   return (
     <div className="taskbar-demo">
       <div className="windows-logo">
@@ -417,7 +421,7 @@ function Taskbar({ unread = false }: { unread?: boolean }) {
       <span className="taskbar-app second" />
       <div className="taskbar-space" />
       <Img
-        src={staticFile(unread ? "taskbar-unread.png" : "taskbar-empty.png")}
+        src={staticFile(opening ? openingTaskbarFile(opening.price) : unread ? "taskbar-unread.png" : "taskbar-empty.png")}
         className="taskbar-native"
       />
       <div className="taskbar-clock">
@@ -588,9 +592,10 @@ function Hero({
   const reveal = coverReady
     ? 1
     : spring({ frame, fps, config: { damping: 23, stiffness: 75 } });
-  // The complete film opens on a readable cover, then gently moves after 1 s.
+  const opening = coverReady ? getOpeningState(frame) : undefined;
+  // The full cover stays readable while live demonstration ticks begin immediately.
   const drift = coverReady
-    ? interpolate(frame, [fps, fps * 5], [0, 1], {
+    ? interpolate(frame, [0, fps * 5], [0, 1], {
         extrapolateLeft: "clamp",
         extrapolateRight: "clamp",
       })
@@ -629,6 +634,8 @@ function Hero({
         }}
       >
         <Peek
+          price={opening?.price}
+          opening={opening}
           progress={
             coverReady
               ? 1
@@ -651,7 +658,7 @@ function Hero({
         }}
       >
         <span className="object-caption">也可以，藏进任务栏。</span>
-        <Taskbar />
+        <Taskbar opening={opening} />
       </div>
     </Shell>
   );

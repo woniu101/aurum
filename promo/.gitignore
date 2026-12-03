@@ -3,3 +3,4 @@ out/
 public/taskbar-*.png
 public/aurum-logo.svg
 public/ambient*.wav
+native-taskbar/target/

@@ -2,6 +2,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { CAPTIONS, DURATION_SECONDS, FPS, TIMELINE } from "../src/timeline.ts";
+import { DEMO_SERIES, getOpeningState, openingTaskbarFile } from "../src/opening.ts";
 const revision =
   process.argv.find((arg) => arg.startsWith("--revision="))?.slice(11) || "";
 if (revision && !/^[a-zA-Z0-9-]{1,24}$/.test(revision))
@@ -18,6 +19,26 @@ for (const [from, to] of CAPTIONS) {
 }
 const result = [];
 let openingPreview;
+assert.deepEqual(getOpeningState(0).curve, DEMO_SERIES,
+  "the first frame must already contain the full curve");
+const prices = new Set();
+for (let frame = 0; frame < 162; frame++) {
+  const state = getOpeningState(frame);
+  prices.add(state.price);
+  assert.equal(state.curve.length, 100);
+  assert.ok(state.curve.every(Number.isFinite));
+  assert.ok(Math.abs(state.curve.at(-1) - Number(state.price)) < 1e-8,
+    "the chart endpoint and both displayed prices must agree");
+  assert.ok(Number(state.high) >= Number(state.price));
+  assert.ok(Number(state.low) <= Number(state.price));
+  assert.equal(state.change,
+    `+${((Number(state.price) / 773.53 - 1) * 100).toFixed(2)}%`);
+  assert.ok(existsSync(`public/${openingTaskbarFile(state.price)}`),
+    "every displayed quote must have a native taskbar image");
+}
+assert.ok(prices.size >= 5, "opening demonstration quotes must change");
+assert.notDeepEqual(getOpeningState(1).curve, getOpeningState(0).curve,
+  "the curve must move from the start, without a one-second hold");
 for (const suffix of ["", "-Web"]) {
   const file = `out/${base}${suffix}.mp4`;
   const probe = JSON.parse(
@@ -74,6 +95,7 @@ for (const suffix of ["", "-Web"]) {
       ]);
     const first = openingFrame(0);
     const held = openingFrame(FPS - 1);
+    const immediate = openingFrame(12);
     const cover = execFileSync(process.env.AURUM_FFMPEG || "ffmpeg", [
       "-v", "error", "-i", "out/Aurum-Poster.png", "-vf", "scale=160:90",
       "-frames:v", "1", "-pix_fmt", "rgb24", "-f", "rawvideo", "-",
@@ -93,13 +115,24 @@ for (const suffix of ["", "-Web"]) {
       visibleFraction: visible / (160 * 90),
       firstSecondMeanChange: change / first.length,
       coverMeanDifference: coverDifference / first.length,
+      quoteStates: prices.size,
     };
     assert.ok(openingPreview.visibleFraction > 0.025,
       "the encoded first frame must show the complete cover rather than a dark fade");
     assert.ok(openingPreview.coverMeanDifference < 4,
       "the encoded first frame must match the complete rendered cover");
-    assert.ok(openingPreview.firstSecondMeanChange < 2,
-      "the opening cover must remain stable for the first second");
+    let chartChange = 0, chartChannels = 0;
+    // Opening chart/price area in the 160x90 encoded-frame sample.
+    for (let y = 20; y < 54; y++) for (let x = 94; x < 140; x++) {
+      for (let c = 0; c < 3; c++) {
+        const i = (y * 160 + x) * 3 + c;
+        chartChange += Math.abs(first[i] - immediate[i]);
+        chartChannels++;
+      }
+    }
+    openingPreview.immediateChartChange = chartChange / chartChannels;
+    assert.ok(openingPreview.immediateChartChange > 0.03,
+      "the encoded chart must visibly change within the first half-second");
     execFileSync(process.env.AURUM_FFMPEG || "ffmpeg", [
       "-v", "error", "-y", "-i", file, "-frames:v", "1",
       `out/${base}-FirstFrame.png`,
