@@ -283,7 +283,7 @@ function FilmLayer({ segment }: { segment: FilmSegment }) {
   const frame = useCurrentFrame();
   const content =
     segment.id === "hero" ? (
-      <Hero frame={frame} />
+      <Hero frame={frame} coverReady />
     ) : segment.id === "desk" ? (
       <Desktop frame={frame} />
     ) : segment.id === "modes" ? (
@@ -305,7 +305,7 @@ function FilmLayer({ segment }: { segment: FilmSegment }) {
         "film-layer " +
         (segment.id === "explore" && frame >= 40 ? "light-layer" : "")
       }
-      style={{ opacity: ease(frame, 0, 12) }}
+      style={{ opacity: segment.id === "hero" ? 1 : ease(frame, 0, 12) }}
     >
       {content}
       {segment.id !== "outro" && (

@@ -17,13 +17,15 @@ npm run check
 npm run render
 ```
 
-`npm run studio` 启动 Remotion 编辑预览。当前审稿版为 v2：`node scripts/render.mjs --revision=v2`，完成后运行 `node scripts/verify.mjs --revision=v2`。`npm run render` 生成完整片与交付文件；`node scripts/render.mjs --teaser` 生成 15 秒样片；`node scripts/render.mjs --stills-only` 仅生成关键画面；`node scripts/render.mjs --proofs` 抽查完整时间轴的重要画面。
+`npm run studio` 启动 Remotion 编辑预览。当前版本为 v3：`node scripts/render.mjs --revision=v3`，完成后运行 `node scripts/verify.mjs --revision=v3`。`npm run render` 生成完整片与交付文件；`node scripts/render.mjs --teaser` 生成 15 秒样片；`node scripts/render.mjs --stills-only` 仅生成关键画面；`node scripts/render.mjs --proofs` 抽查完整时间轴的重要画面。
 
 渲染默认使用本机 Chrome 或 Edge，也可通过 `AURUM_CHROME` 指定浏览器路径。生成网页压缩版需可用的 FFmpeg，也可通过 `AURUM_FFMPEG` 指定。不会启动或操作已安装的桌面应用。
 
 ## 完整片与交付文件
 
 完整片规格为 1920×1080、30 fps、1,800 帧。保留已确认的暖金／深灰风格，并以浅色主题展示图表和历史功能。
+
+首帧直接显示完整品牌主画面、悬浮窗曲线和任务栏，作为 GitHub 内嵌播放器未播放时的预览。前一秒保持静止，随后悬浮窗轻微浮动；片头没有整体淡入或曲线从空白绘制。首帧封面由完整片的第 0 帧生成，验证脚本会检查编码后首帧可见度及前一秒稳定性。章节、音乐和字幕时间线保持 60 秒。
 
 | 时间 | 内容 |
 | --- | --- |
@@ -45,7 +47,7 @@ npm run render
 - `Aurum-Film-60s.html`：本地播放页。
 - `Aurum-Film-60s.manifest.json`：视频规格、章节与时间轴。
 
-文件名加入 `--revision=v2` 时，版本后缀会同步应用到视频、字幕、播放页、清单与验证结果，保留旧版成片供对比。
+文件名加入 `--revision=v3` 时，版本后缀会同步应用到视频、字幕、播放页、清单与验证结果，保留旧版成片供对比。
 
 ## 当前镜头
 

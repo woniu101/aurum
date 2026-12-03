@@ -17,6 +17,7 @@ for (const [from, to] of CAPTIONS) {
   assert.ok(from >= 0 && to > from && to <= 60);
 }
 const result = [];
+let openingPreview;
 for (const suffix of ["", "-Web"]) {
   const file = `out/${base}${suffix}.mp4`;
   const probe = JSON.parse(
@@ -65,6 +66,44 @@ for (const suffix of ["", "-Web"]) {
         atoms.indexOf("moov") < atoms.indexOf("mdat"),
       "faststart must put metadata before media",
     );
+    const openingFrame = (frame) =>
+      execFileSync(process.env.AURUM_FFMPEG || "ffmpeg", [
+        "-v", "error", "-i", file,
+        "-vf", `select=eq(n\\,${frame}),scale=160:90`,
+        "-frames:v", "1", "-pix_fmt", "rgb24", "-f", "rawvideo", "-",
+      ]);
+    const first = openingFrame(0);
+    const held = openingFrame(FPS - 1);
+    const cover = execFileSync(process.env.AURUM_FFMPEG || "ffmpeg", [
+      "-v", "error", "-i", "out/Aurum-Poster.png", "-vf", "scale=160:90",
+      "-frames:v", "1", "-pix_fmt", "rgb24", "-f", "rawvideo", "-",
+    ]);
+    assert.equal(first.length, 160 * 90 * 3);
+    assert.equal(held.length, first.length);
+    assert.equal(cover.length, first.length);
+    let visible = 0, change = 0, coverDifference = 0;
+    for (let i = 0; i < first.length; i += 3) {
+      if (Math.max(first[i], first[i + 1], first[i + 2]) > 80) visible++;
+      for (let channel = 0; channel < 3; channel++) {
+        change += Math.abs(first[i + channel] - held[i + channel]);
+        coverDifference += Math.abs(first[i + channel] - cover[i + channel]);
+      }
+    }
+    openingPreview = {
+      visibleFraction: visible / (160 * 90),
+      firstSecondMeanChange: change / first.length,
+      coverMeanDifference: coverDifference / first.length,
+    };
+    assert.ok(openingPreview.visibleFraction > 0.025,
+      "the encoded first frame must show the complete cover rather than a dark fade");
+    assert.ok(openingPreview.coverMeanDifference < 4,
+      "the encoded first frame must match the complete rendered cover");
+    assert.ok(openingPreview.firstSecondMeanChange < 2,
+      "the opening cover must remain stable for the first second");
+    execFileSync(process.env.AURUM_FFMPEG || "ffmpeg", [
+      "-v", "error", "-y", "-i", file, "-frames:v", "1",
+      `out/${base}-FirstFrame.png`,
+    ]);
   }
   result.push({
     file,
@@ -122,6 +161,7 @@ writeFileSync(
       captionCues: CAPTIONS.length,
       chapters: TIMELINE.length,
       musicLevel,
+      openingPreview,
     },
     null,
     2,
@@ -135,6 +175,7 @@ console.log(
       captionCues: CAPTIONS.length,
       chapters: TIMELINE.length,
       musicLevel,
+      openingPreview,
     },
     null,
     2,

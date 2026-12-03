@@ -71,7 +71,7 @@ try {
   if (!composition) throw new Error("Missing composition " + id);
   if (process.argv.includes("--proofs")) {
     const frames = [
-      90, 270, 570, 810, 972, 988, 1001, 1012, 1050, 1135, 1215, 1310, 1370,
+      0, 29, 60, 149, 270, 570, 810, 972, 988, 1001, 1012, 1050, 1135, 1215, 1310, 1370,
       1450, 1620, 1765,
     ];
     for (const frame of frames.filter(
@@ -141,7 +141,16 @@ try {
               `${i + 1}\n${stamp(from)} --> ${stamp(to)}\n${text}\n`,
           ).join("\n"),
         );
-        copyFileSync("out/Aurum-Keyframe-01.png", "out/Aurum-Poster.png");
+        // Use the actual encoded composition's first frame as its cover.
+        await renderStill({
+          serveUrl,
+          composition,
+          frame: 0,
+          output: path.resolve("out/Aurum-Poster.png"),
+          puppeteerInstance: browser,
+          imageFormat: "png",
+          logLevel: "error",
+        });
         console.log("Preparing web-optimized H.264 version");
         execFileSync(
           process.env.AURUM_FFMPEG || "ffmpeg",

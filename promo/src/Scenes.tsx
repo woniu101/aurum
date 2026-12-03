@@ -577,9 +577,24 @@ function Dashboard({
     </div>
   );
 }
-function Hero({ frame }: { frame: number }) {
+function Hero({
+  frame,
+  coverReady = false,
+}: {
+  frame: number;
+  coverReady?: boolean;
+}) {
   const { fps } = useVideoConfig();
-  const reveal = spring({ frame, fps, config: { damping: 23, stiffness: 75 } });
+  const reveal = coverReady
+    ? 1
+    : spring({ frame, fps, config: { damping: 23, stiffness: 75 } });
+  // The complete film opens on a readable cover, then gently moves after 1 s.
+  const drift = coverReady
+    ? interpolate(frame, [fps, fps * 5], [0, 1], {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+      })
+    : 0;
   return (
     <Shell scene={0}>
       <div
@@ -610,23 +625,29 @@ function Hero({ frame }: { frame: number }) {
         className="hero-peek"
         style={{
           opacity: reveal,
-          transform: `translateY(${(1 - reveal) * 45}px) rotate(-3deg)`,
+          transform: `translateY(${(1 - reveal) * 45 - drift * 6}px) rotate(${-3 + drift * 0.35}deg)`,
         }}
       >
         <Peek
-          progress={interpolate(frame, [8, 85], [0.05, 1], {
-            extrapolateLeft: "clamp",
-            extrapolateRight: "clamp",
-          })}
+          progress={
+            coverReady
+              ? 1
+              : interpolate(frame, [8, 85], [0.05, 1], {
+                  extrapolateLeft: "clamp",
+                  extrapolateRight: "clamp",
+                })
+          }
         />
       </div>
       <div
         className="hero-taskbar"
         style={{
-          opacity: interpolate(frame, [30, 65], [0, 1], {
-            extrapolateLeft: "clamp",
-            extrapolateRight: "clamp",
-          }),
+          opacity: coverReady
+            ? 1
+            : interpolate(frame, [30, 65], [0, 1], {
+                extrapolateLeft: "clamp",
+                extrapolateRight: "clamp",
+              }),
         }}
       >
         <span className="object-caption">也可以，藏进任务栏。</span>
