@@ -18,13 +18,14 @@ function Copy-File([string]$source,[string]$destination) {
 }
 Copy-File 'src-tauri/target/release/Aurum.exe' (Join-Path $portable 'Aurum.exe')
 Copy-File 'src-tauri/binaries/AurumTaskbar.exe' (Join-Path $portable 'binaries/AurumTaskbar.exe')
+foreach ($folder in @($portable,$web,$service)) { Copy-File 'LICENSE' (Join-Path $folder 'LICENSE.txt') }
 foreach ($item in Get-ChildItem -LiteralPath (Join-Path $root 'dist-web')) { Copy-Item -LiteralPath $item.FullName -Destination $web -Recurse -Force }
 foreach ($name in @('worker.ts','dev.mjs','worker.wrangler.toml')) { Copy-File "service/$name" (Join-Path $service 'service') }
 New-Item -ItemType Directory -Path (Join-Path $service 'service/pages') -Force | Out-Null
 Copy-Item -LiteralPath (Join-Path $root '.qa/pages-api') -Destination (Join-Path $service 'pages-api') -Recurse -Force
 $pagesConfig=(Get-Content -LiteralPath (Join-Path $root 'service/pages/wrangler.toml') -Raw).Replace('../../.qa/pages-api','../../pages-api')
 [IO.File]::WriteAllText((Join-Path $service 'service/pages/wrangler.toml'),$pagesConfig,[Text.UTF8Encoding]::new($false))
-$servicePackage = @{name='aurum-market-service';version=$version;type='module';private=$true;scripts=@{'service:dev'='node --experimental-strip-types service/dev.mjs';'service:deploy'='npx wrangler@4 pages deploy ../../pages-api --project-name aurum-api --branch main --cwd service/pages';'service:deploy-worker'='npx wrangler@4 deploy --config service/worker.wrangler.toml'}} | ConvertTo-Json -Depth 4
+$servicePackage = @{name='aurum-market-service';version=$version;type='module';private=$true;license='MIT';scripts=@{'service:dev'='node --experimental-strip-types service/dev.mjs';'service:deploy'='npx wrangler@4 pages deploy ../../pages-api --project-name aurum-api --branch main --cwd service/pages';'service:deploy-worker'='npx wrangler@4 deploy --config service/worker.wrangler.toml'}} | ConvertTo-Json -Depth 4
 [IO.File]::WriteAllText((Join-Path $service 'package.json'),$servicePackage,[Text.UTF8Encoding]::new($false))
 $setupName = "Aurum-$version-Windows-x64-Setup.exe"
 Copy-File "src-tauri/target/release/bundle/nsis/Aurum_${version}_x64-setup.exe" (Join-Path $releaseRoot $setupName)

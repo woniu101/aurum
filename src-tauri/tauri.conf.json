@@ -33,7 +33,8 @@
       "icons/icon.ico"
     ],
     "resources": {
-      "binaries/AurumTaskbar.exe": "binaries/AurumTaskbar.exe"
+      "binaries/AurumTaskbar.exe": "binaries/AurumTaskbar.exe",
+      "../LICENSE": "LICENSE.txt"
     },
     "windows": {
       "nsis": {
@@ -45,7 +46,10 @@
         "installerHooks": "./windows/hooks.nsh"
       }
     },
-    "createUpdaterArtifacts": true
+    "createUpdaterArtifacts": true,
+    "license": "MIT",
+    "licenseFile": "../LICENSE",
+    "copyright": "Copyright (c) 2026 woniu101"
   },
   "mainBinaryName": "Aurum",
   "plugins": {
