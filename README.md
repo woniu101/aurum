@@ -151,10 +151,6 @@ https://github.com/user-attachments/assets/2620bcf3-f64a-46e1-a331-44035105ffa4
 
 [本地构建](docs/development.md) · [网页部署](docs/web-deployment.md) · [部署记录](docs/deployment-status.md) · [架构](docs/architecture.md) · [人工验收](docs/verification-1.0.md) · [宣传片工程](promo/README.md) · [问题反馈](https://github.com/woniu101/aurum/issues)
 
-## 开源许可
-
-本项目原创源码与宣传片工程采用 [MIT License](LICENSE)。第三方依赖、商标及标识遵循各自的许可或权利规定；Remotion 本身的许可不因本项目使用 MIT 而改变。发行包附带 MIT 授权文本，不包含 README 或 docs。
-
 ## 免责声明
 
 - 本项目仅提供公开行情的展示、查询与提醒，不提供投资建议、收益保证或交易执行。请独立判断并自行承担投资决策风险。
@@ -162,3 +158,7 @@ https://github.com/user-attachments/assets/2620bcf3-f64a-46e1-a331-44035105ffa4
 - 历史数据、走势图表及演示数据不代表未来价格或收益。提醒依赖程序运行、有效行情、网络及系统权限，不保证持续可用或必然送达。
 - 本项目为独立项目，与京东金融及相关银行无隶属关系，不代表其官方立场或背书。相关名称和标识仅用于识别数据来源及产品。
 - 软件按 MIT 许可证“按现状”提供，不作该许可证所排除的担保；责任限制及使用条件以 [LICENSE](LICENSE) 和适用法律为准。
+
+## 开源许可
+
+本项目原创源码与宣传片工程采用 [MIT License](LICENSE)。第三方依赖、商标及标识遵循各自的许可或权利规定；Remotion 本身的许可不因本项目使用 MIT 而改变。发行包附带 MIT 授权文本，不包含 README 或 docs。
