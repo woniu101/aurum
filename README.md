@@ -16,17 +16,17 @@
 
 工作时不必频繁切换窗口，也能随时关注积存金。Aurum 把六家银行的报价、完整走势图表、价格提醒和轻量桌面显示放在同一个工作台里。
 
-[![播放 Aurum 60 秒完整宣传片](public/showcase/poster.webp)](https://woniu101.github.io/aurum/showcase/)
+https://github.com/user-attachments/assets/2620bcf3-f64a-46e1-a331-44035105ffa4
 
-<p align="center"><a href="https://woniu101.github.io/aurum/showcase/">▶ 播放 60 秒完整宣传片</a> · <a href="https://github.com/woniu101/aurum/releases/download/v1.0.0/Aurum-Showcase.mp4">下载视频</a></p>
+<p align="center"><a href="https://woniu101.github.io/aurum/showcase/">独立播放器 · 60 秒完整宣传片</a> · <a href="https://github.com/woniu101/aurum/releases/download/v1.0.0/Aurum-Showcase.mp4">下载视频</a></p>
 
 以下介绍按照宣传片的功能顺序展开。**视频和配图均使用明确标注的演示数据，功能图片来自本项目实际页面与组件，不代表实时行情。**
 
 ## 快速开始
 
-**Windows 桌面版：**从 [Releases](https://github.com/woniu101/aurum/releases/latest) 下载安装包或便携包。便携版解压后运行 `Aurum.exe`，保留同目录的 `binaries` 文件夹和 MIT 授权文本。升级前先从系统托盘退出旧版。
+**Windows 桌面版：** 从 [Releases](https://github.com/woniu101/aurum/releases/latest) 下载安装包或便携包。便携版解压后运行 `Aurum.exe`，保留同目录的 `binaries` 文件夹和 MIT 授权文本。升级前先从系统托盘退出旧版。
 
-**电脑／手机网页：**打开 [Aurum 在线版](https://woniu101.github.io/aurum/)，无需安装或登录银行账号。
+**电脑／手机网页：** 打开 [Aurum 在线版](https://woniu101.github.io/aurum/)，无需安装或登录银行账号。
 
 桌面版无需 Node.js、Rust 或终端。安装包会检测 Windows WebView2 运行环境。
 
@@ -65,23 +65,23 @@
 
 ![六家银行报价与行情总览](docs/images/overview.png)
 
-**银行对比：**在同一个视角下比较多家银行的报价与走势，支持切换报价方向和相对涨跌显示。
+**银行对比：** 在同一个视角下比较多家银行的报价与走势，支持切换报价方向和相对涨跌显示。
 
 ![多家银行报价与走势对比](docs/images/compare.png)
 
-默认 **2 秒**刷新，可选 1／2／5／10／30 秒。来源报价时间独立显示，刷新间隔不代表每次都有新报价。桌面优先采集关注和提醒银行，其他银行至少 5 秒；失败时自动退避。
+默认 **2 秒** 刷新，可选 1／2／5／10／30 秒。来源报价时间独立显示，刷新间隔不代表每次都有新报价。桌面优先采集关注和提醒银行，其他银行至少 5 秒；失败时自动退避。
 
 ### 4. 看见波动，读懂走势
 
-**分时与图表交互：**支持分时、五日参考分时、近一月／半年／一年，以及日 K、周 K、月 K。吸附查看数据点、固定读数、缩放和拖拽平移，细看每一次价格变化。
+**分时与图表交互：** 支持分时、五日参考分时、近一月／半年／一年，以及日 K、周 K、月 K。吸附查看数据点、固定读数、缩放和拖拽平移，细看每一次价格变化。
 
 ![带点位读数的实际走势分析界面](docs/images/analysis.png)
 
-**K 线与周期：**选择日 K、周 K 或月 K，查看所选周期的开盘、收盘、高低价及 MA5。
+**K 线与周期：** 选择日 K、周 K 或月 K，查看所选周期的开盘、收盘、高低价及 MA5。
 
 ![日 K 与均线](docs/images/candles.png)
 
-**深浅主题，随心切换：**主界面、图表与桌面速览保持统一配色，还可调整紧凑布局、涨跌颜色和图表操作方式。
+**深浅主题，随心切换：** 主界面、图表与桌面速览保持统一配色，还可调整紧凑布局、涨跌颜色和图表操作方式。
 
 ![浅色主题下的图表与读数](docs/images/analysis-light.png)
 
@@ -92,11 +92,11 @@
 
 </details>
 
-**涨跌日历：**按日期回看涨跌与价格区间，同时查看月度统计和所选日期详情。
+**涨跌日历：** 按日期回看涨跌与价格区间，同时查看月度统计和所选日期详情。
 
 ![涨跌日历与日期详情](docs/images/calendar.png)
 
-**历史查询与导出：**按银行、报价方向和日期范围查询价格记录，导出 CSV，方便自行整理。
+**历史查询与导出：** 按银行、报价方向和日期范围查询价格记录，导出 CSV，方便自行整理。
 
 ![历史价格筛选、数据表格与导出](docs/images/history.png)
 
