@@ -13,6 +13,7 @@
     "windows": [
       {
         "label": "main",
+        "visible": false,
         "title": "Aurum · 积存金工作台",
         "width": 1360,
         "height": 940,

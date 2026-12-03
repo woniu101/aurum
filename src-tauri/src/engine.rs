@@ -70,8 +70,9 @@ impl Engine {
     }
     pub fn settings(&self,key:String,value:Value,app:&tauri::AppHandle)->Result<(),String> {
         let _guard=self.controls.lock().unwrap();
-        if !["bank","side","theme","compact","redUp","floating","taskbar","floatMode","floatLocked","opacity","silent","interval","taskbarAlign","taskbarInset","taskbarWidth","taskbarTheme","notifyDesktop","notifySound","taskbarLayout","taskbarCompactWidth","chartInteraction","updateAutoCheck","updateLastCheck","updateSkipVersion"].contains(&key.as_str()) {return Err("未知设置".into())}
+        if !["bank","side","theme","compact","redUp","floating","taskbar","floatMode","floatLocked","opacity","silent","interval","taskbarAlign","taskbarInset","taskbarWidth","taskbarTheme","notifyDesktop","notifySound","taskbarLayout","taskbarCompactWidth","chartInteraction","updateAutoCheck","updateLastCheck","updateSkipVersion","closeBehavior"].contains(&key.as_str()) {return Err("未知设置".into())}
         match key.as_str() {
+            "closeBehavior" if ![Some("ask"),Some("tray"),Some("quit")].contains(&value.as_str())=>return Err("关闭方式无效".into()),
             "bank" if !market::BANKS.iter().any(|b|Some(b.0)==value.as_str())=>return Err("银行无效".into()),
             "side" if ![Some("buy"),Some("sell")].contains(&value.as_str())=>return Err("报价方向无效".into()),
             "interval" if ![Some("1"),Some("2"),Some("5"),Some("10"),Some("30")].contains(&value.as_str())=>return Err("刷新间隔无效".into()),
@@ -100,6 +101,7 @@ impl Engine {
             self.db.lock().unwrap().set("settings",&self.data.lock().unwrap().settings)?;
             self.publish(app);return Err(error);
         }
+        if key=="theme"{crate::desktop_notices::theme_changed(app);}
         if key=="floatMode" {if let Some(w)=app.get_webview_window("floating"){let (width,height)=floating_size(value.as_str().unwrap_or("chart"));w.set_size(tauri::LogicalSize::new(width+4.,height+4.)).map_err(|e|e.to_string())?;}}
         if key=="interval"||key=="bank"{self.wake.notify_waiters();}
         Ok(())
@@ -122,12 +124,12 @@ impl Engine {
             let settings=self.data.lock().unwrap().settings.clone();
             let (width,height)=floating_size(settings.get("floatMode").and_then(Value::as_str).unwrap_or("chart"));
             let mut builder=tauri::WebviewWindowBuilder::new(app,"floating",tauri::WebviewUrl::App("index.html?window=floating".into()))
-                .title("金价速览").inner_size(width+4.,height+4.).min_inner_size(112.,40.).decorations(false).transparent(true).shadow(false).always_on_top(true).skip_taskbar(true).resizable(false);
+                .title("金价速览").inner_size(width+4.,height+4.).min_inner_size(112.,40.).decorations(false).transparent(true).shadow(false).always_on_top(true).skip_taskbar(true).resizable(false).visible(false);
             if let Some(monitor)=app.get_webview_window("main").and_then(|w|w.current_monitor().ok().flatten()){
                 let area=monitor.work_area();let scale=monitor.scale_factor();
                 builder=builder.position((area.position.x as f64+area.size.width as f64)/scale-width-20.,(area.position.y as f64+area.size.height as f64)/scale-height-20.);
             }
-            let window=builder.build().map_err(|e|e.to_string())?;let webview:&tauri::Webview=window.as_ref();crate::round_floating(&webview.window());
+            let window=builder.build().map_err(|e|e.to_string())?;crate::window_memory::restore(app,&window,false)?;let webview:&tauri::Webview=window.as_ref();crate::round_floating(&webview.window());
         } Ok(())
     }
     pub fn taskbar(&self,app:&tauri::AppHandle,show:bool)->Result<(),String> {

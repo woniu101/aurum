@@ -2,6 +2,6 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "desktop",
   "description": "Aurum main and floating windows",
-  "windows": ["main", "floating", "context-menu"],
-  "permissions": ["core:default", "core:window:allow-start-dragging", "core:window:allow-hide", "notification:default"]
+  "windows": ["main", "floating", "context-menu", "notification"],
+  "permissions": ["core:default", "core:window:allow-start-dragging", "core:window:allow-hide"]
 }

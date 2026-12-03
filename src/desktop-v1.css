@@ -14,6 +14,7 @@
 .notification-test-result > svg { flex: none; margin-top: 3px; }
 .notification-test-result[data-kind="success"] { color: var(--notice-success); }
 .notification-test-result[data-kind="error"] { color: var(--notice-error); }
+.notification-test-result[data-kind="info"] { color: var(--secondary); }
 .is-spinning { animation: notice-spin .9s linear infinite; }
 @keyframes notice-spin { to { transform: rotate(360deg); } }
 .toast[data-kind="error"] { border-color: var(--notice-error); }

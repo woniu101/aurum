@@ -1,5 +1,6 @@
 #![cfg_attr(target_os = "windows", windows_subsystem = "windows")]
 mod updates;mod market;mod store;mod alerts;mod engine;mod notifications;mod menus;
+mod window_memory;mod desktop_notices;
 use std::sync::Arc;
 use tauri::{Emitter,Manager,State};
 use engine::{Engine,Snapshot};
@@ -28,12 +29,13 @@ use engine::{Engine,Snapshot};
         .unwrap_or(serde_json::json!({"embedded":false,"message":"任务栏程序未运行"}))
 }
 fn main(){
-    tauri::Builder::default().plugin(tauri_plugin_notification::init()).plugin(tauri_plugin_updater::Builder::new().build()).manage(updates::Updates::default())
-        .invoke_handler(tauri::generate_handler![updates::update_check,updates::update_download,updates::update_install,updates::update_open_download,snapshot,set_setting,set_rules,refresh,show_main,taskbar_status,fit_floating,begin_floating_drag,acknowledge_alert,test_notification,menus::open_menu,menus::menu_context,menus::menu_action])
+    tauri::Builder::default().plugin(tauri_plugin_updater::Builder::new().build()).manage(updates::Updates::default())
+        .invoke_handler(tauri::generate_handler![updates::update_check,updates::update_download,updates::update_install,updates::update_open_download,snapshot,set_setting,set_rules,refresh,show_main,taskbar_status,fit_floating,begin_floating_drag,acknowledge_alert,test_notification,window_memory::resolve_close,window_memory::close_pending,desktop_notices::notice_snapshot,desktop_notices::notice_rendered,desktop_notices::notice_fit,desktop_notices::notice_dismiss,desktop_notices::notice_open,menus::open_menu,menus::menu_context,menus::menu_action])
         .setup(|app|{
             let dir=std::env::var_os("AURUM_DATA_DIR").map(std::path::PathBuf::from).unwrap_or(app.path().app_data_dir()?);
             let engine=Engine::open(dir).map_err(std::io::Error::other)?;
-            app.manage(engine.clone());app.manage(menus::MenuState::default());
+            app.manage(engine.clone());app.manage(menus::MenuState::default());app.manage(desktop_notices::Center::default());window_memory::initialize(app.handle());
+            if let Some(window)=app.get_webview_window("main"){window_memory::restore(app.handle(),&window,true).map_err(std::io::Error::other)?;}
             use tauri::{menu::{Menu,MenuItem},tray::TrayIconBuilder};
             let open=MenuItem::with_id(app,"open","打开 Aurum",true,None::<&str>)?;
             let float=MenuItem::with_id(app,"float","切换悬浮窗",true,None::<&str>)?;
@@ -62,15 +64,16 @@ fn main(){
         })
         .on_window_event(|window,event|{
             if window.label()=="context-menu" && matches!(event,tauri::WindowEvent::Focused(false)){let _=window.hide();}
-            if window.label()=="floating" && matches!(event,tauri::WindowEvent::ScaleFactorChanged{..}){round_floating(window);}
+            if ["floating","notification"].contains(&window.label()) && matches!(event,tauri::WindowEvent::ScaleFactorChanged{..}){round_floating(window);}
             if let tauri::WindowEvent::Resized(size)=event {
-                if window.label()=="floating"{round_floating(window);}
+                if ["floating","notification"].contains(&window.label()){round_floating(window);}
                 if size.width>0 && size.height>0 {if let Some(view)=window.app_handle().get_webview_window(window.label()){let webview:&tauri::Webview=view.as_ref();let _=webview.set_size(*size);}}
             }
-            if let tauri::WindowEvent::CloseRequested{api,..}=event {api.prevent_close();let _=window.hide();if window.label()=="floating" {let app=window.app_handle();let e=app.state::<Arc<Engine>>();let _=e.settings("floating".into(),false.into(),app);}}
+            if matches!(event,tauri::WindowEvent::Moved(_)|tauri::WindowEvent::Resized(_)|tauri::WindowEvent::Focused(false)){window_memory::capture(window);}
+            if let tauri::WindowEvent::CloseRequested{api,..}=event {api.prevent_close();if window.label()=="main"{window_memory::request_close(window);return}if window.label()=="notification"{desktop_notices::clear(window.app_handle());}let _=window.hide();if window.label()=="floating" {let app=window.app_handle();let e=app.state::<Arc<Engine>>();let _=e.settings("floating".into(),false.into(),app);}}
         })
         .build(tauri::generate_context!()).expect("无法启动 Aurum")
-        .run(|app,event|{if matches!(event,tauri::RunEvent::Exit){if let Some(e)=app.try_state::<Arc<Engine>>(){let _=std::fs::write(e.dir.join("taskbar.json"),r#"{"enabled":false}"#); // preserve preference, restore Explorer before exiting
+        .run(|app,event|{if matches!(event,tauri::RunEvent::Exit){window_memory::flush(app);if let Some(e)=app.try_state::<Arc<Engine>>(){let _=std::fs::write(e.dir.join("taskbar.json"),r#"{"enabled":false}"#); // preserve preference, restore Explorer before exiting
             if let Some(mut child)=e.helper.lock().unwrap().take(){for _ in 0..20{if child.try_wait().ok().flatten().is_some(){break}std::thread::sleep(std::time::Duration::from_millis(100));}}
         }}});
 }
