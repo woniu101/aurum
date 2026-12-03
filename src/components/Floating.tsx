@@ -59,6 +59,7 @@ export function FloatingCard({ native = false, onClose, onSettings, onExpand }: 
   const unread = market.events.filter(e => !e.read && (e.bankId === bank.id || !e.bankId)), last = unread.at(-1)
   const nearest = [...rules].filter(r => r.side === side).sort((a, b) => Math.abs(bank[side] - a.value) - Math.abs(bank[side] - b.value))[0]
   const change = changeFor(bank, side)
+  const changeIndicator = <span className={cn('peek-change', change >= 0 ? 'up' : 'down')}>{change >= 0 ? <ArrowUpRight size={13} /> : <ArrowDownLeft size={13} />}{signed(change)}%</span>
   const buyChange = changeFor(bank, 'buy')
   const prices = trend.prices.filter((p): p is number => p !== null)
   const menu = async () => {
@@ -76,9 +77,9 @@ export function FloatingCard({ native = false, onClose, onSettings, onExpand }: 
       </div>
     </header>
     <div className="peek-content">
-      {mode === 'dual' ? <div className="peek-dual peek-movable" onMouseDown={drag}><div><span>买入价</span><strong>{money(bank.buy)}</strong></div><div><span>赎回价</span><strong>{money(bank.sell)}</strong></div></div> : <div className="peek-quote peek-movable" onMouseDown={drag}><strong>{money(bank[side])}</strong><span className={cn('peek-change', change >= 0 ? 'up' : 'down')}>{change >= 0 ? <ArrowUpRight size={13} /> : <ArrowDownLeft size={13} />}{signed(change)}%</span></div>}
+      {mode === 'dual' ? <div className="peek-dual peek-movable" onMouseDown={drag}><div><span>买入价</span><strong>{money(bank.buy)}</strong></div><div><span>赎回价</span><strong>{money(bank.sell)}</strong></div></div> : <div className="peek-quote peek-movable" onMouseDown={drag}><strong>{money(bank[side])}</strong>{changeIndicator}</div>}
       {mode === 'chart' && <><Chart compact viewKey={bank.id + ':' + side} option={option} className="peek-chart" label={bank.name + '当天分时走势'} /><div className="peek-range"><span>低 {money(prices.length ? Math.min(...prices) : NaN)}</span><span>高 {money(prices.length ? Math.max(...prices) : NaN)}</span></div></>}
-      {mode === 'dual' && <div className="peek-spread"><span>价差 {money(bank.buy - bank.sell)} 元/克</span><span className={change >= 0 ? 'up' : 'down'}>{signed(change)}%</span></div>}
+      {mode === 'dual' && <div className="peek-spread"><span>价差 {money(bank.buy - bank.sell)} 元/克</span>{changeIndicator}</div>}
       {mode !== 'price' && (last || nearest) && <div className={cn('peek-alert', last && 'triggered')}><button onClick={() => void showMain('alerts')}><ReminderBell size={13} unread={Boolean(last)}/><span>{last ? last.message : (nearest!.side === 'buy' ? '买' : '赎') + (nearest!.direction === 'below' ? '≤' : '≥') + money(nearest!.value) + ' · ' + (stale ? '等待有效行情' : alertDistance(nearest!))}</span></button>{last && <button title="标记该条已读" aria-label="标记提醒已读" onClick={() => void acknowledgeAlert(last.id)}><Check size={14} /></button>}</div>}
     </div>
     {dragError && <div className="peek-drag-error" role="alert">拖动失败，请重试或重新打开速览。</div>}
