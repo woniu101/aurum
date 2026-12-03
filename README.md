@@ -28,7 +28,7 @@ https://github.com/user-attachments/assets/15588178-d2c8-49d0-a556-d28b6d22f622
 
 **电脑／手机网页：** 打开 [Aurum 在线版](https://woniu101.github.io/aurum/)，无需安装或登录银行账号。
 
-桌面版无需 Node.js、Rust 或终端。安装包会检测 Windows WebView2 运行环境。本次仍使用 1.0.0 版本号；已安装早期 1.0.0 的用户需手动下载安装本次收尾包，同版本不会触发自动升级。
+桌面版无需 Node.js、Rust 或终端。安装包会检测 Windows WebView2 运行环境。
 
 ## 功能亮点
 
