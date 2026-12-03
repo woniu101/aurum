@@ -40,7 +40,7 @@ npm run service:deploy
 
 ## 宣传片与图文介绍
 
-README 按 60 秒宣传片的功能顺序介绍，配图由实际页面与组件在隔离夹具中生成，均标注演示数据。视频通过 GitHub Release 附件保存，Pages 工作流校验固定视频 SHA-256 后部署到 `/showcase/`，不会把多版 MP4 写入 Git 历史。
+README 按 60 秒宣传片的功能顺序介绍，配图由实际页面与组件在隔离夹具中生成，均标注演示数据。仓库仅保留 `docs/media/Aurum-Showcase.mp4` 最新视频及同目录字幕，封面保存在 `public/showcase/poster.webp`，均不放入正式 Release。Pages 工作流读取 `public/showcase/source.json`，校验仓库视频 SHA-256 后部署到 `/showcase/`；无需从 Release 下载宣传媒体。README 保留原生视频内嵌播放。
 
 ## v1.0.0 正式发行
 

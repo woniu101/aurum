@@ -18,7 +18,7 @@
 
 https://github.com/user-attachments/assets/d7eb84f1-5f5f-487a-bc18-e223ea8a6780
 
-<p align="center"><a href="https://woniu101.github.io/aurum/showcase/">独立播放器 · 60 秒完整宣传片</a> · <a href="https://github.com/woniu101/aurum/releases/download/v1.0.0/Aurum-Showcase-v4.mp4">下载视频</a></p>
+<p align="center"><a href="https://woniu101.github.io/aurum/showcase/">独立播放器 · 60 秒完整宣传片</a> · <a href="https://woniu101.github.io/aurum/showcase/Aurum-Showcase.mp4">下载视频</a></p>
 
 以下介绍按照宣传片的功能顺序展开。**视频和配图均使用明确标注的演示数据，功能图片来自本项目实际页面与组件，不代表实时行情。**
 

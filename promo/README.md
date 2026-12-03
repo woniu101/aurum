@@ -64,7 +64,7 @@ npm run render
 
 暖金／深灰颜色取自应用主题；不依赖在线字体。新版采用 104 BPM 的原创大调音乐，以拨弦、圆润键盘、木琴音色和轻打击乐替换低沉长音；由 `scripts/audio.mjs` 确定性生成，并规范到约 −18 LUFS，保留峰值余量。完整版保留到价提示音，无第三方音乐素材，无旁白。Remotion 版本固定在独立 lockfile 中，使用时遵循其许可证。
 
-渲染文件位于忽略的 `out/` 目录。项目 README 已按视频章节配图，并链接完整播放页 `/showcase/`。发布时视频、字幕与封面作为 Release 附件保存；Pages 工作流校验视频 SHA-256 后部署播放资源，不将多版视频写入 Git 历史。
+渲染文件位于忽略的 `out/` 目录。项目 README 已按视频章节配图，并链接完整播放页 `/showcase/`。仓库仅保留 `docs/media/Aurum-Showcase.mp4` 最新视频和同目录字幕，封面保存在 `public/showcase/poster.webp`；文件名不带修订版本号。README 使用最新版 GitHub 视频附件内嵌播放，下载链接指向网页端的同名视频。Pages 工作流直接校验仓库视频 SHA-256 后部署，正式 Release 不放视频、封面或字幕。
 
 实际组件配图夹具在 `screenshots/`。根目录启动 `npm run dev -- --port 4174` 后，运行 `node promo/scripts/capture-readme.mjs` 重新生成图文配图；截图只使用演示数据，不操作桌面程序。
 

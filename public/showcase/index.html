@@ -16,14 +16,14 @@
   <h1>让金价，留在视线里。</h1>
   <p class="intro">60 秒了解你的积存金工作台 · 1080p · 原创配乐</p>
   <section class="stage"><video id="film" controls playsinline preload="metadata" poster="poster.webp" aria-label="Aurum 60 秒完整功能宣传片"></video><div id="status" class="status" role="status">正在载入完整宣传片…</div></section>
-  <nav class="actions" aria-label="项目入口"><a href="https://github.com/woniu101/aurum/releases/latest">下载桌面版</a><a href="../">在线体验</a><a id="download" href="https://github.com/woniu101/aurum/releases/download/v1.0.0/Aurum-Showcase-v4.mp4">下载完整视频</a></nav>
+  <nav class="actions" aria-label="项目入口"><a href="https://github.com/woniu101/aurum/releases/latest">下载桌面版</a><a href="../">在线体验</a><a id="download" href="Aurum-Showcase.mp4">下载完整视频</a></nav>
   <nav class="chapters" aria-label="视频章节">
     <button data-time="0"><b>00:00</b>让金价留在视线里</button><button data-time="5"><b>00:05</b>专注工作，随时瞄一眼</button><button data-time="13"><b>00:13</b>四种金价速览</button><button data-time="23"><b>00:23</b>六家银行，一处关注</button><button data-time="32"><b>00:32</b>图表、主题与历史</button><button data-time="42"><b>00:42</b>到价提醒，多处可见</button><button data-time="51"><b>00:51</b>电脑与手机网页</button><button data-time="57"><b>00:57</b>Aurum 积存金工作台</button>
   </nav>
   <footer>视频行情为演示数据，非实时报价。任务栏嵌入适用于 Windows 10 主屏标准水平任务栏；桌面程序在托盘时继续监控，网页仅前台监控。<br>© 2026 woniu101 · <a href="https://github.com/woniu101/aurum/blob/main/LICENSE">MIT License</a></footer>
 </main><script>
   const film=document.getElementById('film'),status=document.getElementById('status');
-  fetch('./manifest.json').then(r=>{if(!r.ok)throw Error('load');return r.json()}).then(m=>{if(!m.available){status.textContent='视频将随正式发行上线，也可前往 GitHub 下载页查看。';return}film.src=m.video;const track=document.createElement('track');track.kind='subtitles';track.label='简体中文';track.srclang='zh-CN';track.src=m.captions;film.append(track);document.getElementById('download').href=m.video;status.textContent='60 秒完整版 · 演示数据 · 可选择中文字幕与章节';}).catch(()=>{status.textContent='暂时无法载入视频，请稍后重试或前往 GitHub 下载页。'});
+  fetch('./manifest.json').then(r=>{if(!r.ok)throw Error('load');return r.json()}).then(m=>{if(!m.available){status.textContent='视频暂未准备完成，也可前往 GitHub 项目查看。';return}film.src=m.video;const track=document.createElement('track');track.kind='subtitles';track.label='简体中文';track.srclang='zh-CN';track.src=m.captions;film.append(track);document.getElementById('download').href=m.video;status.textContent='60 秒完整版 · 演示数据 · 可选择中文字幕与章节';}).catch(()=>{status.textContent='暂时无法载入视频，请稍后重试或前往 GitHub 下载页。'});
   document.querySelectorAll('[data-time]').forEach(button=>button.addEventListener('click',()=>{if(!film.currentSrc)return;film.currentTime=Number(button.dataset.time);film.play().catch(()=>{status.textContent='点击播放器播放即可查看所选章节。'});}));
   film.addEventListener('error',()=>{status.textContent='当前网络暂时无法播放，可点击“下载完整视频”查看。'});
 </script></body></html>
