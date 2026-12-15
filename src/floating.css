@@ -28,7 +28,7 @@
 .peek-time.stale > i { background: var(--gold); }
 .peek-dual { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 12px; }
 .peek-dual > div + div { border-left: 1px solid var(--line); padding-left: 14px; }
-.peek-dual > div > span { display: flex; align-items: baseline; gap: 5px; font-size: 13px; color: var(--secondary); }
+.peek-dual > div > span:not(.peek-change) { display: flex; align-items: baseline; gap: 5px; font-size: 13px; color: var(--secondary); }
 .peek-dual small { font-size: 11px; color: var(--muted); }
 .peek-dual strong { display: block; margin-top: 4px; font: 600 29px/1.2 "Segoe UI", sans-serif; letter-spacing: -.5px; }
 .peek-spread { display: flex; align-items: baseline; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 12px; padding-top: 9px; border-top: 1px solid var(--line-soft); }

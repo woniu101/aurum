@@ -55,15 +55,29 @@ foreach ($archive in $archives) {
         }
     } finally { $zip.Dispose() }
 }
+$zipPath=Join-Path $releaseRoot "$portableName.zip"
+if (!$env:TAURI_SIGNING_PRIVATE_KEY -and !$env:TAURI_SIGNING_PRIVATE_KEY_PATH) { throw 'Portable signing credentials missing' }
+& (Join-Path $root 'node_modules/.bin/tauri.cmd') signer sign --app-version $version $zipPath | Out-Null
+if ($LASTEXITCODE -ne 0) { throw 'Portable signing failed' }
+$portableInfo=Get-Content -LiteralPath (Join-Path $releaseRoot 'latest.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+$targetInfo=$portableInfo.platforms.'windows-x86_64'
+$targetInfo.url="https://github.com/woniu101/aurum/releases/download/v$version/$portableName.zip"
+$targetInfo.signature=[IO.File]::ReadAllText("$zipPath.sig").Trim()
+[IO.File]::WriteAllText((Join-Path $releaseRoot 'portable.json'),($portableInfo|ConvertTo-Json -Depth 5),[Text.UTF8Encoding]::new($false))
 $portableTarget=[IO.Path]::GetFullPath((Join-Path $releaseRoot $portableName))
 if (-not $portableTarget.StartsWith($releaseRoot+[IO.Path]::DirectorySeparatorChar,[StringComparison]::OrdinalIgnoreCase)) { throw 'Unsafe portable target' }
 if (Test-Path -LiteralPath $portableTarget) {
     $all=@(Get-Item -LiteralPath $portableTarget)+@(Get-ChildItem -LiteralPath $portableTarget -Recurse -Force)
     if (@($all | Where-Object { $_.Attributes -band [IO.FileAttributes]::ReparsePoint }).Count -gt 0) { throw 'Portable target contains links' }
-    Remove-Item -LiteralPath $portableTarget -Recurse -Force
+    foreach ($item in $all) {
+        if ($item.FullName -eq $portableTarget) { continue }
+        $rel=$item.FullName.Substring($portableTarget.Length+1).Replace('\','/')
+        if ($rel -notin @('Aurum.exe','binaries','binaries/AurumTaskbar.exe','LICENSE','LICENSE.txt')) { throw 'Portable directory has additional user files' }
+    }
+    Move-Item -LiteralPath $portableTarget -Destination (Join-Path $stage 'previous-portable')
 }
 Copy-Item -LiteralPath $portable -Destination $releaseRoot -Recurse -Force
-$fileNames = @($setupName,"$setupName.sig",'latest.json') + @($archives.Name)
+$fileNames = @($setupName,"$setupName.sig",'latest.json','portable.json') + @($archives.Name)
 $hashes = foreach ($name in $fileNames) {
     $stream=[IO.File]::OpenRead((Join-Path $releaseRoot $name))
     $algorithm=[Security.Cryptography.SHA256]::Create()
@@ -72,7 +86,7 @@ $hashes = foreach ($name in $fileNames) {
 }
 [IO.File]::WriteAllLines((Join-Path $releaseRoot 'SHA256SUMS.txt'),[string[]]$hashes,[Text.UTF8Encoding]::new($false))
 if ($CleanHistory) {
-    $keep = @($portableName,'SHA256SUMS.txt') + $fileNames
+    $keep = @($portableName,"$portableName.zip.sig",'SHA256SUMS.txt',"Aurum-$version-Android.apk","Aurum-$version-Android-Debug.apk",'android.json') + $fileNames
     $prefix = $releaseRoot.TrimEnd([IO.Path]::DirectorySeparatorChar) + [IO.Path]::DirectorySeparatorChar
     foreach ($old in Get-ChildItem -LiteralPath $releaseRoot) {
         if ($keep -contains $old.Name -or $old.Name -notmatch '^(Aurum[-_]|checksums-)') { continue }

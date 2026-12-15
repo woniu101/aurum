@@ -10,7 +10,7 @@ pub fn context(app:&tauri::AppHandle)->Value{
 pub fn show(app:&tauri::AppHandle,source:&str,point:Option<tauri::PhysicalPosition<i32>>)->Result<(),String>{
     if !["floating","taskbar","tray"].contains(&source){return Err("菜单来源无效".into())}
     *app.state::<MenuState>().inner().0.lock().unwrap()=source.into();
-    let height=if source=="floating"{490.}else{290.};
+    let height=if source=="floating"{524.}else{290.};
     let window=if let Some(window)=app.get_webview_window("context-menu"){window}else{
         tauri::WebviewWindowBuilder::new(app,"context-menu",tauri::WebviewUrl::App("index.html?window=menu".into())).title("Aurum 菜单")
             .inner_size(252.,height).decorations(false).transparent(true).shadow(false).always_on_top(true).skip_taskbar(true).resizable(false).visible(false).build().map_err(|e|e.to_string())?
@@ -38,7 +38,7 @@ pub fn show(app:&tauri::AppHandle,source:&str,point:Option<tauri::PhysicalPositi
 #[tauri::command]pub async fn menu_action(app:tauri::AppHandle,engine:State<'_,Arc<Engine>>,action:String)->Result<(),String>{
     let source=app.state::<MenuState>().inner().0.lock().unwrap().clone();
     let result=match action.as_str(){
-        "micro"|"price"|"dual"|"chart"=>engine.settings("floatMode".into(),action.into(),&app),
+        "micro"|"price"|"dual"|"chart"|"capsule"=>engine.settings("floatMode".into(),action.into(),&app),
         "lock"=>{let value=!engine.snapshot().settings.get("floatLocked").and_then(Value::as_bool).unwrap_or(false);engine.settings("floatLocked".into(),value.into(),&app)},
         "floating"|"taskbar"=>{let value=!engine.snapshot().settings.get(&action).and_then(Value::as_bool).unwrap_or(false);engine.settings(action,value.into(),&app)},
         "close-floating"=>engine.settings("floating".into(),false.into(),&app),

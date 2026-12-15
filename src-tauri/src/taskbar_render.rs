@@ -384,7 +384,7 @@ impl Renderer {
         let bank_size = 13_f32.min((height - 4.) / 2.);
         let name = self.ink(frame.bank, 28., bank_size, false, true, true)?;
         let side = self.ink(
-            if frame.sell { "赎回" } else { "买入" },
+            if frame.sell { "卖出" } else { "买入" },
             28.,
             bank_size,
             false,
@@ -634,7 +634,9 @@ impl Renderer {
         let gold = if frame.light { 0xa27328 } else { 0xdec18b };
         let change = if !frame.fresh {
             gold
-        } else if (frame.direction.unwrap_or(0) >= 0) == frame.red_up {
+        } else if matches!(frame.direction, None | Some(0)) {
+            muted
+        } else if (frame.direction.unwrap_or(0) > 0) == frame.red_up {
             if frame.light {
                 0xc74453
             } else {
@@ -679,7 +681,7 @@ impl Renderer {
                 )?;
                 self.text(
                     &target,
-                    if frame.sell { "赎回" } else { "买入" },
+                    if frame.sell { "卖出" } else { "买入" },
                     rect(4., middle, 32., middle + 17.),
                     size,
                     false,
@@ -725,7 +727,7 @@ impl Renderer {
                     &format!(
                         "{} {}",
                         frame.bank,
-                        if frame.sell { "赎回" } else { "买入" }
+                        if frame.sell { "卖出" } else { "买入" }
                     ),
                     rect(3., 0., 57., h),
                     12.,

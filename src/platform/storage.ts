@@ -16,10 +16,13 @@ export async function load<T>(key: string): Promise<T | undefined> {
   })
 }
 export async function save(key: string, value: unknown) {
+  return saveAll({[key]:value})
+}
+export async function saveAll(entries: Record<string, unknown>) {
   const db = await open()
   return new Promise<void>((resolve, reject) => {
     const tx = db.transaction('kv', 'readwrite')
-    tx.objectStore('kv').put(value, key)
+    for (const [key,value] of Object.entries(entries)) tx.objectStore('kv').put(value,key)
     tx.oncomplete = () => resolve()
     tx.onerror = () => reject(tx.error)
     tx.onabort = () => reject(tx.error)

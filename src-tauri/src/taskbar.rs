@@ -21,7 +21,7 @@ mod native {
             let price=q[if sell{"sell"}else{"buy"}].as_f64();let previous=q[if sell{"sellPrevious"}else{"previous"}].as_f64().filter(|p|*p>0.);
             let value=price.map(|p|format!("{p:.2}")).unwrap_or("—".into());
             let direction=if self.fresh{price.zip(previous).map(|(p,prev)|if p>prev{1}else if p<prev{-1}else{0})}else{None};
-            let change=if !self.fresh{"旧报价".into()}else if let(Some(p),Some(prev))=(price,previous){format!("{:+.2}%",(p/prev-1.)*100.)}else{"等待".into()};
+            let change=if !self.fresh{"旧报价".into()}else if let(Some(p),Some(prev))=(price,previous){if p==prev{"0.00%".into()}else{format!("{:+.2}%",(p/prev-1.)*100.)}}else{"等待".into()};
             QuoteText{bank,value,change,direction}
         }
         fn frame<'a>(&self,text:&'a QuoteText)->crate::taskbar_render::Frame<'a>{
@@ -102,7 +102,7 @@ mod native {
             ShowWindow(self.child,SW_SHOWNOACTIVATE);if dirty{InvalidateRect(self.child,null(),0);}
             if dirty{
                 let q=&self.value["quote"];let stamp=q["timestamp"].as_i64().and_then(chrono_time).unwrap_or("等待报价".into());
-                self.tip=w(&format!("{}  买入 {} / 赎回 {} 元/克\n来源 {} · {}\n未读提醒 {} · 左键看走势，右键更多",self.value["bank"].as_str().unwrap_or("积存金"),q["buy"],q["sell"],stamp,if self.fresh{"报价有效"}else{"行情过期或连接异常"},self.value["unread"].as_u64().unwrap_or(0)));
+                self.tip=w(&format!("{}  买入 {} / 卖出 {} 元/克\n来源 {} · {}\n未读提醒 {} · 左键看走势，右键更多",self.value["bank"].as_str().unwrap_or("积存金"),q["buy"],q["sell"],stamp,if self.fresh{"报价有效"}else{"行情过期或连接异常"},self.value["unread"].as_u64().unwrap_or(0)));
                 let mut info:TTTOOLINFOW=std::mem::zeroed();info.cbSize=std::mem::size_of::<TTTOOLINFOW>() as u32;info.hwnd=self.child;info.uId=self.child as usize;info.lpszText=self.tip.as_mut_ptr();SendMessageW(self.tooltip,TTM_UPDATETIPTEXTW,0,&info as *const _ as LPARAM);
             }
             if let Some(error)=&self.render_error {self.report(false,error);return;}

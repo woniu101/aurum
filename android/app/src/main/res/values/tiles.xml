@@ -1,0 +1,3 @@
+<resources>
+    <bool name="status_tile_enabled">false</bool>
+</resources>

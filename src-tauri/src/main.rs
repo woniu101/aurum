@@ -1,5 +1,5 @@
 #![cfg_attr(target_os = "windows", windows_subsystem = "windows")]
-mod updates;mod market;mod store;mod alerts;mod engine;mod notifications;mod menus;
+mod source;mod updates;mod market;mod store;mod alerts;mod engine;mod notifications;mod menus;
 mod window_memory;mod desktop_notices;
 use std::sync::Arc;
 use tauri::{Emitter,Manager,State};
@@ -9,14 +9,52 @@ use engine::{Engine,Snapshot};
 #[tauri::command] async fn set_setting(key:String,value:serde_json::Value,engine:State<'_,Arc<Engine>>,app:tauri::AppHandle)->Result<(),String>{engine.settings(key,value,&app)}
 #[tauri::command] async fn set_rules(rules:Vec<alerts::Rule>,engine:State<'_,Arc<Engine>>,app:tauri::AppHandle)->Result<(),String>{engine.rules(rules,&app)}
 #[tauri::command] fn refresh(engine:State<Arc<Engine>>){engine.wake.notify_waiters();}
+#[tauri::command] async fn remove_events(id:Option<String>,engine:State<'_,Arc<Engine>>,app:tauri::AppHandle)->Result<(),String>{engine.remove_events(id,&app)}
 #[tauri::command] async fn acknowledge_alert(id:Option<String>,engine:State<'_,Arc<Engine>>,app:tauri::AppHandle)->Result<(),String>{engine.acknowledge(id,&app)}
 #[tauri::command] async fn test_notification(app:tauri::AppHandle,sound:bool)->Result<String,String>{notifications::test(app,sound).await}
 #[tauri::command] fn show_main(app:tauri::AppHandle,page:Option<String>,panel:Option<String>){if let Some(w)=app.get_webview_window("main"){let _=app.emit_to("main","navigate",serde_json::json!({"page":page.unwrap_or("overview".into()),"panel":panel}));let _=w.unminimize();let _=w.show();let _=w.set_focus();}}
-#[tauri::command] async fn fit_floating(window:tauri::Window,app:tauri::AppHandle,width:f64,height:f64)->Result<(),String>{
-    if window.label()!="floating" || !width.is_finite() || !height.is_finite() || !(112.0..=380.0).contains(&width) || !(40.0..=460.0).contains(&height){return Err("悬浮窗尺寸无效".into())}
-    if let Some(w)=app.get_webview_window("floating"){
+#[tauri::command]
+async fn fit_floating(window: tauri::Window, app: tauri::AppHandle, width: f64, height: f64,
+                      measure_only: Option<bool>) -> Result<(f64, f64), String> {
+    if window.label() != "floating" || !(56.0..=380.0).contains(&width) || !(28.0..=460.0).contains(&height) {
+        return Err("悬浮窗尺寸无效".into());
+    }
+    let w = app.get_webview_window("floating").ok_or("悬浮窗不存在")?;
+    let capsule = app.state::<Arc<Engine>>().data.lock().unwrap().settings
+        .get("floatMode").and_then(serde_json::Value::as_str) == Some("capsule");
+    let preview = measure_only.unwrap_or(false);
+    let mut offset = (0., 0.);
+    if let Some(monitor) = w.current_monitor().map_err(|e| e.to_string())? {
+        let area = monitor.work_area();
+        let pos = w.outer_position().map_err(|e| e.to_string())?;
+        let size = w.outer_size().map_err(|e| e.to_string())?;
+        let scale = monitor.scale_factor();
+        let (cw, ch) = ((width * scale).round() as u32, (height * scale).round() as u32);
+        let margin = (24. * scale).round() as i32;
+        let x = window_memory::resize_axis(pos.x,area.position.x,area.size.width,size.width,cw,margin,capsule);
+        let y = window_memory::resize_axis(pos.y,area.position.y,area.size.height,size.height,ch,margin,capsule);
+        // The webview paints the small pill at the same screen coordinates inside the enlarged window.
+        offset = ((pos.x-x) as f64 / scale, (pos.y-y) as f64 / scale);
+        if preview || (size.width == cw && size.height == ch && pos.x == x && pos.y == y) {
+            return Ok(offset);
+        }
+        #[cfg(windows)]
+        if capsule {
+            use windows_sys::Win32::UI::WindowsAndMessaging::{SetWindowPos, SWP_NOACTIVATE, SWP_NOZORDER};
+            let handle = w.hwnd().map_err(|e| e.to_string())?;
+            // The undecorated floating HWND has no non-client border. Move and resize in one operation.
+            let ok = unsafe { SetWindowPos(handle.0 as _, std::ptr::null_mut(), x, y,
+                cw as i32, ch as i32, SWP_NOACTIVATE | SWP_NOZORDER) };
+            if ok != 0 { return Ok(offset); }
+        }
+        w.set_size(tauri::PhysicalSize::new(cw,ch)).map_err(|e|e.to_string())?;
+        if pos.x != x || pos.y != y {
+            w.set_position(tauri::PhysicalPosition::new(x,y)).map_err(|e|e.to_string())?;
+        }
+    } else if !preview {
         w.set_size(tauri::LogicalSize::new(width,height)).map_err(|e|e.to_string())?;
-    }Ok(())
+    }
+    Ok(offset)
 }
 #[tauri::command] async fn begin_floating_drag(window:tauri::Window,engine:State<'_,Arc<Engine>>)->Result<(),String>{
     if window.label()!="floating"{return Err("仅金价速览可调用拖动".into())}
@@ -30,7 +68,7 @@ use engine::{Engine,Snapshot};
 }
 fn main(){
     tauri::Builder::default().plugin(tauri_plugin_updater::Builder::new().build()).manage(updates::Updates::default())
-        .invoke_handler(tauri::generate_handler![updates::update_check,updates::update_download,updates::update_install,updates::update_open_download,snapshot,set_setting,set_rules,refresh,show_main,taskbar_status,fit_floating,begin_floating_drag,acknowledge_alert,test_notification,window_memory::resolve_close,window_memory::close_pending,desktop_notices::notice_snapshot,desktop_notices::notice_rendered,desktop_notices::notice_fit,desktop_notices::notice_dismiss,desktop_notices::notice_open,menus::open_menu,menus::menu_context,menus::menu_action])
+        .invoke_handler(tauri::generate_handler![updates::update_check,updates::update_download,updates::update_cancel,updates::update_install,updates::update_open_download,snapshot,source::test_source,set_setting,set_rules,refresh,show_main,taskbar_status,fit_floating,begin_floating_drag,acknowledge_alert,remove_events,test_notification,window_memory::resolve_close,window_memory::close_pending,desktop_notices::notice_snapshot,desktop_notices::notice_rendered,desktop_notices::notice_fit,desktop_notices::notice_dismiss,desktop_notices::notice_open,menus::open_menu,menus::menu_context,menus::menu_action])
         .setup(|app|{
             let dir=std::env::var_os("AURUM_DATA_DIR").map(std::path::PathBuf::from).unwrap_or(app.path().app_data_dir()?);
             let engine=Engine::open(dir).map_err(std::io::Error::other)?;

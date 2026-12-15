@@ -23,16 +23,18 @@ pub struct Point { pub time: String, pub price: f64 }
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Bar { pub date: String, pub open: f64, pub close: f64, pub high: f64, pub low: f64, pub change: f64, pub weekend: bool }
 #[derive(Clone)]
-pub struct Client { http: reqwest::Client }
+pub struct Client { pub(crate) http: reqwest::Client }
 impl Client {
     pub fn new() -> Result<Self, String> {
-        Ok(Self { http: reqwest::Client::builder().user_agent("Mozilla/5.0 Aurum/0.2")
+        Ok(Self { http: reqwest::Client::builder().user_agent("Mozilla/5.0 Aurum/1.0").redirect(reqwest::redirect::Policy::none())
             .timeout(std::time::Duration::from_secs(15)).build().map_err(|e| e.to_string())? })
     }
     pub async fn call(&self, method: &str, payload: Value) -> Result<Value, String> {
         let response = self.http.post(format!("https://api.jdjygold.com/gw2/generic/hj/h5/m/{method}?_={}", now()))
             .header("Referer", "https://m.jdjygold.com/").header("Cache-Control", "no-cache")
-            .form(&[("reqData", payload.to_string())]).send().await.map_err(|e| e.to_string())?
+            .form(&[("reqData", payload.to_string())]).send().await.map_err(|e| {
+                if e.is_timeout() || e.is_connect() { "直连网络不可达".to_string() } else { e.to_string() }
+            })?
             .error_for_status().map_err(|e| e.to_string())?.json::<Value>().await.map_err(|e| e.to_string())?;
         envelope(response)
     }

@@ -34,8 +34,19 @@ impl Store {
         for bar in bars { tx.execute("INSERT INTO bars VALUES(?1,?2,?3) ON CONFLICT(bank,date) DO UPDATE SET data=excluded.data",params![bank,bar.date,serde_json::to_string(bar).map_err(|e|e.to_string())?]).map_err(|e|e.to_string())?; }
         tx.commit().map_err(|e|e.to_string())
     }
-    pub fn event(&self,rule:&str,message:&str) -> Result<(),String> {
-        self.0.execute("INSERT INTO events(time,rule,message) VALUES(?1,?2,?3)",params![crate::market::now(),rule,message]).map_err(|e|e.to_string())?;Ok(())
+    // Current history is stored once in alert_events. Remove matching legacy rows
+    // in the same transaction so a cleared history cannot reappear on restart.
+    pub fn remove_events(&self, retained:&[serde_json::Value], removed:Option<&serde_json::Value>) -> Result<(),String> {
+        let tx=self.0.unchecked_transaction().map_err(|e|e.to_string())?;
+        if let Some(row)=removed {
+            tx.execute("DELETE FROM events WHERE id=(SELECT id FROM events WHERE rule=?1 AND message=?2 AND abs(time-?3)<1000 ORDER BY abs(time-?3) LIMIT 1)",
+                params![row["ruleId"].as_str(),row["message"].as_str(),row["time"].as_i64()]).map_err(|e|e.to_string())?;
+        } else {
+            tx.execute("DELETE FROM events",[]).map_err(|e|e.to_string())?;
+        }
+        let payload=serde_json::to_string(retained).map_err(|e|e.to_string())?;
+        tx.execute("INSERT OR REPLACE INTO kv(key,value) VALUES('alert_events',?1)",[payload]).map_err(|e|e.to_string())?;
+        tx.commit().map_err(|e|e.to_string())
     }
     pub fn load_bars(&self,bank:&str)->Result<Vec<crate::market::Bar>,String> {
         let mut stmt=self.0.prepare("SELECT data FROM bars WHERE bank=?1 ORDER BY date").map_err(|e|e.to_string())?;
@@ -66,5 +77,24 @@ impl Store {
         let stored=db.load_bars("cgb").unwrap();assert_eq!(stored.len(),1);assert_eq!(stored[0].close,780.5);
         db.set("preference",&serde_json::json!({"bank":"cgb"})).unwrap();
         assert_eq!(db.get::<serde_json::Value>("preference").unwrap()["bank"],"cgb");
+    }
+}
+
+#[cfg(test)]
+mod reminder_history_tests {
+    use super::*;
+    #[test]
+    fn removing_an_event_preserves_other_rules_and_clears_legacy_rows() {
+        let db=Store(rusqlite::Connection::open_in_memory().unwrap(),0);
+        db.0.execute_batch("CREATE TABLE kv(key TEXT PRIMARY KEY,value TEXT);
+          CREATE TABLE events(id INTEGER PRIMARY KEY,time INTEGER,rule TEXT,message TEXT);
+          INSERT INTO events VALUES(1,10,'a','x'),(2,10,'b','x');").unwrap();
+        let a=serde_json::json!({"ruleId":"a","time":10,"message":"x"});
+        let b=serde_json::json!({"ruleId":"b","time":10,"message":"x"});
+        db.remove_events(&[b.clone()],Some(&a)).unwrap();
+        assert_eq!(db.get::<Vec<serde_json::Value>>("alert_events"),Some(vec![b]));
+        assert_eq!(db.0.query_row("SELECT rule FROM events",[],|row|row.get::<_,String>(0)).unwrap(),"b");
+        db.remove_events(&[],None).unwrap();
+        assert_eq!(db.0.query_row("SELECT count(*) FROM events",[],|row|row.get::<_,i64>(0)).unwrap(),0);
     }
 }

@@ -40,7 +40,7 @@ export function applyMarket(snapshot: MarketSnapshot) {
 export function shanghaiDate(time = Date.now()) { return dateFormatter.format(time) }
 export const money = (n: number) => Number.isFinite(n) ? n.toFixed(2) : '—'
 export const signed = (n: number, digits = 2) => Number.isFinite(n) ? `${n > 0 ? '+' : ''}${n.toFixed(digits)}` : '—'
-export const sideLabel = (side: PriceSide) => side === 'buy' ? '买入价' : '赎回价'
+export const sideLabel = (side: PriceSide) => side === 'buy' ? '买入价' : '卖出价'
 export function changeFor(bank: Bank, side: PriceSide) { return (bank[side] / (side === 'sell' ? bank.sellPrevious : bank.previous) - 1) * 100 }
 export function intraday(bank: Bank, side: PriceSide, _offset = 0) {
   const date = shanghaiDate(), key = `${bank.id}:${side}`

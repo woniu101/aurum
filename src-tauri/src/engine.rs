@@ -1,3 +1,4 @@
+use crate::source::{self,Source,Route,Mode,Streak};
 use std::{collections::HashMap,path::PathBuf,sync::{Arc,Mutex}};
 use serde::{Serialize,Deserialize};
 use serde_json::{Value,json};
@@ -7,6 +8,7 @@ use crate::{market::{self,Quote,Point,Bar,Client},store::Store,alerts::{Rule,Tra
 #[derive(Clone,Default,Serialize,Deserialize)]
 #[serde(rename_all="camelCase")]
 pub struct Snapshot {
+    #[serde(default)] pub remote:bool,
     pub quotes:HashMap<String,Quote>, pub trends:HashMap<String,Arc<Vec<Point>>>,pub bars:HashMap<String,Arc<Vec<Bar>>>,
     pub errors:HashMap<String,String>,pub rules:Vec<Rule>, pub settings:HashMap<String,Value>,
     #[serde(default)] pub events:Vec<Value>, pub updated_at:i64,
@@ -14,7 +16,7 @@ pub struct Snapshot {
 fn delta(data:&Snapshot, previous:Option<&Snapshot>)->Value {
     let mut patch=serde_json::Map::new();
     macro_rules! changed {($field:ident,$key:literal)=>{if previous.is_none_or(|p|p.$field!=data.$field){patch.insert($key.into(),json!(data.$field));}};}
-    changed!(quotes,"quotes");changed!(trends,"trends");changed!(bars,"bars");changed!(errors,"errors");
+    changed!(remote,"remote");changed!(quotes,"quotes");changed!(trends,"trends");changed!(bars,"bars");changed!(errors,"errors");
     changed!(rules,"rules");changed!(settings,"settings");changed!(events,"events");
     patch.insert("updatedAt".into(),json!(data.updated_at));Value::Object(patch)
 }
@@ -23,6 +25,7 @@ pub struct Engine {
     pub data:Mutex<Snapshot>,pub db:Mutex<Store>,pub tracker:Mutex<Tracker>,pub wake:tokio::sync::Notify,
     pub client:Client,pub dir:PathBuf,pub helper:Mutex<Option<std::process::Child>>,
     controls:Mutex<()>, publishing:Mutex<()>,
+    route:tokio::sync::watch::Sender<Route>,
     last_sent:Mutex<Option<Snapshot>>,
 }
 impl Engine {
@@ -42,7 +45,11 @@ impl Engine {
         let tracker=db.get("alert_tracker").unwrap_or_default();
         data.settings=db.get("settings").unwrap_or_default();data.rules=db.get("rules").unwrap_or_default();
         for(id,_,_) in market::BANKS {let rows=db.load_bars(id)?;if !rows.is_empty(){data.bars.insert(id.into(),Arc::new(rows));}}
-        Ok(Arc::new(Self {updating:std::sync::atomic::AtomicBool::new(false),data:Mutex::new(data),db:Mutex::new(db),tracker:Mutex::new(tracker),wake:tokio::sync::Notify::new(),client:Client::new()?,dir,helper:Mutex::new(None),controls:Mutex::new(()),publishing:Mutex::new(()),last_sent:Mutex::new(None)}))
+        let source=data.settings.get("marketSource").map(Source::parse).transpose()?.unwrap_or_default();
+        let initial=Route::new(source,0);
+        data.remote=initial.remote;
+        let (route,_)=tokio::sync::watch::channel(initial);
+        Ok(Arc::new(Self {route,updating:std::sync::atomic::AtomicBool::new(false),data:Mutex::new(data),db:Mutex::new(db),tracker:Mutex::new(tracker),wake:tokio::sync::Notify::new(),client:Client::new()?,dir,helper:Mutex::new(None),controls:Mutex::new(()),publishing:Mutex::new(()),last_sent:Mutex::new(None)}))
     }
     pub fn snapshot(&self)->Snapshot { self.data.lock().unwrap().clone() }
     pub fn publish(&self,app:&tauri::AppHandle) {
@@ -70,7 +77,9 @@ impl Engine {
     }
     pub fn settings(&self,key:String,value:Value,app:&tauri::AppHandle)->Result<(),String> {
         let _guard=self.controls.lock().unwrap();
-        if !["bank","side","theme","compact","redUp","floating","taskbar","floatMode","floatLocked","opacity","silent","interval","taskbarAlign","taskbarInset","taskbarWidth","taskbarTheme","notifyDesktop","notifySound","taskbarLayout","taskbarCompactWidth","chartInteraction","updateAutoCheck","updateLastCheck","updateSkipVersion","closeBehavior"].contains(&key.as_str()) {return Err("未知设置".into())}
+        let source=if key=="marketSource" {Some(Source::parse(&value)?)}else{None};
+        let value=if let Some(ref config)=source {json!(config)}else{value};
+        if !["marketSource","bank","side","theme","compact","redUp","floating","taskbar","floatMode","capsuleStyle","capsuleTone","capsuleSize","capsuleHover","capsulePass","capsuleCount","capsuleColor","capsuleMotion","floatLocked","opacity","silent","interval","taskbarAlign","taskbarInset","taskbarWidth","taskbarTheme","notifyDesktop","notifySound","quietNight","taskbarLayout","taskbarCompactWidth","chartInteraction","updateAutoCheck","updateLastCheck","updateSkipVersion","closeBehavior"].contains(&key.as_str()) {return Err("未知设置".into())}
         match key.as_str() {
             "closeBehavior" if ![Some("ask"),Some("tray"),Some("quit")].contains(&value.as_str())=>return Err("关闭方式无效".into()),
             "bank" if !market::BANKS.iter().any(|b|Some(b.0)==value.as_str())=>return Err("银行无效".into()),
@@ -84,16 +93,28 @@ impl Engine {
             "taskbarCompactWidth" if !value.as_i64().is_some_and(|v|(152..=224).contains(&v))=>return Err("任务栏紧凑宽度无效".into()),
             "taskbarTheme" if ![Some("auto"),Some("light"),Some("dark")].contains(&value.as_str())=>return Err("任务栏配色无效".into()),
             "theme" if ![Some("light"),Some("dark")].contains(&value.as_str())=>return Err("主题无效".into()),
-            "floatMode" if ![Some("micro"),Some("price"),Some("dual"),Some("chart")].contains(&value.as_str())=>return Err("悬浮窗样式无效".into()),
+            "capsuleStyle" if !matches!(value.as_str(), Some("direction"|"number"|"market"|"brand")) => return Err("胶囊样式无效".into()),
+            "capsuleSize" if !matches!(value.as_str(), Some("small"|"normal"|"large")) => return Err("胶囊尺寸无效".into()),
+            "capsuleTone" if !matches!(value.as_str(), Some("light"|"dark"|"auto")) => return Err("胶囊配色无效".into()),
+            "floatMode" if ![Some("micro"),Some("price"),Some("dual"),Some("chart"),Some("capsule")].contains(&value.as_str())=>return Err("悬浮窗样式无效".into()),
             "taskbarAlign" if ![Some("left"),Some("right")].contains(&value.as_str())=>return Err("任务栏位置无效".into()),
             "taskbarInset" if !value.as_i64().is_some_and(|v|(0..=120).contains(&v))=>return Err("任务栏边距无效".into()),
             "taskbarWidth" if !value.as_i64().is_some_and(|v|(224..=280).contains(&v))=>return Err("任务栏宽度无效".into()),
-            "compact"|"redUp"|"floating"|"taskbar"|"silent"|"floatLocked"|"notifyDesktop"|"notifySound"|"updateAutoCheck" if !value.is_boolean()=>return Err("开关设置无效".into()),
+            "capsuleHover"|"capsulePass"|"capsuleCount"|"capsuleColor"|"capsuleMotion"|"compact"|"redUp"|"floating"|"taskbar"|"silent"|"floatLocked"|"notifyDesktop"|"notifySound"|"quietNight"|"updateAutoCheck" if !value.is_boolean()=>return Err("开关设置无效".into()),
             _=>{}
         }
         let mut settings=self.data.lock().unwrap().settings.clone();settings.insert(key.clone(),value.clone());
+        if matches!(key.as_str(), "floatMode" | "capsulePass") {
+            if let Some(w) = app.get_webview_window("floating") {
+                w.set_ignore_cursor_events(capsule_pass(&settings)).map_err(|e| e.to_string())?;
+            }
+        }
         self.db.lock().unwrap().set("settings",&settings)?;
         self.data.lock().unwrap().settings=settings;
+        if let Some(src)=source {
+            let old=self.route.borrow().clone();
+            if src!=old.source {self.change_route(Route::new(src,old.epoch+1));}
+        }
         self.publish(app);
         let effect=if key=="floating" {self.floating(app,value.as_bool().unwrap_or(false))}else if key=="taskbar"{self.taskbar(app,value.as_bool().unwrap_or(false))}else{Ok(())};
         if let Err(error)=effect {
@@ -102,7 +123,6 @@ impl Engine {
             self.publish(app);return Err(error);
         }
         if key=="theme"{crate::desktop_notices::theme_changed(app);}
-        if key=="floatMode" {if let Some(w)=app.get_webview_window("floating"){let (width,height)=floating_size(value.as_str().unwrap_or("chart"));w.set_size(tauri::LogicalSize::new(width+4.,height+4.)).map_err(|e|e.to_string())?;}}
         if key=="interval"||key=="bank"{self.wake.notify_waiters();}
         Ok(())
     }
@@ -115,7 +135,7 @@ impl Engine {
         self.data.lock().unwrap().rules=rules;
         self.db.lock().unwrap().set("alert_tracker",&*self.tracker.lock().unwrap())?;
         let quotes:Vec<_>=self.data.lock().unwrap().quotes.values().cloned().collect();
-        for q in quotes {self.accept_quote_locked(q,app);}
+        for q in quotes {if !self.data.lock().unwrap().errors.contains_key(&q.bank_id){self.accept_quote_locked(q,app);}}
         self.publish(app);self.wake.notify_waiters();Ok(())
     }
     pub fn floating(&self,app:&tauri::AppHandle,show:bool)->Result<(),String> {
@@ -124,12 +144,14 @@ impl Engine {
             let settings=self.data.lock().unwrap().settings.clone();
             let (width,height)=floating_size(settings.get("floatMode").and_then(Value::as_str).unwrap_or("chart"));
             let mut builder=tauri::WebviewWindowBuilder::new(app,"floating",tauri::WebviewUrl::App("index.html?window=floating".into()))
-                .title("金价速览").inner_size(width+4.,height+4.).min_inner_size(112.,40.).decorations(false).transparent(true).shadow(false).always_on_top(true).skip_taskbar(true).resizable(false).visible(false);
+                .title("金价速览").inner_size(width+4.,height+4.).min_inner_size(56.,28.).decorations(false).transparent(true).shadow(false).always_on_top(true).skip_taskbar(true).resizable(false).visible(false);
             if let Some(monitor)=app.get_webview_window("main").and_then(|w|w.current_monitor().ok().flatten()){
                 let area=monitor.work_area();let scale=monitor.scale_factor();
                 builder=builder.position((area.position.x as f64+area.size.width as f64)/scale-width-20.,(area.position.y as f64+area.size.height as f64)/scale-height-20.);
             }
-            let window=builder.build().map_err(|e|e.to_string())?;crate::window_memory::restore(app,&window,false)?;let webview:&tauri::Webview=window.as_ref();crate::round_floating(&webview.window());
+            let window=builder.build().map_err(|e|e.to_string())?;
+            window.set_ignore_cursor_events(capsule_pass(&settings)).map_err(|e|e.to_string())?;
+            crate::window_memory::restore(app,&window,false)?;let webview:&tauri::Webview=window.as_ref();crate::round_floating(&webview.window());
         } Ok(())
     }
     pub fn taskbar(&self,app:&tauri::AppHandle,show:bool)->Result<(),String> {
@@ -144,29 +166,63 @@ impl Engine {
         cmd.arg(std::process::id().to_string());
         *guard=Some(cmd.spawn().map_err(|e|e.to_string())?);Ok(())
     }
+    pub fn remove_events(&self,id:Option<String>,app:&tauri::AppHandle)->Result<(),String>{
+        let _guard=self.controls.lock().unwrap();
+        let mut next=self.data.lock().unwrap().events.clone();
+        let removed=if let Some(id)=id {
+            let Some(pos)=next.iter().position(|e|e["id"]==id) else {return Ok(())};
+            Some(next.remove(pos))
+        }else{next.clear();None};
+        self.db.lock().unwrap().remove_events(&next,removed.as_ref())?;
+        self.data.lock().unwrap().events=next;
+        self.publish(app);Ok(())
+    }
     pub fn acknowledge(&self,id:Option<String>,app:&tauri::AppHandle)->Result<(),String>{
         let _guard=self.controls.lock().unwrap();
         {let mut d=self.data.lock().unwrap();for e in &mut d.events{if id.as_ref().is_none_or(|id|e["id"].as_str()==Some(id)){e["read"]=true.into();}}}
         self.db.lock().unwrap().set("alert_events",&self.data.lock().unwrap().events)?;
         self.publish(app);Ok(())
     }
-    fn accept_quote(&self,q:Quote,app:&tauri::AppHandle){let _guard=self.controls.lock().unwrap();self.accept_quote_locked(q,app);}
+    // Caller holds controls. Workers cancel the previous generation immediately.
+    fn change_route(&self,next:Route){
+        let mut d=self.data.lock().unwrap();
+        d.remote=next.remote;
+        d.trends.clear();
+        d.bars.clear();
+        for (id,_,_) in market::BANKS {d.errors.insert(id.into(),"正在切换数据源".into());}
+        self.route.send_replace(next);
+        self.wake.notify_waiters();
+    }
+    fn interval(&self,id:Option<&str>)->u64{
+        let d=self.data.lock().unwrap();
+        let secs=d.settings.get("interval").and_then(Value::as_str).and_then(|s|s.parse::<u64>().ok()).unwrap_or(2).clamp(1,30);
+        if id.is_some_and(|id|d.settings.get("bank").and_then(Value::as_str).unwrap_or("cgb")!=id && !d.rules.iter().any(|r|r.enabled&&r.bank_id==id)){secs.max(5)}else{secs}
+    }
+    fn selected(&self)->(&'static str,&'static str,&'static str){
+        let d=self.data.lock().unwrap();
+        market::BANKS.into_iter().find(|b|Some(b.0)==d.settings.get("bank").and_then(Value::as_str)).unwrap_or(market::BANKS[0])
+    }
     fn accept_quote_locked(&self,q:Quote,app:&tauri::AppHandle){
         let previous=self.data.lock().unwrap().quotes.get(&q.bank_id).map(|q|q.timestamp);
-        if previous.is_some_and(|t|t>q.timestamp){return}
+        if previous.is_some_and(|t|t>q.timestamp){
+            self.data.lock().unwrap().errors.insert(q.bank_id,"来源时间早于缓存".into());
+            return
+        }
         let rules=self.data.lock().unwrap().rules.clone();let mut messages=vec![];let mut deliveries=vec![];let mut completed=vec![];
         for rule in &rules {
             if self.tracker.lock().unwrap().check(rule,&q,market::now()){
                 let name=market::BANKS.iter().find(|b|b.0==q.bank_id).unwrap().1;
                 let price=if rule.side=="sell"{q.sell}else{q.buy};
-                let message=format!("{name}{} ¥{price:.2}，{} ¥{:.2}",if rule.side=="sell"{"赎回价"}else{"买入价"},if rule.direction=="below"{"已低于或等于"}else{"已高于或等于"},rule.value);
+                let message=format!("{name}{} ¥{price:.2}，{} ¥{:.2}",if rule.side=="sell"{"卖出价"}else{"买入价"},if rule.direction=="below"{"已低于或等于"}else{"已高于或等于"},rule.value);
                 let time=market::now();let id=format!("{}:{}:{}",rule.id,q.timestamp,time);
                 let settings=self.data.lock().unwrap().settings.clone();
-                let silent=settings.get("silent").and_then(Value::as_bool).unwrap_or(false);
+                let hour=chrono::Timelike::hour(&chrono::Local::now());
+                let silent=settings.get("silent").and_then(Value::as_bool).unwrap_or(false)
+                    || (settings.get("quietNight").and_then(Value::as_bool)==Some(true) && !(8..22).contains(&hour));
                 let desktop=rule.desktop&&!silent&&settings.get("notifyDesktop").and_then(Value::as_bool).unwrap_or(true);
                 let sound=rule.sound&&!silent&&settings.get("notifySound").and_then(Value::as_bool).unwrap_or(false);
-                messages.push(json!({"id":id,"time":time,"sourceTime":q.timestamp,"ruleId":rule.id,"bankId":q.bank_id,"side":rule.side,"price":price,"target":rule.value,"message":message,"read":false,"delivery":if desktop||sound{"发送中"}else{"仅记录"}}));
-                let _=self.db.lock().unwrap().event(&rule.id,&message);
+                messages.push(json!({"id":id,"time":time,"sourceTime":q.timestamp,"ruleId":rule.id,"bankId":q.bank_id,"side":rule.side,"price":price,"target":rule.value,"message":message,"read":false,"delivery":if desktop||sound{"发送中"}else if silent{"静默 · 仅记录"}else{"仅记录"}}));
+
                 deliveries.push((id,message,desktop,sound));if rule.one_shot{completed.push(rule.id.clone());}
             }
         }
@@ -181,34 +237,72 @@ impl Engine {
         }
         if !completed.is_empty(){let _=self.db.lock().unwrap().set("rules",&self.data.lock().unwrap().rules);}
         if !deliveries.is_empty(){let _=self.db.lock().unwrap().set("alert_events",&self.data.lock().unwrap().events);}
-        for (id,message,desktop,sound) in deliveries{crate::notifications::dispatch(app.clone(),Some(id),message,desktop,sound);}
+        for (id,message,desktop,sound) in deliveries{if !desktop && !sound {continue}crate::notifications::dispatch(app.clone(),Some(id),message,desktop,sound);}
     }
     pub fn delivery_result(&self,id:&str,result:String,app:&tauri::AppHandle){
         {let mut d=self.data.lock().unwrap();if let Some(e)=d.events.iter_mut().find(|e|e["id"]==id){e["delivery"]=result.into();}}
         self.publish(app);
     }
     pub fn start(self:&Arc<Self>,app:tauri::AppHandle) {
-        // Independent workers publish as each bank completes. A slow bank cannot delay another.
+        // Direct workers are independent. Only the first worker handles the aggregate endpoint.
         for (id,_,sku) in market::BANKS {
             let e=self.clone();let handle=app.clone();
+            let mut rx=e.route.subscribe();
             tauri::async_runtime::spawn(async move{
-                let mut failures=0u32;
                 loop {
-                    let begun=tokio::time::Instant::now();
-                    match e.client.quote(id,sku).await {
-                        Ok(q)=>{failures=0;e.accept_quote(q,&handle);},
-                        Err(err)=>{failures=(failures+1).min(6);e.data.lock().unwrap().errors.insert(id.into(),err);}
-                    }
-                    e.publish(&handle);
-                    let secs={let d=e.data.lock().unwrap();
-                        let requested=d.settings.get("interval").and_then(Value::as_str).and_then(|s|s.parse::<u64>().ok()).unwrap_or(2).clamp(1,30);
-                        if d.settings.get("bank").and_then(Value::as_str).unwrap_or("cgb")==id||d.rules.iter().any(|r|r.enabled&&r.bank_id==id){requested}else{requested.max(5)}
+                    let route=rx.borrow_and_update().clone();
+                    let poll=async {
+                        if route.remote && id!=market::BANKS[0].0 {return std::future::pending::<()>().await}
+                        let mut failures=0u32;
+                        let mut network=Streak::default();
+                        let mut recovery=Streak::default();
+                        let mut probe_at=tokio::time::Instant::now()+std::time::Duration::from_secs(60);
+                        loop {
+                            let begun=tokio::time::Instant::now();
+                            let smart=route.source.mode==Mode::Auto;
+                            if route.remote && smart && begun>=probe_at {
+                                let (key,_,product)=e.selected();
+                                let healthy=route.probe(&e.client,key,product).await;
+                                probe_at=tokio::time::Instant::now()+std::time::Duration::from_secs(60);
+                                if recovery.reaches(healthy,2){
+                                    let _guard=e.controls.lock().unwrap();
+                                    if route.epoch==e.route.borrow().epoch {
+                                        e.change_route(Route::new(route.source.clone(),route.epoch+1));
+                                        e.publish(&handle);
+                                    }
+                                    return
+                                }
+                            }
+                            let result=if route.remote {source::batch(&e.client,route.endpoint()).await}
+                                else {e.client.quote(id,sku).await.map(|q|vec![q])};
+                            {
+                                let _guard=e.controls.lock().unwrap();
+                                if e.route.borrow().epoch!=route.epoch {return}
+                                let failed=result.is_err();
+                                let down=result.as_ref().is_err_and(|s|s=="直连网络不可达");
+                                failures=if failed{(failures+1).min(6)}else{0};
+                                let mut rows=result.unwrap_or_default();
+                                for (key,_,_) in market::BANKS {
+                                    if !route.remote && id!=key {continue}
+                                    if let Some(i)=rows.iter().position(|q|q.bank_id==key) {
+                                        e.accept_quote_locked(rows.swap_remove(i),&handle);
+                                    }else{
+                                        let msg=if route.remote{"服务未返回有效报价"}else if down{"直连网络不可达"}else{"直连报价暂不可用"};
+                                        e.data.lock().unwrap().errors.insert(key.into(),msg.into());
+                                    }
+                                }
+                                if smart && !route.remote && network.reaches(down && id==e.selected().0,3){
+                                    e.change_route(Route{source:route.source.clone(),remote:true,epoch:route.epoch+1});
+                                }
+                                e.publish(&handle);
+                            }
+                            let secs=e.interval((!route.remote).then_some(id)).max(if failures==0{0}else{(2u64.pow(failures)).min(60)});
+                            let deadline=if failures==0{begun}else{tokio::time::Instant::now()}+std::time::Duration::from_secs(secs);
+                            let delay=deadline.saturating_duration_since(tokio::time::Instant::now()).max(std::time::Duration::from_millis(100));
+                            tokio::select!{_=tokio::time::sleep(delay)=>{},_=e.wake.notified()=>{}}
+                        }
                     };
-                    let secs=secs.max(if failures==0{0}else{(2u64.pow(failures)).min(60)});
-                    // Skip missed deadlines instead of accumulating or catching up requests.
-                    let deadline=if failures==0{begun}else{tokio::time::Instant::now()}+std::time::Duration::from_secs(secs);
-                    if deadline>tokio::time::Instant::now(){tokio::select!{_=tokio::time::sleep_until(deadline)=>{},_=e.wake.notified()=>{}}}
-                    else{tokio::time::sleep(std::time::Duration::from_millis(100)).await;}
+                    tokio::select!{biased; _=rx.changed()=>{}, _=poll=>{}}
                 }
             });
         }
@@ -230,33 +324,44 @@ impl Engine {
         for (id,_,sku) in market::BANKS {
             let e=self.clone();let app=app.clone();
             tauri::async_runtime::spawn(async move{
+                let mut rx=e.route.subscribe();
+                loop {
+                let route=rx.borrow_and_update().clone();
+                let charts=async {
                 let mut last_history=None;let mut last_five=None;
                 loop{
-                    let (buy,sell)=tokio::join!(e.client.intraday(sku,"buy"),e.client.intraday(sku,"sell"));
+                    let (buy,sell)=tokio::join!(route.points(&e.client,id,sku,"buy"),route.points(&e.client,id,sku,"sell"));
                     for (side,result) in [("buy",buy),("sell",sell)]{
                         let key=format!("{id}:{side}");let mut d=e.data.lock().unwrap();match result{Ok(points)=>{d.trends.insert(key.clone(),Arc::new(points));d.errors.remove(&key);},Err(err)=>{d.errors.insert(key,err);}}
                     }
                     e.publish(&app);
                     if last_history.is_none_or(|time:tokio::time::Instant|time.elapsed().as_secs()>=900){
                         last_history=Some(tokio::time::Instant::now());let key=format!("{id}:history");
-                        match e.client.bars(sku).await{
+                        match route.bars(&e.client,id,sku).await{
                             Ok(rows)=>{let stored={let mut db=e.db.lock().unwrap();db.bars(id,&rows).and_then(|_|db.load_bars(id))};match stored{Ok(rows)=>{let mut d=e.data.lock().unwrap();d.bars.insert(id.into(),Arc::new(rows));d.errors.remove(&key);},Err(err)=>{e.data.lock().unwrap().errors.insert("storage".into(),err);}}},
                             Err(err)=>{e.data.lock().unwrap().errors.insert(key,err);}
                         }
                     }
                     if last_five.is_none_or(|time:tokio::time::Instant|time.elapsed().as_secs()>=60){
                         last_five=Some(tokio::time::Instant::now());let key=format!("{id}:five");
-                        match e.client.five_day(id).await{Ok(points)=>{let mut d=e.data.lock().unwrap();d.trends.insert(key.clone(),Arc::new(points));d.errors.remove(&key);},Err(err)=>{e.data.lock().unwrap().errors.insert(key,err);}}
+                        match route.points(&e.client,id,sku,"five").await{Ok(points)=>{let mut d=e.data.lock().unwrap();d.trends.insert(key.clone(),Arc::new(points));d.errors.remove(&key);},Err(err)=>{e.data.lock().unwrap().errors.insert(key,err);}}
                     }
                     e.publish(&app);
                     let active=e.data.lock().unwrap().settings.get("bank").and_then(Value::as_str).unwrap_or("cgb")==id;
                     tokio::time::sleep(std::time::Duration::from_secs(if active{10}else{30})).await;
                 }
+                };
+                tokio::select!{biased; _=rx.changed()=>{}, _=charts=>{}}
+                }
             });
         }
     }
 }
-fn floating_size(mode:&str)->(f64,f64){match mode {"micro"=>(136.,46.),"price"=>(240.,88.),"dual"=>(290.,150.),_=>(340.,242.)}}
+fn capsule_pass(settings: &HashMap<String, Value>) -> bool {
+    settings.get("floatMode").and_then(Value::as_str) == Some("capsule")
+        && settings.get("capsulePass").and_then(Value::as_bool) == Some(true)
+}
+fn floating_size(mode:&str)->(f64,f64){match mode {"capsule"=>(108.,34.),"micro"=>(124.,46.),"price"=>(240.,88.),"dual"=>(290.,150.),_=>(340.,242.)}}
 
 #[cfg(test)] mod tests {
     use super::*;

@@ -8,7 +8,7 @@ const TEST_NOTICE_TITLE='Aurum · 桌面提醒测试'
 export function DesktopNoticeCard({notice,onClose,onOpen,onCollapse}:{notice:DesktopNotice;onClose:()=>void;onOpen:()=>void;onCollapse?:()=>void}) {
   return <article className="desktop-notice-card" aria-label={notice.test?'桌面提醒测试':notice.title}>
     <header><span className="desktop-notice-symbol"><ReminderBell size={21} unread={!notice.test}/></span><strong>{notice.test?TEST_NOTICE_TITLE:'Aurum · 价格提醒'}</strong><span className="desktop-notice-tag">{notice.test?'演示数据':'已触发'}</span><button className="icon-button" aria-label="关闭这条桌面提醒" onClick={onClose}><X size={17}/></button></header>
-    <div className="desktop-notice-bank">{notice.bank}<span>{notice.side==='sell'?'赎回价':'买入价'}</span></div>
+    <div className="desktop-notice-bank">{notice.bank}<span>{notice.side==='sell'?'卖出价':'买入价'}</span></div>
     <div className="desktop-notice-target"><span>{notice.direction==='below'?'低于或等于':'高于或等于'}</span><strong>{notice.target.toFixed(2)}<small>元/克</small></strong></div>
     <div className="desktop-notice-current"><span>当前报价 <b>{notice.price.toFixed(2)}</b></span><span>{notice.test?'非真实触发':'已达到目标'}</span></div>
     {notice.test&&<p className="desktop-notice-test"><Info size={13}/>仅测试展示，不新增提醒记录</p>}
@@ -18,7 +18,7 @@ export function DesktopNoticeCard({notice,onClose,onOpen,onCollapse}:{notice:Des
 export function DesktopNoticeBanner({notice,onClose,onOpen,onExpand}:{notice:DesktopNotice;onClose:()=>void;onOpen:()=>void;onExpand:()=>void}){
   return <article className="desktop-notice-card desktop-notice-banner" aria-label={notice.test?'桌面提醒测试':notice.title}>
     <span className="desktop-notice-symbol"><ReminderBell size={23} unread={!notice.test}/></span>
-    <div className="desktop-notice-summary"><strong>{notice.test?TEST_NOTICE_TITLE:`${notice.bank}${notice.side==='sell'?'赎回价':'买入价'}已达到目标`}</strong><p>{notice.test?'演示数据 · ':''}当前 {notice.price.toFixed(2)} · 目标 {notice.direction==='below'?'≤':'≥'} {notice.target.toFixed(2)} 元/克</p></div>
+    <div className="desktop-notice-summary"><strong>{notice.test?TEST_NOTICE_TITLE:`${notice.bank}${notice.side==='sell'?'卖出价':'买入价'}已达到目标`}</strong><p>{notice.test?'演示数据 · ':''}当前 {notice.price.toFixed(2)} · 目标 {notice.direction==='below'?'≤':'≥'} {notice.target.toFixed(2)} 元/克</p></div>
     <button className="icon-button" aria-label="关闭这条桌面提醒" onClick={onClose}><X size={17}/></button>
     <div className="desktop-notice-banner-actions"><button onClick={onExpand}>查看详情<ChevronDown size={13}/></button><button onClick={onOpen}>提醒中心<ArrowUpRight size={13}/></button></div>
   </article>

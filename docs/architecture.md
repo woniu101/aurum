@@ -4,7 +4,7 @@ React + TypeScript + Vite、ECharts、Tauri 2 + Rust、SQLite。任务栏为独�
 
 ## 行情
 
-Rust → 京东公开网页接口 → 校验 → SQLite → Tauri market 增量事件 → 主程序、悬浮窗及任务栏。
+Rust → 本机直连京东或指定的 HTTPS 服务 → 校验 → SQLite → Tauri market 增量事件 → 主程序、悬浮窗及任务栏。
 无需账号、Cookie 或密钥；没有第三方 SLA 或调用配额承诺。失败保留最后有效来源时间，不生成替代报价。
 
 默认报价间隔 2 秒，保留已有用户偏好；可选 1 / 2 / 5 / 10 / 30 秒。关注银行和启用提醒的银行使用设定周期，其他银行至少 5 秒。
@@ -22,13 +22,13 @@ Rust → 京东公开网页接口 → 校验 → SQLite → Tauri market 增量�
 | 中信 | 2045976593 | CNCB-JCJ |
 | 工商 | 2005453243 | ICBC-JCJ |
 
-- cfGetLatestPriceInfo：买入、赎回、各自昨收、来源时间。
+- cfGetLatestPriceInfo：买入、卖出、各自昨收、来源时间。
 - cfGetPriceTrendChart：分别请求 buy / sell。
 - getKlineAndIndicators：买入口径日 K，最多四批向前分页，按 preClose 计算日涨跌。
 - quotegate/h5/m/getTimeSharingInfo5Day：五日分时参考报价，保持源日期及采样时间。
 - 周 K、月 K 从实际可用日 K 聚合 OHLC；当前周期属于暂值，不制造缺失日期或成交量。
 
-主机 api.jdjygold.com；POST 表单 reqData 为 JSON。长期赎回 OHLC 暂无可靠来源。
+主机 api.jdjygold.com；POST 表单 reqData 为 JSON。长期卖出 OHLC 暂无可靠来源。
 分时空档保留为空，不连接成虚假的报价。对比图按完整来源时间对齐，不插值。
 
 ## 提醒事件
@@ -73,7 +73,7 @@ fit_floating 校验调用窗口身份和尺寸。关闭仅隐藏并保存开关�
 
 任务栏通过原子替换 taskbar.json 读取同一报价与提醒，不自行请求接口。
 真实 WS_CHILD 嵌入 Shell_TrayWnd，避让天气和通知区，需要时收缩任务按钮区域；退出恢复。
-紧凑约 110px 起，左侧银行首字和买/赎，中部上方涨跌／下方价格，右侧铃铛按监控或未读自动出现。取消监控并确认未读后缩短 20px，保持右边缘位置。宽度按价格位数自动计算；完整约 240px，仍可手调。
+紧凑约 110px 起，左侧银行首字和买/卖，中部上方涨跌／下方价格，右侧铃铛按监控或未读自动出现。取消监控并确认未读后缩短 20px，保持右边缘位置。宽度按价格位数自动计算；完整约 240px，仍可手调。
 跟随 SystemUsesLightTheme 或手动指定深浅背景，独立于主程序主题。
 白色灰度文字遮罩转换成预乘 Alpha 后 UpdateLayeredWindow 合成，无矩形聚焦背景。
 每 200ms 检查报价文件，未变化时减少布局检查；布局及父进程至少每秒检查。
@@ -98,7 +98,7 @@ UI 使用统一 Radix Select、Dialog、Switch、Tooltip、Popover 和 react-day
 
 ## 网页运行时与部署
 
-`src/platform/web.ts` 对接统一行情快照；浏览器保存偏好、事件、规则状态及有限历史缓存至 IndexedDB。报价单请求在途、配置版本隔离，页面后台暂停，恢复建立基线。桌面继续使用原 Rust / SQLite 路径。
+`src/platform/web.ts` 对接统一行情快照；浏览器保存偏好、事件、规则状态及有限历史缓存至 IndexedDB。报价单请求在途、配置版本隔离，页面后台暂停，恢复建立基线。网页默认每 5 秒刷新。各标签页用 Web Locks 串行读取同一接口的短时缓存，键区分服务、银行和方向。图表随当前页面和可见内容加载。Windows 和 Android 共用[服务契约与路由策略](self-hosting.md)，本地分别使用 SQLite 和应用私有存储。
 
 `service/worker.ts` 提供固定 GET 路由和明确 CORS 白名单、校验来源价格与日期、仅共享完成的 JSON 数据、内存及边缘缓存；不接受任意代理目标。不保存用户身份或提醒规则，无永久云数据库。Cache API 不跨数据中心复制；报价 2 秒、分时 10 秒、五日 60 秒、历史 15 分钟缓存。
 

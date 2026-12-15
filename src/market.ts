@@ -11,12 +11,18 @@ export interface MarketSnapshot {
   quotes: Record<string, Quote>; trends: Record<string, { time: string; price: number }[]>;
   bars: Record<string, HistoryRow[]>; errors: Record<string, string>; rules: AlertRule[];
   settings: Record<string, unknown>; events: AlertEvent[]; updatedAt: number;
+  remote?: boolean
   connection?: { endpoint: string; lastSuccess: number }
 }
 export const desktop = isTauri()
 let state: MarketSnapshot = { quotes: {}, trends: {}, bars: {}, errors: {}, rules: [], settings: {}, events: [], updatedAt: 0 }
 const subscribers = new Set<() => void>()
-export function mergeMarket(current: MarketSnapshot, patch: Partial<MarketSnapshot>): MarketSnapshot { return { ...current, ...patch } }
+export function mergeMarket(current: MarketSnapshot, patch: Partial<MarketSnapshot>): MarketSnapshot {
+  const next = { ...current, ...patch }
+  if (patch.events) next.events = patch.events.map(event => event.message?.includes('赎回')
+    ? { ...event, message: event.message.replaceAll('赎回', '卖出') } : event)
+  return next
+}
 function update(patch: Partial<MarketSnapshot>) { state = mergeMarket(state, patch); applyMarket(state); subscribers.forEach(fn => fn()) }
 const browser = new WebRuntime(() => state, update)
 export function useMarket() { return useSyncExternalStore(fn => { subscribers.add(fn); return () => subscribers.delete(fn) }, () => state) }
@@ -43,8 +49,12 @@ export function usePreference<T>(key: string, initial: T): [T, (value: T | ((pre
   }
   return [value, set]
 }
-export async function refreshQuotes() { if (desktop) await invoke('refresh'); else await browser.refresh() }
+export async function refreshQuotes() { if (desktop) await invoke('refresh'); else await browser.refresh(true) }
+export function setChartDemand(demand: Parameters<WebRuntime['setDemand']>[0]) {
+  if (!desktop) browser.setDemand(demand)
+}
 export async function diagnoseService() { return browser.diagnose() }
+export async function removeEvents(id?: string) { if (desktop) await invoke('remove_events', { id:id??null }); else await browser.removeEvents(id) }
 export async function acknowledgeAlert(id?: string) { if (desktop) await invoke('acknowledge_alert', { id: id ?? null }); else await browser.acknowledge(id) }
 export async function testNotification(sound: boolean) {
   if (desktop) return invoke<string>('test_notification', { sound })

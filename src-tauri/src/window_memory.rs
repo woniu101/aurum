@@ -78,3 +78,28 @@ pub fn request_close(window:&tauri::Window){
     #[test]fn removed_monitor_and_negative_coordinates_are_clamped(){let area=tauri::PhysicalRect{position:tauri::PhysicalPosition::new(-1920,0),size:tauri::PhysicalSize::new(1920,1040)};assert_eq!(clamp_position(4000,2000,340,240,&area),(-340,800));assert_eq!(clamp_position(-3000,-100,340,240,&area),(-1920,0));assert_eq!(clamp_position(0,0,3000,2000,&area),(-1920,0));}
     #[test]fn monitor_moves_preserve_logical_offset_across_dpi(){assert_eq!(translated(100,200,(0,0),(-1920,0),1.,1.5),(-1770,300));assert_eq!(translated(-1770,300,(-1920,0),(0,0),1.5,1.),(100,200));}
 }
+
+// Maintain proximity to a docked edge; otherwise preserve relative position in available space.
+pub fn resize_axis(pos:i32, origin:i32, extent:u32, before:u32, after:u32, margin:i32, proportional:bool) -> i32 {
+    let old = extent.saturating_sub(before) as i32;
+    let new = extent.saturating_sub(after) as i32;
+    let start = (pos-origin).clamp(0,old);
+    let end = old-start;
+    let offset = if end <= margin && end < start { new-end }
+        else if proportional && start > margin && old > 0 {
+            (start as f64 * new as f64 / old as f64).round() as i32
+        } else { start };
+    origin + offset.clamp(0,new)
+}
+
+#[test]
+fn capsule_expands_inside_monitor_and_returns_to_anchor() {
+    for x in [-1916,-1274,-152] {
+        let expanded = resize_axis(x,-1920,1920,132,420,30,true);
+        assert!(expanded >= -1920 && expanded+420 <= 0);
+        assert!(expanded <= x && expanded+420 >= x+132);
+        assert!((resize_axis(expanded,-1920,1920,420,132,30,true)-x).abs() <= 1);
+    }
+    assert_eq!(resize_axis(1040,0,1080,40,260,24,true),820);
+    assert_eq!(resize_axis(0,0,240,40,260,24,true),0);
+}

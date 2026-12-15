@@ -8,6 +8,12 @@ const files = {
 }
 const lock = JSON.parse(read('package-lock.json'));lock.name=root.name;lock.version=version;lock.packages[''].name=root.name;lock.packages[''].version=version
 files['package-lock.json']=JSON.stringify(lock,null,2)+'\n'
+const promo = JSON.parse(read('promo/package.json'))
+const promoLock = JSON.parse(read('promo/package-lock.json'))
+promo.version = promoLock.version = promoLock.packages[''].version = version
+files['promo/package.json'] = JSON.stringify(promo,null,2)+'\n'
+files['promo/package-lock.json'] = JSON.stringify(promoLock,null,2)+'\n'
+files['android/app/build.gradle'] = read('android/app/build.gradle').replace(/versionName '[^']+'/, "versionName '"+version+"'")
 const check=process.argv.includes('--check')
 for (const [name,value] of Object.entries(files)) {
   if (check && read(name).replace(/\r\n/g,'\n')!==value.replace(/\r\n/g,'\n')) throw Error(`${name} differs from package.json; run npm run version:sync`)

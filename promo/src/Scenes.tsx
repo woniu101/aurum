@@ -343,8 +343,8 @@ function Peek({
     <div className={"peek peek-" + mode}>
       <div className="peek-head">
         <span>
-          广发{mode === "price" ? "" : "银行"}{" "}
-          <em>{mode === "dual" ? "积存金" : "买入"}</em>
+          广发银行{" "}
+          <em>{mode === "dual" ? "积存金" : "买入价"}</em>
         </span>
         <div>
           {locked ? <LockKeyhole /> : <LockKeyholeOpen />}
@@ -357,10 +357,12 @@ function Peek({
           <div>
             <span>买入价</span>
             <strong>{price}</strong>
+            <Delta />
           </div>
           <div>
-            <span>赎回价</span>
+            <span>卖出价</span>
             <strong>777.69</strong>
+            <Delta text="+1.00%" />
           </div>
         </div>
       ) : (
@@ -381,7 +383,6 @@ function Peek({
       {mode === "dual" && (
         <div className="peek-range">
           <span>价差 3.50 元/克</span>
-          <Delta />
         </div>
       )}
       {mode === "chart" && (
@@ -548,7 +549,7 @@ function Dashboard({
               </div>
               <div>
                 <span>
-                  赎回价 <small>元/克</small>
+                  卖出价 <small>元/克</small>
                 </span>
                 <strong>{(Number(bank.price) - 3.5).toFixed(2)}</strong>
               </div>
@@ -683,14 +684,14 @@ function Workspace({
           一处关注。
         </h1>
         <p>
-          买入与赎回，清楚呈现。
+          买入与卖出，清楚呈现。
           <br />
           价格与走势，随时掌握。
         </p>
         <div className="vertical-features">
           <span>
             <Check />
-            买入 / 赎回双向报价
+            买入 / 卖出双向报价
           </span>
           <span>
             <Check />
@@ -771,7 +772,7 @@ function Modes({ frame, tour = false }: { frame: number; tour?: boolean }) {
                     [
                       "一眼，只看价格。",
                       "价格、涨跌与提醒。",
-                      "买入赎回，同时看。",
+                      "买入卖出，同时看。",
                       "当天波动，尽收眼底。",
                     ][i]
                   }

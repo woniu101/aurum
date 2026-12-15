@@ -10,6 +10,8 @@ src-tauri/binaries/*.exe
 src-tauri/gen/
 .runtime*/
 .runtime-auth/
+*.p12
+*.dpapi
 *.tsbuildinfo
 
 releases/
@@ -18,3 +20,26 @@ dist-web/
 .wrangler/
 service/.wrangler/
 .dev.vars*
+
+# Local credentials and generated hardware artifacts
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.pfx
+*.jks
+*.keystore
+*.kdbx
+*.sqlite3*
+*.apk
+*.aab
+hardware/**/build/
+hardware/**/managed_components/
+hardware/**/sdkconfig
+hardware/**/sdkconfig.old
+hardware/**/.vscode/
+hardware/**/local.config
+hardware/**/*.bak
+hardware/**/*.autosave
+hardware/**/*.tmp

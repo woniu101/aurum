@@ -24,8 +24,12 @@
 .toast[data-kind="price"] > svg, .toast[data-kind="warning"] > svg { color: var(--gold-strong); }
 html.native-floating #root { padding: 2px; width: max-content; }
 html.native-floating .gold-peek { background-clip: padding-box; }
-.peek-mode-micro { gap: 5px; padding: 3px 8px; }
+.gold-peek.peek-mode-micro { min-width:108px; max-width:none; gap:3px; padding:3px 9px; white-space:nowrap; }
+.peek-mode-micro .micro-direction { width:22px; justify-content:center; }
+.peek-mode-micro > strong { font-variant-numeric:tabular-nums; }
 .micro-direction > svg { width: 22px; height: 22px; }
+.gold-peek .peek-dual .peek-change { align-items: center; gap: 2px; margin-top: 3px; }
+.gold-peek .peek-change:not(.up):not(.down) { color: var(--muted); }
 .gold-peek .peek-bank { cursor: inherit; user-select: none; }
 .gold-peek.is-unlocked .peek-header, .gold-peek.is-unlocked .peek-movable, .peek-mode-micro.is-unlocked { cursor: grab; user-select: none; }
 .gold-peek.is-unlocked .peek-header:active, .gold-peek.is-unlocked .peek-movable:active { cursor: grabbing; }
@@ -63,3 +67,89 @@ html.native-floating .gold-peek { background-clip: padding-box; }
   html[data-platform="web"] .toast { bottom: calc(75px + env(safe-area-inset-bottom)); }
 }
 @media (prefers-reduced-motion: reduce) { .is-spinning { animation: none; } }
+
+/* The capsule can use its own palette without changing the application theme. */
+.gold-peek[data-tone="dark"] {
+  --surface:#111419; --text:#f2f4f8; --secondary:#c3cad5; --muted:#9daabe;
+  --gold:#d8b475; --gold-line:#d8b47591; --line-soft:#2b323d; --surface-hover:#292e37;
+  --positive:#f28c91; --negative:#65c6ae;
+}
+.gold-peek[data-tone="light"] {
+  --surface:#fff; --text:#1d2738; --secondary:#42526c; --muted:#61718a;
+  --gold:#946622; --gold-line:#ab782d89; --line-soft:#e5e8ef; --surface-hover:#f2f4f8;
+  --positive:#bf3b4c; --negative:#087b60;
+}
+:root[data-red-up="false"] .gold-peek[data-tone="dark"] { --negative:#f28c91; --positive:#65c6ae }
+:root[data-red-up="false"] .gold-peek[data-tone="light"] { --negative:#bf3b4c; --positive:#087b60 }
+.gold-peek.peek-capsule, html.native-floating .gold-peek.peek-capsule {
+  --pill-h:34px; display:flex; align-items:center; justify-content:center; gap:.28em;
+  height:var(--pill-h); max-width:none; min-width:60px; border-radius:999px; padding:0 .62em;
+  white-space:nowrap; font:600 19px/1 "Segoe UI",sans-serif; font-variant-numeric:tabular-nums;
+  user-select:none; cursor:default; color:var(--text);
+}
+.gold-peek.peek-capsule.capsule-small { --pill-h:29px; font-size:16px }
+.gold-peek.peek-capsule.capsule-large { --pill-h:40px; font-size:22px }
+.gold-peek.peek-capsule.is-unlocked {cursor:grab}
+.peek-capsule > svg {width:1em;height:1em}
+.peek-capsule .capsule-old {color:var(--muted)}
+.capsule-digits {display:flex;font-weight:600;overflow:hidden;line-height:1.15}
+.capsule-rate, .capsule-hit {font-size:.66em;font-weight:600}
+.capsule-logo {font:italic bold 1.05em/1 Georgia,serif}
+.capsule-logo,.capsule-hit,.capsule-bell,.peek-capsule > svg:not(.up,.down) {color:var(--gold)}
+.capsule-bell {position:relative; display:flex; padding:5px 7px 2px 2px;}
+.capsule-bell sup {position:absolute;right:-2px;top:0;min-width:13px;height:13px;padding:0 2px;
+  background:var(--gold);color:var(--surface);border-radius:10px;font:700 9px/13px "Segoe UI",sans-serif}
+.capsule-options {padding:14px 0; border-bottom:1px solid var(--line-soft)}
+.capsule-choice,.capsule-toggle {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.capsule-choice {margin-bottom:12px}
+.capsule-choice strong {font-weight:500}
+.capsule-toggles {display:grid;grid-template-columns:1fr 1fr;gap:12px 24px;font-size:14px}
+.capsule-options p {font-size:13px;color:var(--muted);margin:13px 0 0}
+.surface-settings .setting-row:has(.float-modes) {flex-wrap:wrap;row-gap:10px}
+.surface-settings .setting-row:has(.float-modes) > div:first-child {flex:1 1 155px}
+@media (prefers-reduced-motion:no-preference) {
+  .roll-up {animation:price-up .16s ease-out}
+  .roll-down {animation:price-down .16s ease-out}
+
+}
+@keyframes price-up {from {transform:translateY(65%);opacity:.25;color:var(--positive)}}
+@keyframes price-down {from {transform:translateY(-65%);opacity:.25;color:var(--negative)}}
+/* The two labels share one moving frame. Neither the text nor the chart is stretched. */
+.capsule-stage {
+  position:relative;display:grid;align-items:start;justify-items:start;width:max-content;
+  --dx:clamp(0px, var(--offset-x,0px), max(0px, 100vw - 4px - var(--pill-w)));
+  --dy:clamp(0px, var(--offset-y,0px), max(0px, 100vh - 4px - var(--pill-h)));
+}
+.capsule-stage > * {grid-area:1/1}
+.capsule-stage .capsule-surface {
+  position:absolute;pointer-events:none;left:var(--dx);top:var(--dy);
+  width:var(--pill-w);height:var(--pill-h);
+}
+html.native-floating .capsule-stage:not(.is-open) .capsule-surface {border-radius:calc(var(--pill-h) / 2)}
+.capsule-stage.is-open .capsule-surface {left:0;top:0;width:100%;height:100%}
+html.native-floating .capsule-stage .peek-capsule,
+html.native-floating .capsule-stage .capsule-expanded {background:transparent;border-color:transparent}
+.capsule-label {position:relative;transform:translate(var(--dx),var(--dy));width:max-content}
+.capsule-stage .capsule-expanded {
+  position:relative;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(5px)
+}
+.capsule-stage.is-open .capsule-expanded {
+  opacity:1;visibility:visible;pointer-events:auto;transform:none
+}
+.capsule-stage.is-open .capsule-label {opacity:0;pointer-events:none;visibility:hidden}
+@media (prefers-reduced-motion:no-preference) {
+  .capsule-stage.is-moving .capsule-surface {
+    transition-property:top,left,width,height,border-radius;
+    transition-duration:var(--fold-time);
+    transition-timing-function:cubic-bezier(.36,0,.22,1)
+  }
+  .capsule-stage.is-moving.is-open .capsule-surface {
+    transition-duration:260ms;transition-timing-function:cubic-bezier(.2,.8,.2,1)
+  }
+  .capsule-stage .capsule-label {transition:opacity 90ms ease-out 90ms}
+  .capsule-stage.is-open .capsule-label {transition:opacity 70ms,visibility 0s 70ms}
+  .capsule-stage .capsule-expanded {transition:opacity 80ms ease-out,visibility 0s 80ms}
+  .capsule-stage.is-open .capsule-expanded {
+    transition:opacity 155ms ease-out 85ms,transform 190ms ease-out 70ms
+  }
+}

@@ -10,7 +10,7 @@ export function validateRules(rules: AlertRule[]) {
   }
 }
 export function reconcileMemory(memory: RuleMemory, old: AlertRule[], next: AlertRule[]) {
-  for (const id of Object.keys(memory)) if (!next.some(r => r.id === id && old.some(p => JSON.stringify(p) === JSON.stringify(r)))) delete memory[id]
+  for (const id of Object.keys(memory)) if (!next.some(r => r.id === id && old.some(p => p.id === r.id && p.bankId === r.bankId && p.side === r.side && p.direction === r.direction && p.value === r.value && p.enabled === r.enabled))) delete memory[id]
 }
 export function checkRule(rule: AlertRule, quote: Quote, memory: RuleMemory, now: number, baseline = false) {
   if (!Number.isFinite(quote.timestamp) || !Number.isFinite(quote[rule.side]) || quote[rule.side] <= 0) return false

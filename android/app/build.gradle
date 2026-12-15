@@ -1,0 +1,42 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.plugin.compose'
+}
+android {
+    namespace 'io.github.woniu101.aurum'
+    compileSdk { version = release(37) }
+    defaultConfig {
+        applicationId 'io.github.woniu101.aurum'
+        minSdk 26
+        targetSdk 37
+        versionCode 2
+        versionName '1.0.1'
+    }
+    signingConfigs {
+        if (System.getenv('AURUM_KEYSTORE')) {
+            release {
+                storeFile file(System.getenv('AURUM_KEYSTORE'))
+                storePassword System.getenv('AURUM_STORE_PASSWORD')
+                keyAlias 'aurum'
+                keyPassword System.getenv('AURUM_STORE_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        debug {
+            if (!project.hasProperty('legacyMigration')) applicationIdSuffix '.debug'
+            resValue 'string', 'app_name', 'Aurum Dev'
+        }
+        release {
+            if (System.getenv('AURUM_KEYSTORE')) signingConfig signingConfigs.release
+            resValue 'string', 'app_name', 'Aurum'
+        }
+    }
+    buildFeatures { compose = true; resValues = true; buildConfig = true }
+}
+dependencies {
+    implementation 'androidx.activity:activity-compose:1.10.1'
+    implementation 'androidx.compose.foundation:foundation:1.8.3'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3'
+    testImplementation 'junit:junit:4.13.2'
+}

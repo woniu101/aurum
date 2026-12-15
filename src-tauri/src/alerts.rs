@@ -25,7 +25,7 @@ struct State {inside:bool,last_time:i64,last_fire:i64,completed:bool}
 pub struct Tracker {states:HashMap<String,State>}
 impl Tracker {
     pub fn reconcile(&mut self,old:&[Rule],next:&[Rule]){
-        self.states.retain(|id,_|next.iter().any(|r|r.id==*id&&old.iter().any(|p|p==r)));
+        self.states.retain(|id,_|next.iter().any(|r|r.id==*id&&old.iter().any(|p|p.id==r.id && p.bank_id==r.bank_id && p.side==r.side && p.direction==r.direction && p.value==r.value && p.enabled==r.enabled)));
     }
     pub fn check(&mut self,r:&Rule,q:&Quote,time:i64)->bool{
         if !r.enabled||r.bank_id!=q.bank_id||!q.fresh(time){return false}
@@ -66,6 +66,13 @@ pub trait NotificationChannel {fn name(&self)->&'static str;fn deliver(&self,tit
         let mut other=r.clone();other.id="other".into();restored.reconcile(&[r.clone()],&[r.clone(),other]);
         assert!(!restored.check(&r,&quote(771.,n+70000),n+70000));
         assert!(!restored.check(&r,&quote(769.,n+75000),n+75000));
+    }
+    #[test] fn channel_edits_do_not_reset_crossing(){
+        let mut t=Tracker::default();let mut r=rule();r.immediate=true;let n=1796086800000;
+        assert!(t.check(&r,&quote(769.,n),n));
+        let old=r.clone();r.sound=false;r.desktop=false;
+        t.reconcile(&[old],&[r.clone()]);
+        assert!(!t.check(&r,&quote(769.,n+70000),n+70000));
     }
     #[test]fn stale_first_quote_does_not_consume_immediate(){let mut r=rule();r.immediate=true;let mut t=Tracker::default();let n=1796086800000;assert!(!t.check(&r,&quote(769.,n),n+130000));assert!(t.check(&r,&quote(769.,n+131000),n+131000));}
 }

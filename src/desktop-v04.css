@@ -105,3 +105,12 @@ html.native-floating .gold-peek { border-radius: 10px; box-shadow: none; }
 .peek-mode-price .peek-icon { width: 23px; height: 22px; }
 @media (max-width: 1100px) { .date-label { font-size: 15px; } .chart-context span:first-child b { font-size: 20px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+.alert-events .panel-heading { flex-wrap:wrap; gap:8px }
+.alert-events .panel-heading h2 { margin-right:auto }
+.alert-event .text-action { text-align:left; white-space:normal }
+@media(max-width:600px) {
+  .alert-events .panel-heading h2 { flex-basis:100% }
+  .alert-event { flex-wrap:wrap; gap:8px }
+  .alert-event > div { min-width:75% }
+}

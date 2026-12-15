@@ -1,7 +1,7 @@
 {
   "name": "aurum",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
@@ -13,7 +13,7 @@
     "check:rust": "npm run desktop:build-helper && cargo test --manifest-path src-tauri/Cargo.toml --bin aurum-desktop --bin aurum-taskbar --locked",
     "check:live": "cargo run --manifest-path src-tauri/Cargo.toml --bin quote-probe",
     "web:dev": "vite --host 127.0.0.1 --mode web",
-    "web:build": "npm run check:version && tsc -b && vite build --mode web",
+    "web:build": "npm run check:version && tsc -b && vite build --mode web && node scripts/web-version.mjs",
     "web:preview": "vite preview --host 127.0.0.1 --mode web",
     "service:dev": "node --experimental-strip-types service/dev.mjs",
     "service:deploy": "npm run service:deploy-pages",

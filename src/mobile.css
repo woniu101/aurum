@@ -141,3 +141,12 @@
   html[data-platform="web"] .modal .modal-body { padding:0 18px 20px; }
   html[data-platform="web"] .modal-heading h2 { font-size:21px; }
 }
+
+.source-editor { margin: 0 20px; padding: 16px 0; border-bottom: 1px solid var(--line-soft); }
+.source-row,.source-row > div,.source-route { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+.source-row { justify-content:space-between; }
+.source-route,.source-editor p,.source-editor label { color:var(--secondary); font-size:14px; line-height:1.7; }
+.source-route svg { color:var(--gold); }
+.source-editor p { margin:6px 0 12px; }
+.source-editor input { display:block; width:100%; padding:10px; margin:6px 0 14px; color:inherit; border:1px solid var(--line); border-radius:8px; background:var(--bg); }
+.source-editor .connection-report { margin:10px 0 0; }

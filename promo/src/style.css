@@ -419,7 +419,7 @@ body {
   border-left: 1px solid #2a303b;
   padding-left: 20px;
 }
-.dual-price span {
+.dual-price span:not(.delta) {
   font-size: 16px;
   color: #a4adbc;
 }

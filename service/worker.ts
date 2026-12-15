@@ -3,7 +3,7 @@ const version = packageInfo.version
 export interface Env { ALLOWED_ORIGINS?: string }
 const BANKS: Record<string, [string,string]> = { cgb:['2024345112','CGB-JCJ0'], czb:['1961543816','CZB-JCJ'], cib:['2039007297','CIB-JCJ0'], cmbc:['21001001000001','CMBC-JCJ'], cncb:['2045976593','CNCB-JCJ'], icbc:['2005453243','ICBC-JCJ'] }
 const money = (value: unknown) => { const n = Number(value); if (!['string','number'].includes(typeof value) || !Number.isFinite(n) || n <= 0 || n > 1000000) throw Error('来源价格无效'); return n }
-function time(value: unknown) { const n = Number(value); if (!Number.isFinite(n) || n < 1500000000000 || n > Date.now()+30000) throw Error('来源时间无效'); return n }
+function time(value: unknown) { const n = Number(value); if (!Number.isSafeInteger(n) || n < 1500000000000 || n > Date.now()+30000) throw Error('来源时间无效'); return n }
 function sourceTime(value: unknown) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}$/.test(value) || !Number.isFinite(Date.parse(value.replace(' ','T')+'+08:00'))) throw Error('来源日期无效')
   const canonical = new Date(Date.parse(value.replace(' ','T')+'+08:00')+28800000).toISOString().slice(0,19).replace('T',' ')
