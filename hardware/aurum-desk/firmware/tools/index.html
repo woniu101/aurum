@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aurum Desk · 样屏预览</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f2ed;color:#252622;font:15px system-ui,"Microsoft YaHei",sans-serif}
+main{width:min(1020px,92%);margin:auto;padding:5vh 0}
+header,footer,.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #cfcac0;padding-bottom:18px}h1{margin:0;font:600 30px Georgia;letter-spacing:-1px}
+small,footer{color:#66655d;font-size:13px}b{color:#86652b;letter-spacing:2px;font:600 13px monospace}
+section{display:grid;grid-template-columns:2fr 1fr;gap:40px;align-items:center;margin:40px 0}
+figure{margin:0;background:radial-gradient(ellipse at 32% 26%,#f8f7f4,#d8d4cc);border-radius:20px;display:grid;place-items:center;min-height:440px}
+.device{width:92%;max-width:595px;padding:9% 7% 11%;position:relative;border:1px solid #232426;border-radius:6% / 10%;
+background:linear-gradient(145deg,#3a3b3c,#242526 65%);box-shadow:inset 0 2px 2px #ffffff35,0 6px 0 #18191b,0 21px 26px -10px #312e2980}
+.device:after{content:"A";position:absolute;bottom:4%;left:50%;transform:translateX(-50%);font:600 19px Georgia;color:#151616;text-shadow:0 1px 1px #ffffff30}
+canvas{display:block;width:100%;image-rendering:pixelated;box-shadow:0 0 0 4px #151617;border-radius:2px}
+h2{font-size:14px;margin:22px 0 10px}.choices{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+button,select{font:inherit;cursor:pointer;border-radius:9px;background:transparent;color:inherit;border:1px solid #cbc7bc;padding:10px}
+button:hover,select:hover{border-color:#846b42}button[aria-pressed=true]{background:#282927;color:white;border-color:#282927}
+select{width:100%}output{display:block;font-size:14px;margin:22px 0 8px;color:#715426}
+footer{border-top:1px solid #cfcac0;padding:18px 0}#pixel{font-size:13px}
+@media(max-width:800px){section{grid-template-columns:1fr;gap:20px;margin:24px 0}figure{min-height:70vw}.device:after{font-size:14px}}
+</style>
+<main>
+<header><h1>Aurum Desk</h1><b>REV. A　/　电子墨水屏预览</b></header>
+<section>
+<figure><div class="device"><canvas width="250" height="122" aria-label="金价演示画面"></canvas></div></figure>
+<aside>
+<div class="row"><strong>2.13″　250 × 122</strong><button id="pixel" aria-pressed="false">像素原大</button></div>
+<h2>显示布局</h2>
+<div class="choices"><button>简洁</button><button>极简</button><button>双价</button><button>走势</button></div>
+<h2><label for="scene">演示场景</label></h2>
+<select id="scene"><option>上涨</option><option>下跌</option><option>持平</option><option>离线 · 保留旧报价</option><option>四位数 · 缺少昨收</option><option>首次联网 · 暂无报价</option><option>数据过期</option></select>
+<output aria-live="polite"></output>
+<small>刷新策略模拟 · 同画面跳过，换页或连续局刷五次后有变化时全刷。</small>
+</aside>
+</section>
+<footer><span>演示数据 · 北京时间　/　← → 切换布局</span><span>1 位点阵与 LVGL 9.6　·　28 帧逐像素一致</span></footer>
+</main>
+<script>
+const raw=atob("@FRAMES@"), ctx=document.querySelector("canvas").getContext("2d");
+const buttons=[...document.querySelectorAll(".choices button")], scene=document.querySelector("#scene");
+let mode=-1, last=-1, count=0;
+function show(m){
+    const offset=(m*7+scene.selectedIndex)*3904;
+    const img=ctx.createImageData(250,122);
+    let changes=0;
+    for(let y=0;y<122;y++) for(let x=0;x<250;x++){
+        const i=y*32+(x>>3),mask=128>>(x%8),v=raw.charCodeAt(offset+i);
+        if(last>=0 && ((v^raw.charCodeAt(last+i))&mask)) changes++;
+        img.data.set(v&mask?[24,25,23,255]:[228,228,218,255],4*(y*250+x));
+    }
+    const full=mode!==m || (changes && count>=5);
+    if(full) count=0;
+    else if(changes) count++;
+    document.querySelector("output").textContent=(full?"全刷":changes?"局刷 "+count+"/5":"跳过")+
+        (last<0?"　首次显示":"　·　变化 "+changes+" 像素");
+    ctx.putImageData(img,0,0);
+    buttons.forEach((b,i)=>b.setAttribute("aria-pressed",i===m));
+    mode=m;
+    last=offset;
+}
+buttons.forEach((b,i)=>b.onclick=()=>show(i));
+scene.onchange=()=>show(mode);
+document.onkeydown=e=>{
+    if(e.target===scene)return;
+    if(e.key==="ArrowRight")show((mode+1)%4);
+    if(e.key==="ArrowLeft")show((mode+3)%4);
+};
+const pixel=document.querySelector("#pixel");
+pixel.onclick=()=>{
+    const on=pixel.getAttribute("aria-pressed")!=="true";
+    pixel.setAttribute("aria-pressed",on);
+    document.querySelector(".device").style.width=on?"min(96%, 302px)":"";
+    document.querySelector(".device").style.padding=on?"26px 25px 39px":"";
+};
+show(0);
+</script>
+</html>

@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#191c21">
+<title>Aurum Desk · 设备管理</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#1b1e22;--gold:#dfc089;--accent:#825d24;--dim:#676965;--line:#e6e5df;--paper:#f5f4ef}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+button,input,select{font:inherit;color:inherit;border:0;margin:0;background:none;min-width:0;border-radius:0}
+button,select,label{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button{padding:0}
+input,select{font-size:16px}
+button:disabled,fieldset:disabled{opacity:.55;cursor:default}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+:focus-visible,input:focus-visible+i{outline:2px solid #ac7735;outline-offset:3px}
+[hidden]{display:none!important}
+.shell,main,.actions{width:100%;max-width:620px;margin:auto;padding:0 16px}
+header{background:#191c21;color:#fff;padding:calc(21px + env(safe-area-inset-top)) 0 0}
+.line,header strong,.actions,nav,.row,.tag,.action,.switch,.file,.mode span{display:flex;align-items:center}
+.line,.row{justify-content:space-between;gap:10px}
+header strong{font-size:16px;letter-spacing:2px;gap:10px;font-weight:740}
+header strong b{font-weight:450;font-size:13px;color:#dfc089;letter-spacing:1.6px}
+.tag{font-size:12px;color:#d8d9d4;gap:7px}
+.tag:before{content:"";width:6px;height:6px;border-radius:50%;background:#96d2aa;box-shadow:0 0 0 4px #96d2aa19}
+#hint{font-size:12px;color:#c2c5ca;margin:14px 0 9px}
+nav{gap:20px}
+nav button{min-height:48px;font-weight:500;color:#afb1b6;font-size:15px;position:relative}
+nav [aria-current=true]{color:#f0d29c;font-weight:700}
+nav [aria-current=true]:after{content:"";position:absolute;inset:auto 0 0;height:3px;background:#edcd92;border-radius:3px 3px 0 0}
+main{padding-top:16px;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+h2,p,h3{margin:0}
+h2{font-size:16px;font-weight:680} h3{font-size:14px}
+p{color:var(--dim);font-size:13px;line-height:1.65}
+section{padding:16px 17px;border:1px solid #e9e7e0;border-radius:18px;background:white;margin-bottom:12px;box-shadow:0 3px 9px #20201c04}
+section>p{margin-top:9px}
+.small{font-size:12px;color:var(--dim)}
+.pages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:14px 0 7px}
+.mode{position:relative;text-align:center;min-width:0}
+.mode input,.visually{position:absolute;opacity:0;width:1px;height:1px}
+.mode i{display:block;background:#f5f5f2;border:1px solid #ebeae5;border-radius:11px;padding:11px 6px 8px;font-style:normal}
+.mode input:checked+i{background:#fcf5e8;border-color:#ab8145;box-shadow:inset 0 0 0 .5px #ab8145;color:#78511b}
+.mode svg{width:100%;max-width:95px;display:block;margin:auto;color:#232520;overflow:visible}
+.mode span{font-size:13px;font-weight:600;justify-content:center;margin-top:7px}
+.mode input:checked+i span:before{content:"";width:5px;height:5px;background:#a87830;border-radius:50%;margin-right:4px}
+.row{min-height:51px;font-size:14px;position:relative;gap:6px}
+.row+.row{border-top:1px solid var(--line)}
+.row:last-child{margin-bottom:-9px}
+h2+.row{margin-top:4px}
+.row>span{flex-shrink:0}
+.value{display:flex;align-items:center;justify-content:flex-end;color:var(--accent);gap:10px;font-weight:600;min-height:44px;text-align:right}
+.value:after{content:"";width:6px;height:6px;border-top:1.7px solid;border-right:1.7px solid;transform:rotate(45deg);margin-right:3px;flex-shrink:0}
+.segs{display:flex;gap:3px;border-radius:10px;padding:3px;background:#f1f1ed}
+.segs button{font-size:13px;color:#63645f;min-height:31px;border-radius:8px;padding:0 13px}
+.segs button[aria-pressed=true]{background:white;box-shadow:0 1px 4px #0002;color:#262621;font-weight:640}
+.switch{gap:9px;font-size:13px;color:var(--dim);min-height:42px}
+.switch input{appearance:none;-webkit-appearance:none;background:#d6d7d5;border-radius:14px;width:39px;height:23px;padding:3px;cursor:pointer}
+.switch input:before{content:"";display:block;width:17px;height:17px;border-radius:50%;background:white;box-shadow:0 1px 3px #0002}
+.switch input:checked{background:#90662b}
+.switch input:checked:before{transform:translateX(16px)}
+#network{margin:1px 0 7px}
+#secret{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}
+#scan{font-size:13px;color:var(--accent);font-weight:600;min-height:42px}
+#scan:before{content:"↻";font-size:18px;margin-right:5px}
+#scanning{font-size:13px;color:var(--dim)}
+.entry{display:block;margin:13px 0 6px;font-size:13px;font-weight:600}
+.entry input,.choice{display:flex;width:100%;border:1px solid #deddd6;border-radius:11px;min-height:46px;padding:10px 12px;margin-top:6px;background:#fafaf8;font-weight:400}
+.choice{justify-content:space-between;align-items:center;color:#694716;font-size:14px}
+.choice:after{content:"⌄";margin-left:10px}
+.choice span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#issue:not(:empty),#msg:not(:empty),#feedback:not(:empty){margin:10px 0;background:#fff3d9;border-radius:10px;color:#7a5013;padding:12px}
+footer{position:fixed;bottom:0;left:0;right:0;background:#fffffffa;border-top:1px solid var(--line);padding:12px 0 calc(12px + env(safe-area-inset-bottom));z-index:2}
+.actions{gap:10px}
+.action{background:#1b1e22;color:#f4d69d;min-height:49px;justify-content:center;font-weight:680;border-radius:13px;flex:2;width:100%}
+.secondary{background:#f1f1ed;color:#343631;flex:1}
+#layer{position:fixed;inset:0;z-index:8;background:#16181d73;display:flex;justify-content:center;align-items:flex-end;padding-top:50px}
+.sheet{width:min(100%,590px);background:white;max-height:85%;overflow:auto;overscroll-behavior:contain;border-radius:22px 22px 0 0;padding:0 18px calc(18px + env(safe-area-inset-bottom))}
+.sheet>.line{position:sticky;top:0;background:white;min-height:62px;border-bottom:1px solid var(--line)}
+#close{width:38px;height:38px;background:#f3f3ef;border-radius:50%;font-size:20px}
+#items button{width:100%;display:flex;text-align:left;justify-content:space-between;align-items:center;min-height:52px;border-bottom:1px solid #efefeb;gap:12px;overflow-wrap:anywhere}
+#items [aria-pressed=true]{font-weight:700;color:var(--accent)}
+#items [aria-pressed=true]:after{content:"✓";font-size:19px}
+.chip{padding:4px 10px;color:#77501c;background:#f8f1e4;border-radius:7px;font-size:13px;font-weight:600}
+.file{margin:18px 0 10px;border:1.5px dashed #bb9b68;background:#fcf8ef;border-radius:14px;min-height:112px;justify-content:center;flex-direction:column;gap:6px;color:#80541a;font-size:14px;overflow-wrap:anywhere;text-align:center;padding:12px}
+.file svg{width:25px;height:25px}
+.file:focus-within{outline:2px solid #ba8f51}
+#meter{height:6px;background:#eeece6;border-radius:9px;overflow:hidden;margin:14px 0}
+#bar{width:0;height:100%;background:#b68946}
+#confirm{justify-content:space-between;margin:8px 0 15px}
+@media(min-width:630px){main{padding-top:22px}.sheet{border-radius:20px;margin-bottom:8vh}section{padding:19px 22px}.pages{gap:12px}}
+@media(max-width:370px){main,.shell,.actions{padding-left:11px;padding-right:11px}section{padding:13px}.pages{gap:4px}.mode i{padding:9px 3px 6px}.row{font-size:13px}nav{gap:16px}.value{gap:6px}header strong{font-size:14px}}
+.mode text{fill:currentColor;font:700 10px sans-serif;stroke:none}.mode input:focus-visible+i,.file:focus-within{outline:2px solid #a87830}#chosen,.choice span{overflow-wrap:anywhere;max-width:100%}#msg{scroll-margin-bottom:100px}
+</style>
+<header><div class="shell">
+<div class="line"><strong><svg width="31" height="31" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#dfc089"/><path d="m14 44 14-29h8l14 29H39l-7-16-7 16zM22 42h20v4H22z" fill="#191c20"/></svg>AURUM <b>DESK</b></strong><span class="tag" id="state">连接中</span></div>
+<p id="hint">正在读取桌摆…</p>
+<nav aria-label="设备管理"><button data-tab="display" aria-current="true">显示设置</button><button data-tab="wifi">无线网络</button><button data-tab="upgrade">固件升级</button></nav>
+</div></header>
+<main>
+<form id="settings" autocomplete="off">
+<fieldset disabled id="fields">
+<div id="wifi" hidden>
+<section><div class="line"><h2>路由器连接</h2><label id="toggle" class="switch">更换网络<input type="checkbox" id="change"></label></div>
+<p id="network"></p>
+<div hidden id="secret">
+<p id="issue" role="alert"></p>
+<div class="line"><span id="scanning" role="status"></span><button id="scan" type="button">重新扫描</button></div>
+<select id="near" aria-label="附近的网络" hidden><option value="">手动输入或选择 Wi-Fi</option></select>
+<button type="button" class="choice" id="pick" data-choose="near"><span>选择附近的 Wi-Fi</span></button>
+<label class="entry">Wi-Fi 名称<input id="ssid" autocapitalize="off" spellcheck="false" maxlength="32" placeholder="也可手动输入隐藏网络"></label>
+<label class="entry">Wi-Fi 密码<input id="password" type="password" autocomplete="new-password" minlength="8" maxlength="63" placeholder="输入路由器的密码"></label>
+<label class="switch">显示密码<input type="checkbox" id="show"></label>
+<p>桌摆会先试连，成功后才替换旧网络。请勿输入桌摆热点密码。</p>
+</div></section>
+<section id="lan" hidden><h2>局域网管理</h2>
+<p>电脑或手机与桌摆连接同一路由器后，在 Aurum 设置里选择「Aurum Desk」，输入此管理码。持码者可修改显示与供电参数，请勿分享。</p>
+<div class="row"><span id="unit">设备管理码</span><button type="button" class="value" id="reveal">查看</button></div>
+<div id="credentials" hidden><output id="key" style="font:600 17px monospace;overflow-wrap:anywhere;user-select:all"></output><p id="address"></p>
+<div class="row"><span>撤销原有授权</span><button type="button" id="renew" class="value">重置管理码</button></div></div></section>
+<section><h2>连接提示</h2><p>桌摆支持 2.4 GHz 家庭网络。试连时若手机切回其他 Wi-Fi，请查看桌摆提示，必要时重新扫描二维码。</p></section>
+</div>
+<div id="display">
+<section><div class="line"><h2>墨水屏布局</h2><span class="small">250 × 122</span></div>
+<div class="pages" id="pages"></div>
+<div class="row"><span>自动轮换</span><button class="value" type="button" data-choose="rotate"></button></div>
+</section>
+<section><h2>积存金报价</h2>
+<div class="row"><span>报价银行</span><button type="button" class="value" data-choose="bank"></button></div>
+<div class="row"><span>主价格</span><div class="segs"><button type="button" data-sell="0">买入价</button><button type="button" data-sell="1">卖出价</button></div></div>
+<div class="row"><span>取价间隔</span><button type="button" class="value" data-choose="poll"></button></div>
+<p>P9 插电时，日常模式每组刷新后休息 180 秒，期间仍取价。实时模式每 2 秒取价，变价时连续更新，仍会定期全刷清残影。建议短时使用，高频刷新可能影响屏幕寿命。电池节能模式按唤醒周期显示快照。</p></section>
+<section><h2>供电与节能</h2>
+<div class="row"><span>运行方式</span><button type="button" class="value" data-choose="supply"></button></div>
+<div class="row" id="duration" hidden><span>每次休眠</span><button type="button" class="value" data-choose="seconds"></button></div>
+<p id="powerHint"></p></section></div>
+<p id="msg" role="status"></p>
+<footer id="footer"><div class="actions"><button class="action secondary" type="button" id="leave">退出</button><button class="action" type="submit">保存并重启</button></div></footer>
+</fieldset></form>
+<div id="upgrade" hidden>
+<section><div class="line"><h2>当前固件</h2><span id="version" class="chip">读取中</span></div><p id="slot"></p></section>
+<section><h2>安装本地固件</h2><p>请提前下载 Aurum Desk C1 的签名应用文件。只选择 .bin 应用镜像，升级时保持 USB 供电和热点连接。</p>
+<label class="file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V3m-5 5 5-5 5 5M3 14v5q0 2 2 2h14q2 0 2-2v-5"/></svg><b id="chosen">选择签名固件</b><span class="small" id="limit"></span><input class="visually" id="file" type="file" accept=".bin,application/octet-stream"></label>
+<label class="switch" id="confirm">已接 USB，可重启桌摆<input id="powered" type="checkbox"></label>
+<div id="meter" hidden role="progressbar" aria-label="上传固件"><div id="bar"></div></div>
+<p role="status" id="feedback"></p><button class="action" id="install" disabled>验证并安装</button>
+<p>升级保留已保存的 Wi-Fi 和参数。尚未保存的修改不会生效。若登录窗口无法选择文件，请在系统浏览器扫码打开设置页。</p></section>
+</div>
+<div id="layer" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="title"><div class="line"><h2 id="title"></h2><button id="close" aria-label="关闭">×</button></div><div id="items"></div></div></div>
+</main>
+<div hidden><select id="rotate"><option value="0">关闭，保持手动切页</option><option value="180">每 3 分钟</option><option value="300">每 5 分钟</option><option value="600">每 10 分钟</option></select>
+<select id="bank"><option>中信银行</option><option>工商银行</option><option>广发银行</option><option>浙商银行</option><option>兴业银行</option><option>民生银行</option></select>
+<select id="sell"><option value="0">买入价</option><option value="1">卖出价</option></select>
+<select id="poll"><option value="2">实时 · 2 秒</option><option value="5">日常 · 5 秒</option><option value="10">日常 · 10 秒</option><option value="30">日常 · 30 秒</option><option value="60">日常 · 1 分钟</option><option value="300">日常 · 5 分钟</option></select>
+<select id="supply"><option value="0">USB · 持续联网</option><option value="1">电池 · 定时唤醒</option><option value="2">C1 主板 · 自动切换</option></select>
+<select id="seconds"><option value="60">1 分钟</option><option value="300">5 分钟</option><option value="900">15 分钟</option><option value="1800">30 分钟</option></select></div>
+<script>
+const el=id=>document.getElementById(id), form=el('settings'),fields=el('fields'),change=el('change'),pw=el('password'),ssid=el('ssid');
+function note(s){el('msg').textContent=s;el('msg').scrollIntoView({block:'nearest'})}
+function network(){
+ el('secret').hidden=!change.checked;
+ ssid.required=pw.required=change.checked;
+ el('network').textContent=change.checked?'请选择家中的 2.4 GHz Wi-Fi。':'沿用桌摆已保存的 Wi-Fi。';
+ if(change.checked)scan(false);
+ if(!change.checked){near.selectedIndex=0;render();pw.value=ssid.value='';el('show').checked=false;pw.type='password'}
+}
+change.onchange=network;
+function power(){
+ const m=+el('supply').value;
+ el('duration').hidden=!m;
+ el('powerHint').textContent=['持续联网取价，墨水屏无变化时保持显示。SuperMini 台架建议选此项。','取价后断开 Wi-Fi 并深睡，保留画面，暂停轮换。按任一外接键可唤醒。','仅适用于已接 GPIO3 外电检测的 C1 主板。插电持续联网，拔电定时唤醒。'][m]
+}
+el('supply').onchange=power;
+const near=el('near'),scanButton=el('scan');
+near.onchange=()=>{ssid.value=near.value;pw.value='';(near.value?pw:ssid).focus()};
+ssid.oninput=()=>{near.selectedIndex=0;render()};
+scanButton.onclick=()=>scan(true);
+async function scan(refresh){
+ if(scanButton.disabled)return;
+ scanButton.disabled=true;
+ el('scanning').textContent='正在扫描…';
+ try{
+  if(refresh){
+   const r=await fetch('/scan',{method:'POST',headers:{'X-Aurum':'desk'}});
+   if(!r.ok)throw Error()
+  }
+  for(let i=0;i<28;i++){
+   const networks=await api(null,'/scan');
+   if(networks===null){await new Promise(r=>setTimeout(r,480));continue}
+   near.length=1;
+   for(const n of networks){
+    const item=new Option(n.name+' · '+(!n.ok?'不支持':n.rssi>-62?'强':n.rssi>-78?'中':'弱'),n.name);
+    item.disabled=!n.ok;near.add(item)
+   }
+   near.value=ssid.value;if(near.selectedIndex<0)near.selectedIndex=0;render();
+   el('scanning').textContent=networks.length?'附近的网络 · '+networks.length:'未发现网络，可手动输入';
+   return
+  }
+  throw Error()
+ }catch{el('scanning').textContent='扫描未完成，可手动输入'}
+ finally{scanButton.disabled=false}
+}
+function failed(s){
+ fields.disabled=false;tab('wifi');
+ const message=['未能保存，请重试。','认证失败，请检查 Wi-Fi 密码。','找不到可用网络，请检查名称、频段和安全类型。','连接超时，请检查信号和路由器。','写入失败，请重新打开设置核对网络。'][s.error]||'请重试。';
+ if(s.error!==4){
+  if(!change.checked){change.checked=true;network()}
+  el('issue').textContent=message+(s.saved?' 退出后恢复原网络。':'');
+  el('msg').textContent='';pw.value='';el('issue').scrollIntoView({block:'center'})
+ }else note(message)
+}
+el('show').onchange=()=>pw.type=el('show').checked?'text':'password';
+async function api(data,url='/api'){
+ const c=new AbortController(),timer=setTimeout(()=>c.abort(),6000);
+ try{
+  const r=await fetch(url,{signal:c.signal,cache:'no-store',...(data?{method:'POST',headers:{'Content-Type':'application/json','X-Aurum':'desk'},body:JSON.stringify(data)}:{})});
+  if(!r.ok)throw Error(String(r.status));
+  return await r.json()
+ }finally{clearTimeout(timer)}
+}
+function done(s){document.querySelector('nav').hidden=true;el('state').textContent='已结束';fields.disabled=true;form.hidden=true;el('hint').textContent=s;window.scrollTo(0,0)}
+async function watch(){
+ fields.disabled=true;
+ const end=Date.now()+45000;
+ while(Date.now()<end){
+  await new Promise(r=>setTimeout(r,700));
+  try{
+   const s=await api();
+   if(s.phase===3)return done('已保存，桌摆正在重启。手机可以切回原网络。');
+   if(s.phase===2){failed(s);return}
+   if(!s.phase)break
+  }catch{await new Promise(r=>setTimeout(r,1200))}
+ }
+ note('暂时无法确认结果。请查看桌摆，若仍显示二维码，请重新连接热点并刷新本页。')
+}
+async function load(){
+ try{
+  const s=await api();
+  el('lan').hidden=!s.lan;
+  el('hint').textContent=s.saved?'已直连桌摆 · 请在临时热点关闭前保存':'首次配网 · 选好网络后，点底部的保存并重启';
+  el('toggle').hidden=change.checked=!s.saved;
+  network();
+  form.elements.mode.value=s.mode;el('bank').selectedIndex=s.bank;
+  if(s.c1===0)el('supply').querySelector('option[value="2"]')?.remove();
+  for(const k of ['poll','sell','rotate','supply','seconds'])el(k).value=s[k];
+  power();render();
+  fields.disabled=false;el('state').textContent='已连接';tab(s.saved?'display':'wifi');
+  if(s.phase===1||s.phase===3){note('正在应用设置…');watch()}
+  if(s.phase===2)failed(s)
+ }catch{el('hint').textContent='请保持连接 AURUM 热点，选择继续使用无互联网的网络，再刷新本页。'}
+}
+form.onsubmit=async e=>{
+ e.preventDefault();
+ const data={mode:+form.elements.mode.value,bank:el('bank').selectedIndex};
+ for(const k of ['poll','rotate','sell','supply','seconds'])data[k]=+el(k).value;
+ if(change.checked){
+  const bytes=s=>new Blob([s]).size;
+  if(!ssid.value||bytes(ssid.value)>32||bytes(pw.value)<8||bytes(pw.value)>63){tab('wifi');return note('网络名称最多 32 字节，密码需 8 至 63 字节。')}
+  data.ssid=ssid.value;data.password=pw.value
+ }
+ fields.disabled=true;
+ el('issue').textContent='';
+ note(change.checked?'正在试连，最长约 35 秒。若热点短暂断开，请查看桌摆。':'正在保存…');
+ try{await api(data);pw.value='';await watch()}
+ catch{fields.disabled=false;note('提交未确认，请检查热点连接和输入内容。')}
+};
+el('leave').onclick=async()=>{
+ try{await api({},'/exit');done('已退出，未修改设置。')}catch{note('请查看桌摆是否已退出设置。')}
+};
+const tabs=[...document.querySelectorAll('[data-tab]')],layer=el('layer');
+function hideCode(){
+ el('credentials').hidden=true;el('key').textContent='';el('reveal').textContent='查看'
+}
+async function showCode(reset){
+ if(!reset&&!el('credentials').hidden)return hideCode();
+ if(reset&&!confirm('重置后，所有已配对的电脑和手机都需重新输入管理码。确定重置？'))return;
+ hideCode();
+ try{
+  const r=await fetch('/link',{method:'POST',cache:'no-store',headers:{'X-Aurum':'desk'},body:reset?'!':'?'});
+  if(!r.ok)throw Error();
+  const data=await r.json();
+  if(el('wifi').hidden||document.hidden)return;
+  el('unit').textContent='Desk · '+data.id.slice(-6).toUpperCase();
+  el('address').textContent=data.ip?'上次局域网 IP · '+data.ip:'首次联网后可查看局域网 IP。';
+  el('key').textContent=data.code.match(/.{4}/g).join(' ');
+  el('credentials').hidden=false;el('reveal').textContent='隐藏'
+ }catch{note('请重新查看管理码，确认当前授权。')}
+}
+el('reveal').onclick=()=>showCode(false);
+el('renew').onclick=()=>showCode(true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hideCode()});
+let uploading=false,origin,info;
+form.noValidate=true;
+const icons=[
+ '<path d="M6 6h14m17 0h5M6 20h36"/><text x="24" y="16" text-anchor="middle">Au</text>',
+ '<text x="24" y="19" style="font-size:17px" text-anchor="middle">Au</text>',
+ '<path d="M8 10V5l-3 3m3-3 3 3m5 0h24M8 15v5l-3-3m3 3 3-3m5 0h24"/>',
+ '<path d="M5 19l8-6 5 2 7-8 6 4 6-5 6 2M5 22h38"/>'
+];
+el('pages').innerHTML=['总览','大字','双价','走势'].map((name,i)=>
+ '<label class="mode"><input type="radio" name="mode" value="'+i+'"><i><svg aria-hidden="true" viewBox="0 0 48 26" stroke="currentColor" fill="none" stroke-linejoin="round" stroke-width="1.5"><rect x="1" y="1" width="46" height="24" rx="3" fill="#fff"/>'+icons[i]+'</svg><span>'+name+'</span></i></label>').join('');
+function tab(id){
+ if(fields.disabled||uploading)return;
+ hideCode();
+ for(const b of tabs){
+  const active=b.dataset.tab===id;
+  b.setAttribute('aria-current',active);
+  el(b.dataset.tab).hidden=!active
+ }
+ form.hidden=id==='upgrade';
+ window.scrollTo(0,0);
+ if(id==='upgrade')getInfo()
+}
+tabs.forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+const picks=[...document.querySelectorAll('[data-choose]')],sells=[...document.querySelectorAll('[data-sell]')];
+function render(){
+ for(const b of picks){
+  const s=el(b.dataset.choose);
+  (s===near?b.firstElementChild:b).textContent=s.options[s.selectedIndex]?.textContent||'请选择'
+ }
+ sells.forEach(b=>b.setAttribute('aria-pressed',b.dataset.sell===el('sell').value))
+}
+function closeSheet(){
+ layer.hidden=true;
+ document.body.style.overflow='';
+ origin?.focus({preventScroll:true})
+}
+el('close').onclick=closeSheet;
+layer.onclick=e=>{if(e.target===layer)closeSheet()};
+document.onkeydown=e=>{if(e.key==='Escape'&&!layer.hidden)closeSheet()};
+sells.forEach(b=>b.onclick=()=>{el('sell').value=b.dataset.sell;render()});
+picks.forEach(b=>b.onclick=()=>{
+ origin=b;
+ const s=el(b.dataset.choose),items=el('items');
+ el('title').textContent=s===near?'附近的 Wi-Fi':b.previousElementSibling.textContent;
+ items.textContent='';
+ for(const opt of s.options){
+  const row=document.createElement('button');
+  row.disabled=opt.disabled;
+  row.textContent=opt.textContent;
+  row.setAttribute('aria-pressed',opt.selected);
+  row.onclick=()=>{s.selectedIndex=opt.index;closeSheet();render();s.dispatchEvent(new Event('change'))};
+  items.appendChild(row)
+ }
+ layer.hidden=false;
+ document.body.style.overflow='hidden';
+ el('close').focus({preventScroll:true});
+ layer.firstElementChild.scrollTop=0
+});
+const file=el('file'),powered=el('powered'),install=el('install'),feedback=el('feedback');
+function check(){
+ const f=file.files[0];
+ el('chosen').textContent=f?f.name:'选择签名固件';
+ const err=!info?'正在读取升级条件…':!info.ready?'桌摆正在自检，请稍后重新打开此页。':!info.power?'请接入 USB 并使用持续联网模式。':
+ f&&(!/\.bin$/i.test(f.name)||f.size<8192||f.size>info.limit||f.size%4096)?'请选择大小符合要求的签名 .bin 文件。':'';
+ feedback.textContent=err;
+ install.disabled=uploading||!!err||!f||!powered.checked
+}
+async function getInfo(){
+ info=null;check();
+ try{
+  info=await api(null,'/firmware');
+  el('version').textContent=info.version;
+  el('slot').textContent='正在运行分区 '+(info.slot==='ota_0'?'A':'B')+(info.build?' · 构建 '+info.build:'')+(info.rollback?' · 上次升级未通过自检，已回滚':'');
+  el('limit').textContent='上限 '+info.limit/1024+' KiB · 写入备用分区';
+  check()
+ }catch{el('version').textContent='未连接';el('slot').textContent='';feedback.textContent='读取失败，请检查热点连接，切换页面后重试。'}
+}
+file.onchange=powered.onchange=check;
+install.onclick=()=>{
+ if(install.disabled||uploading)return;
+ uploading=file.disabled=powered.disabled=install.disabled=true;
+ el('meter').hidden=false;
+ const req=new XMLHttpRequest();
+ req.open('POST','/firmware');
+ req.setRequestHeader('X-Aurum','desk');
+ req.setRequestHeader('Content-Type','application/octet-stream');
+ req.timeout=190000;
+ feedback.textContent='正在上传，请勿断电…';
+ req.upload.onprogress=e=>{
+  if(!e.lengthComputable)return;
+  const percent=Math.floor(e.loaded/e.total*100);
+  el('meter').setAttribute('aria-valuenow',percent);
+  el('bar').style.width=percent+'%';
+  feedback.textContent='已上传 '+percent+'% · 请保持连接';
+  if(e.loaded===e.total)feedback.textContent='正在校验签名，请勿断电…'
+ };
+ req.onloadend=()=>{
+  if(req.status===200&&/"accepted"\s*:\s*true/.test(req.responseText)){
+   el('bar').style.width='100%';
+   feedback.textContent='签名通过，正在重启自检。稍后可重新进入本页核对分区与构建编号。';
+   el('state').textContent='自检中';
+   document.querySelector('nav').hidden=true;
+   return
+  }
+  uploading=file.disabled=powered.disabled=powered.checked=false;
+  el('meter').hidden=true;el('bar').style.width='0';
+  feedback.textContent=!req.status?'连接中断，请在桌摆确认结果。':
+   req.responseText==='signature'?'签名校验失败，仍在运行原固件。':
+   req.responseText.startsWith('power')?'请检查供电和自检状态。':'未安装，请核对固件型号和文件完整性。'
+ };
+ req.send(file.files[0])
+};
+load()
+</script>
+</html>

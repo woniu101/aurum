@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#191c20">
+<title>Aurum Desk · 桌摆设置</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f4f0;color:#191c20;font:15px/1.5 system-ui,sans-serif}
+main,header>div{max-width:500px;margin:auto;padding:0 18px}
+header{background:#191c20;color:white;padding:19px 0 17px}
+header>div,.line,footer{display:flex;align-items:center;justify-content:space-between}
+strong{display:flex;align-items:center;gap:9px;letter-spacing:2px}
+small,header span{font-size:12px;color:#ecd099}
+h1{margin:20px 0 0;font-size:24px}p{color:#676963;font-size:13px;margin:5px 0 12px}
+section{padding:15px;background:white;border:1px solid #e3e1da;border-radius:16px;margin:12px 0}
+h2{font-size:16px;margin:0 0 11px}
+.line h2{margin:0}
+button,select,input{font:inherit;border:1px solid #dddcd6;border-radius:10px;background:white;color:#191c20;min-height:44px;padding:9px;width:100%}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{font-size:14px;display:block}
+input,select{margin-top:5px;font-size:16px}
+input[type=checkbox],input[type=radio]{width:18px;min-height:18px;accent-color:#795417;vertical-align:middle;margin:0 4px 2px 0}
+.pages{gap:8px;margin-bottom:12px}
+.pages label{display:flex;align-items:center;justify-content:center;gap:9px;min-height:54px;border:1px solid #deddd7;border-radius:10px;cursor:pointer}
+.pages input{position:absolute;opacity:0}
+.pages label:has(:checked){background:#fbf3e3;box-shadow:inset 0 0 0 1px #947032;border-color:#947032;color:#674910;font-weight:bold}
+.pages label:focus-within{outline:2px solid #91692d}
+i{font:700 11px/1.15 monospace;border:1px solid;border-radius:3px;display:grid;place-items:center;width:35px;height:23px}
+section p{margin:7px 0 0}
+footer{gap:10px;padding-bottom:22px}
+button{font-weight:600;cursor:pointer}button[type=submit]{background:#191c20;color:#edcf93;flex:2}#leave{flex:1}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+:disabled{cursor:default}
+#msg{color:#835717}
+#msg:not(:empty){background:#fff4dc;padding:12px;border-radius:10px}
+#secret label{margin-top:9px}
+#scan{width:auto;font-size:13px;min-height:36px;background:#f7f1e5;color:#674910;border:none}
+#near{max-width:100%}
+#scanning{font-size:13px;color:#686963}
+#powerHint{font-size:13px}
+#issue:not(:empty){background:#fff4dc;padding:9px;border-radius:8px;color:#835717}
+section{min-width:0;overflow-wrap:anywhere}
+[hidden]{display:none}
+@media(max-width:360px){section{padding:11px}main{padding:0 10px}.grid{gap:7px}select{padding:6px}}
+</style>
+<header><div><strong><svg width="28" height="28" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#d8b879"/><path d="m14 44 14-29h8l14 29H39l-7-16-7 16zM22 42h20v4H22z" fill="#191c20"/></svg>AURUM</strong><span>DESK &nbsp;/&nbsp; P6</span></div></header>
+<main>
+<h1>桌摆设置</h1>
+<p id="hint">正在读取桌摆…</p>
+<form id="settings" autocomplete="off">
+<fieldset disabled id="fields">
+<section>
+<div class="line"><h2>无线网络</h2><label id="toggle"><input type="checkbox" id="change">更换网络</label></div>
+<p id="network"></p>
+<div hidden id="secret">
+<p id="issue" role="alert"></p>
+<div class="line"><span id="scanning" role="status"></span><button id="scan" type="button">重新扫描</button></div>
+<select id="near" aria-label="附近的网络"><option value="">手动输入或选择 Wi-Fi</option></select>
+<label>2.4 GHz Wi-Fi 名称<input id="ssid" autocapitalize="off" spellcheck="false" maxlength="32" placeholder="也可输入隐藏网络"></label>
+<label>Wi-Fi 密码<input id="password" type="password" autocomplete="new-password" minlength="8" maxlength="63"></label>
+<label><input type="checkbox" id="show">显示密码</label>
+<p>连接成功后才替换旧网络。请勿输入桌摆热点密码。</p>
+</div>
+</section>
+<section>
+<h2>显示方式</h2>
+<div class="grid pages">
+<label><input type="radio" name="mode" value="0"><i>Au<br>━━</i>总览</label>
+<label><input type="radio" name="mode" value="1"><i style="font-size:17px">Au</i>大字</label>
+<label><input type="radio" name="mode" value="2"><i>↑ ━<br>↓ ━</i>双价</label>
+<label><input type="radio" name="mode" value="3"><i><svg viewBox="0 0 28 16" width="28"><path d="M1 13 7 8 12 10 18 4 22 7 27 2" fill="none" stroke="currentColor" stroke-width="2"/></svg></i>走势</label>
+</div>
+<label>自动轮换<select id="rotate"><option value="0">关闭，保持手动切页</option><option value="180">每 3 分钟</option><option value="300">每 5 分钟</option><option value="600">每 10 分钟</option></select></label>
+</section>
+<section>
+<h2>积存金报价</h2>
+<div class="grid">
+<label>银行<select id="bank"><option>中信银行</option><option>工商银行</option><option>广发银行</option><option>浙商银行</option><option>兴业银行</option><option>民生银行</option></select></label>
+<label>主价格<select id="sell"><option value="0">买入价</option><option value="1">卖出价</option></select></label>
+</div>
+<label style="margin-top:10px">取价间隔<select id="poll"><option value="2">2 秒</option><option value="5">5 秒</option><option value="10">10 秒</option><option value="30">30 秒</option><option value="60">1 分钟</option><option value="300">5 分钟</option></select></label>
+<p>双价页同时显示买入和卖出价。报价过期时降低请求频率，屏幕按内容变化和保护间隔刷新。</p>
+</section>
+<section>
+<h2>供电与节能</h2>
+<label>运行方式<select id="supply"><option value="0">USB · 持续联网</option><option value="1">电池 · 定时唤醒</option><option value="2">C1 主板 · 自动切换</option></select></label>
+<label id="duration" hidden style="margin-top:10px">每次休眠时长<select id="seconds"><option value="60">1 分钟</option><option value="300">5 分钟</option><option value="900">15 分钟</option><option value="1800">30 分钟</option></select></label>
+<p id="powerHint"></p>
+</section>
+<p id="msg" role="status"></p>
+<footer><button type="button" id="leave">退出</button><button type="submit">保存并重启</button></footer>
+</fieldset>
+</form></main>
+<script>
+const el=id=>document.getElementById(id), form=el('settings'),fields=el('fields'),change=el('change'),pw=el('password'),ssid=el('ssid');
+function note(s){el('msg').textContent=s;el('msg').scrollIntoView({block:'nearest'})}
+function network(){
+ el('secret').hidden=!change.checked;
+ ssid.required=pw.required=change.checked;
+ el('network').textContent=change.checked?'请选择家中的 2.4 GHz Wi-Fi。':'沿用桌摆已保存的 Wi-Fi。';
+ if(change.checked)scan(false);
+ if(!change.checked){pw.value=ssid.value='';el('show').checked=false;pw.type='password'}
+}
+change.onchange=network;
+function power(){
+ const m=+el('supply').value;
+ el('duration').hidden=!m;
+ el('powerHint').textContent=['持续联网取价，墨水屏无变化时保持显示。SuperMini 台架建议选此项。','取价后断开 Wi-Fi 并深睡，保留画面，暂停轮换。按任一外接键可唤醒。','仅适用于已接 GPIO3 外电检测的 C1 主板。插电持续联网，拔电定时唤醒。'][m]
+}
+el('supply').onchange=power;
+const near=el('near'),scanButton=el('scan');
+near.onchange=()=>{ssid.value=near.value;pw.value='';(near.value?pw:ssid).focus()};
+ssid.oninput=()=>near.selectedIndex=0;
+scanButton.onclick=()=>scan(true);
+async function scan(refresh){
+ if(scanButton.disabled)return;
+ scanButton.disabled=true;
+ el('scanning').textContent='正在扫描…';
+ try{
+  if(refresh){
+   const r=await fetch('/scan',{method:'POST',headers:{'X-Aurum':'desk'}});
+   if(!r.ok)throw Error()
+  }
+  for(let i=0;i<28;i++){
+   const networks=await api(null,'/scan');
+   if(networks===null){await new Promise(r=>setTimeout(r,480));continue}
+   near.length=1;
+   for(const n of networks){
+    const item=new Option(n.name+' · '+(!n.ok?'不支持':n.rssi>-62?'强':n.rssi>-78?'中':'弱'),n.name);
+    item.disabled=!n.ok;near.add(item)
+   }
+   el('scanning').textContent=networks.length?'附近的网络 · '+networks.length:'未发现网络，可手动输入';
+   return
+  }
+  throw Error()
+ }catch{el('scanning').textContent='扫描未完成，可手动输入'}
+ finally{scanButton.disabled=false}
+}
+function failed(s){
+ fields.disabled=false;
+ const message=['未能保存，请重试。','认证失败，请检查 Wi-Fi 密码。','找不到可用网络，请检查名称、频段和安全类型。','连接超时，请检查信号和路由器。','写入失败，请重新打开设置核对网络。'][s.error]||'请重试。';
+ if(s.error!==4){
+  if(!change.checked){change.checked=true;network()}
+  el('issue').textContent=message+(s.saved?' 退出后恢复原网络。':'');
+  el('msg').textContent='';pw.value='';el('issue').scrollIntoView({block:'center'})
+ }else note(message)
+}
+el('show').onchange=()=>pw.type=el('show').checked?'text':'password';
+async function api(data,url='/api'){
+ const c=new AbortController(),timer=setTimeout(()=>c.abort(),6000);
+ try{
+  const r=await fetch(url,{signal:c.signal,cache:'no-store',...(data?{method:'POST',headers:{'Content-Type':'application/json','X-Aurum':'desk'},body:JSON.stringify(data)}:{})});
+  if(!r.ok)throw Error(String(r.status));
+  return await r.json()
+ }finally{clearTimeout(timer)}
+}
+function done(s){fields.disabled=true;form.hidden=true;el('hint').textContent=s;window.scrollTo(0,0)}
+async function watch(){
+ fields.disabled=true;
+ const end=Date.now()+45000;
+ while(Date.now()<end){
+  await new Promise(r=>setTimeout(r,700));
+  try{
+   const s=await api();
+   if(s.phase===3)return done('已保存，桌摆正在重启。手机可以切回原网络。');
+   if(s.phase===2){failed(s);return}
+   if(!s.phase)break
+  }catch{await new Promise(r=>setTimeout(r,1200))}
+ }
+ note('暂时无法确认结果。请查看桌摆，若仍显示二维码，请重新连接热点并刷新本页。')
+}
+async function load(){
+ try{
+  const s=await api();
+  el('hint').textContent=s.saved?'已直连桌摆 · 请在临时热点关闭前保存':'首次配网 · 选好网络后，点底部的保存并重启';
+  el('toggle').hidden=change.checked=!s.saved;
+  network();
+  form.elements.mode.value=s.mode;el('bank').selectedIndex=s.bank;
+  for(const k of ['poll','sell','rotate','supply','seconds'])el(k).value=s[k];
+  power();
+  fields.disabled=false;
+  if(s.phase===1||s.phase===3){note('正在应用设置…');watch()}
+  if(s.phase===2)failed(s)
+ }catch{el('hint').textContent='请保持连接 AURUM 热点，选择继续使用无互联网的网络，再刷新本页。'}
+}
+form.onsubmit=async e=>{
+ e.preventDefault();
+ const data={mode:+form.elements.mode.value,bank:el('bank').selectedIndex};
+ for(const k of ['poll','rotate','sell','supply','seconds'])data[k]=+el(k).value;
+ if(change.checked){
+  const bytes=s=>new Blob([s]).size;
+  if(!ssid.value||bytes(ssid.value)>32||bytes(pw.value)<8||bytes(pw.value)>63)return note('网络名称最多 32 字节，密码需 8 至 63 字节。');
+  data.ssid=ssid.value;data.password=pw.value
+ }
+ fields.disabled=true;
+ el('issue').textContent='';
+ note(change.checked?'正在试连，最长约 35 秒。若热点短暂断开，请查看桌摆。':'正在保存…');
+ try{await api(data);pw.value='';await watch()}
+ catch{fields.disabled=false;note('提交未确认，请检查热点连接和输入内容。')}
+};
+el('leave').onclick=async()=>{
+ try{await api({},'/exit');done('已退出，未修改设置。')}catch{note('请查看桌摆是否已退出设置。')}
+};
+load()
+</script>
+</html>

@@ -1,0 +1,10 @@
+cmake_minimum_required(VERSION 3.22)
+if(NOT EXISTS "${CMAKE_CURRENT_LIST_DIR}/../p7/local.config")
+    message(FATAL_ERROR "Missing p7/local.config. See P8.md for the existing signing key.")
+endif()
+set(SDKCONFIG_DEFAULTS "${CMAKE_CURRENT_LIST_DIR}/../sdkconfig.defaults;${CMAKE_CURRENT_LIST_DIR}/../p3/sdkconfig.defaults;${CMAKE_CURRENT_LIST_DIR}/../p6/sdkconfig.defaults;${CMAKE_CURRENT_LIST_DIR}/sdkconfig.defaults;${CMAKE_CURRENT_LIST_DIR}/../p7/local.config")
+include($ENV{IDF_PATH}/tools/cmake/project.cmake)
+idf_build_set_property(MINIMAL_BUILD ON)
+set(PROJECT_VER "P8")
+project(aurum_desk_c1)
+

@@ -1,0 +1,14 @@
+set(common "../../main")
+set(base "../../p3/main")
+set(controls "../../p4/main")
+idf_component_register(
+    SRCS face.c settings.c portal.c
+         ${controls}/controls.c ${controls}/device.c ${controls}/live.c
+         ${base}/market.c ${base}/network.c ${common}/bench.c ${common}/refresh.c
+         ${common}/panel.c ${common}/ui.c ${common}/mono.c ${common}/glyphs.c
+    INCLUDE_DIRS "." "${common}" "${base}" "${controls}"
+    EMBED_TXTFILES "setup.html"
+    PRIV_REQUIRES esp_timer esp_driver_gpio esp_driver_spi esp_driver_usb_serial_jtag
+                  esp_wifi esp_event esp_netif esp_http_client esp_http_server mbedtls nvs_flash
+                  esp_hw_support lwip)
+target_compile_definitions(${COMPONENT_LIB} PRIVATE DESK_P3=1 DESK_P4=1 DESK_P5=1)
