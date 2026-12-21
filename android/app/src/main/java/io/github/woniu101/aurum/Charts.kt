@@ -42,7 +42,7 @@ import kotlin.math.roundToInt
             }
             Txt(price?.label(app.stamp) ?: "等待报价", 13, if (price?.fresh(app.stamp) == false) c.gold else c.dim)
         }
-        if (app.bank in app.failed) Txt(if (price == null) "银行报价暂不可用，稍后重试" else "连接失败，显示缓存报价", 13, c.gold)
+        if (app.bank in app.failed) Txt(if (price == null) "银行报价暂不可用，稍后重试" else "报价待核验，显示本地缓存", 13, c.gold)
         Gap()
         Row(Modifier.fillMaxWidth()) {
             listOf(false, true).forEach { side ->
@@ -62,7 +62,7 @@ import kotlin.math.roundToInt
         Gap(8)
         val day = app.period == Period.DAY
         app.referenceDay?.let { Txt("暂无当日分时 · $it 参考走势", 13, c.dim) }
-        if (!day) Txt("银行参考行情 · 不区分买入与卖出", 13, c.dim)
+        if (!day) Txt("银行参考金价 · 不区分买入与卖出", 13, c.dim)
         if (data.isEmpty()) {
             Box(Modifier.fillMaxWidth().height(174.dp).clickable { app.manual() }, contentAlignment = Alignment.Center) {
                 Txt(if (app.chartError) "暂无走势，轻触重试" else "正在读取走势…", 15, c.dim)

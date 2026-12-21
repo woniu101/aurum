@@ -4,10 +4,10 @@ import { createGateway } from '../service/worker.ts'
 const env={ALLOWED_ORIGINS:'https://example.github.io'}
 const request=path=>new Request('https://gateway.example'+path,{headers:{Origin:'https://example.github.io'}})
 const envelope=data=>new Response(JSON.stringify({resultCode:0,success:true,resultData:{code:'00000000',data}}))
-const quote=()=>({buyPrice:'780.12',sellPrice:'776.62',yesterdayPrice:'779.54',sellYesterdayPrice:'776.04',time:String(Date.now())})
+const quote=options=>({productSku:JSON.parse(options.body.get('reqData')).productSku,buyPrice:'780.12',sellPrice:'776.62',yesterdayPrice:'779.54',sellYesterdayPrice:'776.04',time:String(Date.now())})
 
 test('gateway rejects unapproved origin and arbitrary proxy input without upstream requests',async()=>{
- let calls=0;const gateway=createGateway(async()=>{calls++;return envelope(quote())})
+ let calls=0;const gateway=createGateway(async(_,options)=>{calls++;return envelope(quote(options))})
  assert.equal((await gateway.fetch(new Request('https://gateway.example/api/quotes',{headers:{Origin:'https://unapproved.example'}}),env)).status,403)
  assert.equal((await gateway.fetch(request('/api/trend?bank=toString'),env)).status,400)
  assert.equal((await gateway.fetch(request('/api/quotes?url=https://private.example'),env)).status,400)
@@ -15,7 +15,7 @@ test('gateway rejects unapproved origin and arbitrary proxy input without upstre
 })
 test('completed six-bank data is cached without sharing request-owned promises',async()=>{
  let calls=0
- const gateway=createGateway(async(_,options)=>{calls++;assert.equal(options.headers['Referer'],'https://m.jdjygold.com/');assert.equal(options.headers.Origin,undefined);return envelope(quote())})
+ const gateway=createGateway(async(_,options)=>{calls++;assert.equal(options.headers['Referer'],'https://m.jdjygold.com/');assert.equal(options.headers.Origin,undefined);return envelope(quote(options))})
  // Fetch mock inspects real outbound request options; no network is used.
  const responses=await Promise.all([gateway.fetch(request('/api/quotes'),env),gateway.fetch(request('/api/quotes'),env)])
  assert.equal(responses[0].status,200);assert.equal(Object.keys((await responses[0].json()).quotes).length,6)
@@ -25,7 +25,7 @@ test('completed six-bank data is cached without sharing request-owned promises',
 test('a stalled caller cannot block a later caller in the same gateway instance',async()=>{
  let calls=0,release
  const gate=new Promise(resolve=>{release=resolve})
- const gateway=createGateway(async()=>{if(++calls<=6)await gate;return envelope(quote())})
+ const gateway=createGateway(async(_,options)=>{if(++calls<=6)await gate;return envelope(quote(options))})
  const first=gateway.fetch(request('/api/quotes'),env)
  await new Promise(resolve=>setImmediate(resolve))
  let timer
@@ -34,8 +34,19 @@ test('a stalled caller cannot block a later caller in the same gateway instance'
   assert.equal(second.status,200);assert.equal(Object.keys((await second.json()).quotes).length,6)
  } finally {clearTimeout(timer);release();await first}
 })
+test('a mismatched or missing product identifier cannot enter the bank cache', async()=>{
+ const gateway=createGateway(async(_,options)=>{
+   const d=quote(options)
+   if(d.productSku==='2024345112')d.productSku='wrong'
+   else if(d.productSku==='2045976593')delete d.productSku
+   return envelope(d)
+ })
+ const data=await (await gateway.fetch(request('/api/quotes'),env)).json()
+ assert.deepEqual(Object.keys(data.errors).sort(),['cgb','cncb'])
+ assert.equal(Object.keys(data.quotes).length,4)
+})
 test('one invalid bank is reported without losing other valid bank quotes',async()=>{
- const gateway=createGateway(async(_,options)=>{const sku=JSON.parse(options.body.get('reqData')).productSku;return envelope(sku==='2024345112'?{...quote(),buyPrice:0}:quote())})
+ const gateway=createGateway(async(_,options)=>{const sku=JSON.parse(options.body.get('reqData')).productSku;return envelope(sku==='2024345112'?{...quote(options),buyPrice:0}:quote(options))})
  const response=await gateway.fetch(request('/api/quotes'),env), data=await response.json()
  assert.equal(response.status,200);assert.equal(Object.keys(data.quotes).length,5);assert.ok(data.errors.cgb)
 })

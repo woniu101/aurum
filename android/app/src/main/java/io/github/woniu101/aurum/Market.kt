@@ -54,6 +54,7 @@ object Market {
 
     fun quote(bank: Bank): Quote {
         val data = post("cfGetLatestPriceInfo", JSONObject().put("productSku", bank.sku))
+        require(data.opt("productSku") == bank.sku) { "报价商品编号不匹配" }
         return Quote(data.getDouble("buyPrice"), data.getDouble("sellPrice"),
             data.getDouble("yesterdayPrice"), data.getDouble("sellYesterdayPrice"), data.getLong("time"))
             .also { require(it.stamp <= now() + 30_000) }

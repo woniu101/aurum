@@ -1,0 +1,23 @@
+.desk-editor { display:grid; gap:14px; font-size:14px; max-height:65vh; overflow:auto; padding:2px 4px 4px }
+.desk-editor fieldset { display:flex; flex-direction:column; gap:13px; border:0; padding:0; margin:0; min-width:0 }
+.desk-editor form,.desk-device,.desk-actions { display:flex; gap:10px; align-items:center }
+.desk-editor input { padding:10px 12px; border-radius:9px; border:1px solid var(--line); color:var(--text); background:transparent; flex:1; min-width:0 }
+.desk-note { border-radius:10px; padding:12px; background:color-mix(in srgb,var(--gold) 10%,transparent); color:var(--gold); line-height:1.6 }
+.desk-device { background:transparent; border:1px solid var(--line); border-radius:10px; padding:10px 12px; color:var(--text); font-size:14px }
+.desk-device span { margin-left:auto; font-variant-numeric:tabular-nums }
+button.desk-device:hover { border-color:var(--gold) }
+.desk-editor p { line-height:1.6; margin:0; font-size:13px; color:var(--muted) }
+.desk-fields { display:grid; grid-template-columns:1fr 1fr; gap:12px }
+.desk-fields>div { display:grid; gap:5px; font-size:13px; min-width:0 }
+.desk-actions { justify-content:flex-end; flex-wrap:wrap }
+.desk-actions>:first-child { margin-right:auto }
+.desk-telemetry { display:grid; gap:8px; padding:13px; border-radius:12px; border:1px solid var(--line); font-size:13px }
+.desk-telemetry>div {display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px}
+.desk-telemetry strong,.desk-firmware summary {color:var(--gold)}
+.desk-firmware summary {cursor:pointer;font-weight:600}
+.desk-firmware p {margin-top:10px}
+.desk-file {display:block;position:relative;overflow-wrap:anywhere;padding:12px;border:1px dashed var(--gold);border-radius:10px;text-align:center;margin:12px 0}
+.desk-file input {position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+.desk-file:focus-within {outline:2px solid var(--gold)}
+.desk-actions input[type=checkbox] {accent-color:var(--gold);vertical-align:middle;margin-right:7px}
+.desk-editor progress {width:100%; accent-color:var(--gold)}

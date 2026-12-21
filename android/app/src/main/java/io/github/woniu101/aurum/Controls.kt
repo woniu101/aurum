@@ -39,6 +39,8 @@ val modes = listOf("极简", "简洁", "双价", "走势", "胶囊")
     if (glance) {
         GlancePage(app, run, open)
     } else {
+        DeskControl(app)
+        Gap()
         Panel(Modifier.fillMaxWidth()) {
             SectionTitle("外观与显示", R.drawable.ic_settings2)
             Across {

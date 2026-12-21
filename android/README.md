@@ -1,5 +1,9 @@
 # Aurum Android
 
+[P9 桌摆](../hardware/aurum-desk/firmware/P9.md)配对后可查看在线状态、供电及报价时间。接好 USB 后在管理页选择签名固件，确认安装，保持应用在前台直至新分区和构建号核对完成。
+
+在「设置 → Aurum Desk」管理 [P8 桌摆](../hardware/aurum-desk/firmware/P8.md)。API 37 首次搜索需允许本地网络访问。模拟器不转发局域网广播时，可输入设备的局域网 IP。
+
 同一仓库内的独立 Kotlin / Jetpack Compose 工程。用 Android Studio 打开本目录，选手机模拟器或 Android 8.0 及以上真机，运行 `app`。原先的 [交互原型](prototype/index.html) 使用演示数据，与原生应用分开维护。
 
 ## 本地构建

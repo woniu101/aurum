@@ -40,6 +40,7 @@ impl Client {
     }
     pub async fn quote(&self, id: &str, sku: &str) -> Result<Quote, String> {
         let d = self.call("cfGetLatestPriceInfo", json!({"productSku":sku})).await?;
+        if d["productSku"].as_str()!=Some(sku) { return Err("报价商品编号不匹配".into()); }
         let q = Quote { bank_id: id.into(), buy: positive(&d["buyPrice"])? , sell: positive(&d["sellPrice"])? ,
             previous: positive(&d["yesterdayPrice"])? , sell_previous: positive(&d["sellYesterdayPrice"])? ,
             timestamp: d["time"].as_str().and_then(|s| s.parse().ok()).or_else(||d["time"].as_i64()).ok_or("报价缺少时间戳")?, received_at: now() };

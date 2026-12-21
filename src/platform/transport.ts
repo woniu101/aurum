@@ -8,10 +8,9 @@ export async function requestJSON<T>(base: string, path: string, options: { time
   const timer = setTimeout(()=>{timedOut=true;controller.abort()}, options.timeoutMs ?? 12000)
   try {
     const response = await (options.fetcher ?? fetch)(base+path,{signal:controller.signal,credentials:'omit'})
-    let data
-    try { data=await response.json() } catch (error) { if(controller.signal.aborted)throw error;throw new MarketRequestError('行情服务返回了无法读取的数据，请稍后重试。',false) }
     if (!response.ok) throw new MarketRequestError(response.status===403?'此服务未允许当前网页访问，请检查服务配置。':`行情服务暂不可用（HTTP ${response.status}），正在等待重试。`,response.status>=500)
-    return data as T
+    try { return await response.json() as T }
+    catch (error) { if(controller.signal.aborted)throw error;throw new MarketRequestError('行情服务返回了无法读取的数据，请稍后重试。',false) }
   } catch (error) {
     if (error instanceof MarketRequestError) throw error
     if (timedOut) throw new MarketRequestError('行情服务连接超时，请重试或在设置中检测连接。')

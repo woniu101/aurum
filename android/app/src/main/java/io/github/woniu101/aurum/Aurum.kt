@@ -198,6 +198,7 @@ class Aurum : Application() {
         quotes = restore("quotes") { a ->
             Bank.valueOf(a.getString(0)) to Quote(a.getDouble(1), a.getDouble(2), a.getDouble(3), a.getDouble(4), a.getLong(5))
         }.toMap()
+        failed = quotes.keys
         Notices.setup(this)
     }
 
@@ -343,7 +344,7 @@ class Aurum : Application() {
             runCatching { ServiceMarket.quotes(policy.endpoint) }.getOrDefault(emptyMap())
         } else direct.mapNotNull { (b, result) -> result.getOrNull()?.let { b to it } }.toMap()
         if (routing !== policy) return@withLock
-        val fresh = values.filter { (b,q) -> q.stamp >= (quotes[b]?.stamp ?: 0) }
+        val fresh = values.filter { (b,q) -> quotes[b]?.let { q.stamp > it.stamp || q == it } ?: true }
         stamp = now()
         failed = (failed - fresh.keys) + (due - fresh.keys)
         val completed = android.os.SystemClock.elapsedRealtime()

@@ -60,7 +60,7 @@ export function createGateway(fetcher: typeof fetch = fetch) {
         if (url.pathname === '/api/quotes') result = await cached(url.origin,'quotes',2000,async () => {
           const quotes: Record<string,unknown> = {}, errors: Record<string,string> = {}
           await Promise.all(Object.entries(BANKS).map(async ([id,[productSku]]) => {
-            try { const d = await call('cfGetLatestPriceInfo',{productSku}); quotes[id] = {bankId:id,buy:money(d.buyPrice),sell:money(d.sellPrice),previous:money(d.yesterdayPrice),sellPrevious:money(d.sellYesterdayPrice),timestamp:time(d.time),receivedAt:Date.now()} }
+            try { const d = await call('cfGetLatestPriceInfo',{productSku}); if (d.productSku !== productSku) throw Error('报价商品编号不匹配'); quotes[id] = {bankId:id,buy:money(d.buyPrice),sell:money(d.sellPrice),previous:money(d.yesterdayPrice),sellPrevious:money(d.sellYesterdayPrice),timestamp:time(d.time),receivedAt:Date.now()} }
             catch (error) { errors[id] = error instanceof Error ? error.message : '来源不可用' }
           }))
           if (!Object.keys(quotes).length) throw Error('六家银行行情暂不可用，请稍后重试')

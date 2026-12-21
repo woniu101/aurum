@@ -6,7 +6,7 @@ import type { RuleMemory } from './webRules'
 import { requestServices } from './transport'
 import { serviceBases,serviceOrigin } from './serviceEndpoints'
 
-import { bankIds as banks, chartPlan, validQuote, validSeries, sample } from './marketPlan'
+import { bankIds as banks, chartPlan, acceptsQuote, validQuote, validSeries, sample } from './marketPlan'
 import type { Demand, Sample } from './marketPlan'
 type Update = (patch: Partial<MarketSnapshot>) => void
 export class WebRuntime {
@@ -60,7 +60,11 @@ export class WebRuntime {
       this.memory = memory ?? {}
       if (cache && cache.connection?.endpoint) {
         const base=serviceBases(String(import.meta.env.VITE_MARKET_API_URL??''),String(import.meta.env.VITE_MARKET_API_FALLBACKS??'').split(',').filter(Boolean),preferences?.settings.apiUrl as string|undefined)
-        if(base.includes(cache.connection.endpoint)) this.update(cache)
+        if(base.includes(cache.connection.endpoint)) {
+          const quotes=Object.fromEntries(Object.entries(cache.quotes??{}).filter(([id,q])=>validQuote(id,q,Date.now())))
+          this.update({quotes,trends:cache.trends??{},bars:cache.bars??{},connection:cache.connection,
+            errors:Object.fromEntries(Object.keys(quotes).map(id=>[id,'本地缓存，等待联网核验']))})
+        }
       }
     } catch { this.update({ errors: { ...this.current().errors, storage: '浏览器存储不可用，设置仅保留在当前页面' } }) }
     document.addEventListener('visibilitychange', () => {
@@ -180,7 +184,8 @@ export class WebRuntime {
       const valid: Record<string,Quote> = {}, issues: Record<string,string> = {}
       for (const bank of banks) {
         const q = result.quotes[bank]
-        if (validQuote(bank,q,Date.now()) && q.timestamp >= (this.current().quotes[bank]?.timestamp??0)) valid[bank] = q
+        const old=this.current().quotes[bank]
+        if (acceptsQuote(bank,q,Date.now(),old)) valid[bank] = q
         else issues[bank] = typeof result.errors?.[bank] === 'string' ? result.errors[bank] : '该银行未返回有效报价'
       }
       if (!Object.keys(valid).length) throw Error('行情服务未返回有效银行报价')

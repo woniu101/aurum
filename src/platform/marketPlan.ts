@@ -7,6 +7,13 @@ export function validQuote(id:string, q:Quote | undefined, now:number): q is Quo
     && Number.isSafeInteger(q.timestamp) && q.timestamp>=1_500_000_000_000 && q.timestamp<=now+30_000
 }
 
+// A repeated source timestamp may confirm a cached price, never revise it.
+export function acceptsQuote(id:string,q:Quote|undefined,now:number,old?:Quote): q is Quote {
+  return validQuote(id,q,now) && (!old || q.timestamp>old.timestamp ||
+    (q.timestamp===old.timestamp && q.buy===old.buy && q.sell===old.sell &&
+     q.previous===old.previous && q.sellPrevious===old.sellPrevious))
+}
+
 export type Demand = { page:string; period:string; active:string; side:string; visible:string[]; compare:string[] }
 export function chartPlan({page,period,active,side,visible,compare}:Demand) {
   const tasks:{key:string; path:string; ttl:number; kind:'history'|'trend'}[]=[]

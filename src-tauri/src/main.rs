@@ -1,4 +1,5 @@
 #![cfg_attr(target_os = "windows", windows_subsystem = "windows")]
+mod desk;
 mod source;mod updates;mod market;mod store;mod alerts;mod engine;mod notifications;mod menus;
 mod window_memory;mod desktop_notices;
 use std::sync::Arc;
@@ -68,7 +69,7 @@ async fn fit_floating(window: tauri::Window, app: tauri::AppHandle, width: f64, 
 }
 fn main(){
     tauri::Builder::default().plugin(tauri_plugin_updater::Builder::new().build()).manage(updates::Updates::default())
-        .invoke_handler(tauri::generate_handler![updates::update_check,updates::update_download,updates::update_cancel,updates::update_install,updates::update_open_download,snapshot,source::test_source,set_setting,set_rules,refresh,show_main,taskbar_status,fit_floating,begin_floating_drag,acknowledge_alert,remove_events,test_notification,window_memory::resolve_close,window_memory::close_pending,desktop_notices::notice_snapshot,desktop_notices::notice_rendered,desktop_notices::notice_fit,desktop_notices::notice_dismiss,desktop_notices::notice_open,menus::open_menu,menus::menu_context,menus::menu_action])
+        .invoke_handler(tauri::generate_handler![desk::firmware::desk_info,desk::firmware::desk_upgrade,desk::desk_discover,desk::desk_read,desk::desk_write,desk::desk_forget,updates::update_check,updates::update_download,updates::update_cancel,updates::update_install,updates::update_open_download,snapshot,source::test_source,set_setting,set_rules,refresh,show_main,taskbar_status,fit_floating,begin_floating_drag,acknowledge_alert,remove_events,test_notification,window_memory::resolve_close,window_memory::close_pending,desktop_notices::notice_snapshot,desktop_notices::notice_rendered,desktop_notices::notice_fit,desktop_notices::notice_dismiss,desktop_notices::notice_open,menus::open_menu,menus::menu_context,menus::menu_action])
         .setup(|app|{
             let dir=std::env::var_os("AURUM_DATA_DIR").map(std::path::PathBuf::from).unwrap_or(app.path().app_data_dir()?);
             let engine=Engine::open(dir).map_err(std::io::Error::other)?;

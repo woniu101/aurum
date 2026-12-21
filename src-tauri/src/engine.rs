@@ -41,6 +41,7 @@ impl Engine {
         let db=Store::open(&dir.join("aurum.sqlite3"))?;
         let mut data:Snapshot=db.get("snapshot").unwrap_or_default();
         if let Some(quotes)=db.get("quotes"){data.quotes=quotes;}
+        for key in data.quotes.keys() { data.errors.insert(key.clone(),"本地缓存，等待联网核验".into()); }
         data.events=db.get("alert_events").unwrap_or(data.events);
         let tracker=db.get("alert_tracker").unwrap_or_default();
         data.settings=db.get("settings").unwrap_or_default();data.rules=db.get("rules").unwrap_or_default();
@@ -204,6 +205,14 @@ impl Engine {
     }
     fn accept_quote_locked(&self,q:Quote,app:&tauri::AppHandle){
         let previous=self.data.lock().unwrap().quotes.get(&q.bank_id).map(|q|q.timestamp);
+        if previous==Some(q.timestamp) {
+            let mut d=self.data.lock().unwrap();
+            let last=&d.quotes[&q.bank_id];
+            if (q.buy,q.sell,q.previous,q.sell_previous)!=(last.buy,last.sell,last.previous,last.sell_previous) {
+                d.errors.insert(q.bank_id,"同一来源时间的报价不一致".into());
+                return
+            }
+        }
         if previous.is_some_and(|t|t>q.timestamp){
             self.data.lock().unwrap().errors.insert(q.bank_id,"来源时间早于缓存".into());
             return
