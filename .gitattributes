@@ -4,3 +4,15 @@
 *.jpg binary
 *.ico binary
 *.icns binary
+
+# Keep native design files and the SHA256-listed first-sample bundle byte exact.
+*.f3d binary
+*.step binary
+*.stl binary
+*.zip binary
+*.pdf binary
+*.eprj3 -text
+*.epcb2 -text
+*.esch2 -text
+*.ecfg -text
+hardware/aurum-desk/sample-c19/** -text

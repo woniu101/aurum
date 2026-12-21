@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="510" viewBox="0 0 960 510" role="img" aria-labelledby="title desc">
+<title id="title">Aurum Desk · J2 电池线序</title>
+<desc id="desc">电池面朝自己，按键朝上。插头从右向左插入，黑线上方接地，红线下方接正极。</desc>
+<rect width="960" height="510" rx="20" fill="#f7f6f2"/>
+<g font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" fill="#20303d">
+<text x="42" y="45" font-size="16" font-weight="bold" letter-spacing="2">AURUM DESK    /    C1.4    ·    J2    /    REAR + SIDE</text>
+<text x="40" y="95" font-size="32" font-weight="bold">电池面朝自己，顶部按键朝上</text>
+<text x="42" y="130" font-size="19">卧贴 1.25 mm 2P　·　插头在右，向左插入　·　仅示线序，不代表卡扣面</text>
+<rect x="45" y="191" width="450" height="213" rx="10" fill="#173e58"/>
+<g fill="#577487"><rect x="68" y="173" width="90" height="95" rx="5"/><rect x="215" y="177" width="44" height="31" rx="4"/><rect x="283" y="177" width="44" height="31" rx="4"/><rect x="352" y="177" width="66" height="31" rx="4"/></g>
+<g fill="white" font-size="18"><text x="91" y="224">天线</text><text x="283" y="239">按键 ↑</text><text x="79" y="378" opacity=".85">PCB 背面</text><text x="247" y="304">2　GND　−</text><text x="247" y="366">1　BAT　＋</text></g>
+<rect x="367" y="265" width="97" height="122" rx="6" fill="#efe7d7"/>
+<g stroke="#bc995d" stroke-width="12"><path d="M353 297h85M353 359h85"/></g>
+<text x="395" y="334" font-size="22" font-weight="bold">J2</text>
+<path d="M694 226H520m20-14-20 14 20 14" fill="none" stroke="#425a65" stroke-width="4"/>
+<text x="716" y="234" font-size="22">插入方向</text>
+<path d="M466 297h91M466 359h91" stroke="#97a6ab" stroke-width="2" stroke-dasharray="6 5"/>
+<rect x="557" y="268" width="87" height="118" rx="6" stroke="#aba697" stroke-width="2" fill="#fff"/>
+<g stroke-width="12" stroke-linecap="round"><path d="M582 297H730" stroke="#1c252b"/><path d="M582 359H730" stroke="#c03830"/></g>
+<g font-size="24" font-weight="bold"><text x="756" y="305">上黑　负极</text><text x="756" y="367" fill="#b82c26">下红　正极</text></g>
+<path d="M43 433H915" stroke="#d3d0c7"/>
+<text x="42" y="473" font-size="19">请按实际配合方向核对。电池未接板时先用万用表测极性，避免短接两针。</text>
+</g></svg>
