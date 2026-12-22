@@ -43,3 +43,4 @@ hardware/**/local.config
 hardware/**/*.bak
 hardware/**/*.autosave
 hardware/**/*.tmp
+*.enc
