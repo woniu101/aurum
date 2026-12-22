@@ -1,0 +1,6 @@
+(33.345, 8.4) 0.1486 mm 66 triangles
+(33.345, 17.04) 0.1486 mm 66 triangles
+(37.525, 8.4) 0.1196 mm 68 triangles
+(37.525, 17.04) 0.1196 mm 68 triangles
+(33.845, 9.845) 0.11 mm 54 triangles
+(33.845, 15.595) 0.1099 mm 52 triangles

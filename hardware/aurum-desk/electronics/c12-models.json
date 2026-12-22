@@ -1,0 +1,127 @@
+{
+  "R0603": [
+    "r0603",
+    "fc143cca1e79419f9cd78b61e9279f08",
+    90
+  ],
+  "C0603": [
+    "c0603",
+    "fca5be93b99f4b5a9a2fd372d58c31d9",
+    0
+  ],
+  "C1206": [
+    "c1206_l3.2-w1.6-h1.3",
+    "e4be705b945545a48e666415e3682bd8",
+    0
+  ],
+  "F0805": [
+    "f0805_l2.1-w1.4-h0.8",
+    "57e2aa106f9143e8b6ab832aebb31c78",
+    0
+  ],
+  "SOD123-K1": [
+    "sod-123_l2.7-w1.6-ls3.6-rd",
+    "4de6fd262b3843a69bdd10ef457c0214",
+    180
+  ],
+  "SOD323": [
+    "sod-323_l1.7-w1.3-ls2.5-bi",
+    "3c4d3117213c44d8be2b8463c3660d20",
+    0
+  ],
+  "SMA-K1": [
+    "sma_l4.3-w2.6-ls5.2-rd-2",
+    "2cd1562fb4dd4a79914cf274dbf2f614",
+    180
+  ],
+  "LED0603-K1": [
+    "led0603-rd",
+    "1f0d29a91be547639d425604e9b96ebb",
+    0
+  ],
+  "ESP32-C3-MINI-1": [
+    "wifim-smd_esp32-c3-mini-1",
+    "a4f7a8394c6f4294924544c72174ffe0",
+    0
+  ],
+  "FPC24-HYH2.0": [
+    "fpc-smd_24p-p0.50_fpc-0.5-24p-hyh2.0",
+    "398e2e2b708944789e2b8f6cc2aac4b0",
+    0
+  ],
+  "HC-2P-VERIFY": [
+    "conn-smd_2p-p1.25_hc_hczz0001-2",
+    "27082369bf014b59ab072d445700cd34",
+    0
+  ],
+  "YX-16P-H10-FORK": [
+    "usb-c-th_type-c16plch10.0-b143",
+    "9c417f094e2847699ebc0eb2c965e063",
+    0
+  ],
+  "CF003-VERIFY": [
+    "type-c-usb-smd_cf003",
+    "8053cd499aa443d4a459f0ef67fa7afc",
+    180
+  ],
+  "MSK-SMD-VERIFY": [
+    "SW-SMD_3P-L6.6-W2.7-LS7.8-P1.50",
+    "fac986d38b354d44b3f0357550471109",
+    180
+  ],
+  "SIDE-VERIFY": [
+    "sw-smd_ts24ca",
+    "b2de6e3973c24e28b5c55d180348ee9a",
+    0
+  ],
+  "BOOT-VERIFY": [
+    "sw-smd_l4.0-w3.0-h2-ls5.0",
+    "edae6497cb804c2ba2c787d1b5f79afb",
+    0
+  ],
+  "SO8-EP-VERIFY": [
+    "esop-8_l4.9-w3.9-p1.27-ls6.0-bl-ep2.3-1",
+    "c9f61199013e4c11bb590350eb51b148",
+    0
+  ],
+  "SOT23-5": [
+    "sot-23-5_l2.9-w1.7-p0.95-ls2.8-bl",
+    "bc68d73ac92c4e0f9e95c23bce7b0706",
+    0
+  ],
+  "SOT23-6": [
+    "sot-23-6_l2.9-w1.6-p0.95-ls2.8-bl-2",
+    "d6dbdad16bb04244b459daa2bbec6597",
+    0
+  ],
+  "SOT23": [
+    "SOT-23-3P_L2.9-W1.3-H1.0-LS2.4-P0.95",
+    "c62791f0466c4ae2a892c056b845b0ca",
+    180
+  ],
+  "J3Y-VERIFY": [
+    "SOT-23-3P_L2.9-W1.3-H1.0-LS2.4-P0.95",
+    "c62791f0466c4ae2a892c056b845b0ca",
+    180
+  ],
+  "SOT323": [
+    "sot-323-3_l2.0-w1.3-p1.30-ls2.1-br-2",
+    "0147feba36494e8691a1ffc00727126c",
+    90
+  ],
+  "SOT363": [
+    "sot-363-6_l2.2-w1.3-p0.65-ls2.1-bl",
+    "6fa108b89c5542bf896f21820d48a86c",
+    0
+  ],
+  "L0420": [
+    "ind-smd_l4.2-w4.2_ms0420-2r2m",
+    "58a69b7f3b7d49708e46fb67cdb4b5d2",
+    0
+  ],
+  "L5040": [
+    "ind-smd_l5.2-w5.2-h4.0",
+    "979cdd60381e435dac28dab599f583c1",
+    0
+  ]
+}

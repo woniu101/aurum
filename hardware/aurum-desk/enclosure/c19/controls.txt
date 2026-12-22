@@ -1,0 +1,32 @@
+Rear
+PCB initial / fully pressed nearest 0.3842024426002547 0.21263000000000432
+23  rest, travel to PCB stop, after 0.55 0.3 0.7626 0.2126
+lateral limit at rest 0.0 mm gap at +0.40 shift
+PCB initial / fully pressed nearest 0.3842024426002547 0.21263000000000432
+24  rest, travel to PCB stop, after 0.55 0.3 0.7626 0.2126
+lateral limit at rest 0.0 mm gap at +0.40 shift
+fork to lever, body and board at rest 0.4 0.45 0.32
+fork full stroke nominal 2.50 (0.80 free + 1.70 engaged), reversal passes
+10 RT1 MF55 10k sensor envelope board, battery, nearest other (mm) 1.1 0.15 2.7 EDA C3 86
+10 RT1 insulating adhesive board, battery, nearest other (mm) 1.65 0.0 3.25 EDA C3 86
+10 RT1 joint 1 board, battery, nearest other (mm) 0.0 1.0 4.8366 EDA D1 65
+10 RT1 insulated lead 1 board, battery, nearest other (mm) 0.2788 0.1788 3.1073 EDA D1 65
+10 RT1 joint 2 board, battery, nearest other (mm) 0.0 1.0 4.6052 EDA Q3 135
+10 RT1 insulated lead 2 board, battery, nearest other (mm) 0.2788 0.1788 3.1082 EDA D1 65
+RT1 pair separation 1.5
+Side
+PCB initial / fully pressed nearest 0.3842024426002547 0.21263000000000432
+23  rest, travel to PCB stop, after 0.55 0.3 0.7626 0.2126
+lateral limit at rest 0.0 mm gap at +0.40 shift
+PCB initial / fully pressed nearest 0.3842024426002547 0.21263000000000432
+24  rest, travel to PCB stop, after 0.55 0.3 0.7626 0.2126
+lateral limit at rest 0.0 mm gap at +0.40 shift
+fork to lever, body and board at rest 0.4 0.45 0.32
+fork full stroke nominal 2.50 (0.80 free + 1.70 engaged), reversal passes
+10 RT1 MF55 10k sensor envelope board, battery, nearest other (mm) 1.1 0.15 2.7 EDA D1 1
+10 RT1 insulating adhesive board, battery, nearest other (mm) 1.65 0.0 3.25 EDA D1 1
+10 RT1 joint 1 board, battery, nearest other (mm) 0.0 1.0 4.8366 EDA D1 1
+10 RT1 insulated lead 1 board, battery, nearest other (mm) 0.2788 0.1788 3.1073 EDA D1 1
+10 RT1 joint 2 board, battery, nearest other (mm) 0.0 1.0 4.6052 EDA Q3 230
+10 RT1 insulated lead 2 board, battery, nearest other (mm) 0.2788 0.1788 3.1082 EDA D1 1
+RT1 pair separation 1.5

@@ -1,0 +1,96 @@
+{
+  "name": "Desk-Layout-FP",
+  "format": "folder",
+  "profile": {
+    "boards": {
+      "b90c5cccbda24100": {
+        "uuid": "b90c5cccbda24100",
+        "title": "Desk",
+        "zIndex": 1
+      }
+    },
+    "schematics": {
+      "b4cd9f74d2aee7de": {
+        "uuid": "b4cd9f74d2aee7de",
+        "name": "Desk",
+        "board": "b90c5cccbda24100",
+        "source": "",
+        "version": "1797379200000",
+        "updateTime": 1797379200000
+      }
+    },
+    "sheets": {
+      "f65ea6d8e85e3b26": {
+        "uuid": "f65ea6d8e85e3b26",
+        "title": "01-Core",
+        "schematic_uuid": "b4cd9f74d2aee7de",
+        "zIndex": 1,
+        "source": "",
+        "version": "1797379200000",
+        "updateTime": 1797379200000
+      },
+      "92f2fa2435efd97f": {
+        "uuid": "92f2fa2435efd97f",
+        "title": "02-USB",
+        "schematic_uuid": "b4cd9f74d2aee7de",
+        "zIndex": 2,
+        "source": "",
+        "version": "1797379200000",
+        "updateTime": 1797379200000
+      },
+      "6dc15988253ff4a9": {
+        "uuid": "6dc15988253ff4a9",
+        "title": "03-Charge",
+        "schematic_uuid": "b4cd9f74d2aee7de",
+        "zIndex": 3,
+        "source": "",
+        "version": "1797379200000",
+        "updateTime": 1797379200000
+      },
+      "a33ae17b5d068263": {
+        "uuid": "a33ae17b5d068263",
+        "title": "04-Power",
+        "schematic_uuid": "b4cd9f74d2aee7de",
+        "zIndex": 4,
+        "source": "",
+        "version": "1797379200000",
+        "updateTime": 1797379200000
+      },
+      "7a9ccd4ec4d6b4f3": {
+        "uuid": "7a9ccd4ec4d6b4f3",
+        "title": "05-Display",
+        "schematic_uuid": "b4cd9f74d2aee7de",
+        "zIndex": 5,
+        "source": "",
+        "version": "1797379200000",
+        "updateTime": 1797379200000
+      },
+      "e25cb6d4a90fc4c6": {
+        "uuid": "e25cb6d4a90fc4c6",
+        "title": "06-Controls",
+        "schematic_uuid": "b4cd9f74d2aee7de",
+        "zIndex": 6,
+        "source": "",
+        "version": "1797379200000",
+        "updateTime": 1797379200000
+      }
+    },
+    "pcbs": {
+      "f116c58b01225d05": {
+        "uuid": "f116c58b01225d05",
+        "title": "Desk-Layout-FP",
+        "name": "Desk-Layout-FP",
+        "board": "b90c5cccbda24100",
+        "zIndex": 1,
+        "source": "",
+        "version": "1797379200000",
+        "updateTime": 1797379200000
+      }
+    },
+    "panels": {},
+    "blockSymbols": {},
+    "simSchematics": {},
+    "simulations": {}
+  },
+  "config": {}
+}

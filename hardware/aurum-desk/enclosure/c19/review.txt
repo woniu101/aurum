@@ -1,0 +1,39 @@
+Rear
+axis -33.5 nut Y [8.27 9.87] screw Y [ 7.95 17.95]
+outside walls at pocket vertices (outer, low, high) [1.427 1.427 2.464]
+ideal shoulder contact mm2 8.731
+shoulder ligament 1.1
+inward free travel 0.411
+axis 36.1 nut Y [8.27 9.87] screw Y [ 7.95 17.95]
+outside walls at pocket vertices (outer, low, high) [3.243 1.73  1.348]
+ideal shoulder contact mm2 8.731
+shoulder ligament 1.1
+inward free travel 0.411
+assembled changed parts vs module and caps {('02 Wedge rear', '23 Key cap'), ('02 Wedge rear', '24 Key cap'), ('02 Wedge rear', '28 Captive slider')}
+intended split and seat contacts {('01 Front bezel', '42 M2 DIN934 AF4'), ('01 Front bezel', '41 M2 DIN934 AF4'), ('01 Front bezel', '02 Wedge rear'), ('02 Wedge rear', '44 M2x8 envelope'), ('02 Wedge rear', '43 M2x8 envelope')}
+5 closed single-body STL
+01-Front-bezel.stl C1.8 surface match
+02-Wedge-rear.stl C1.8 surface match
+Side
+axis -33.5 nut Y [8.27 9.87] screw Y [ 7.95 17.95]
+outside walls at pocket vertices (outer, low, high) [1.427 1.43  2.464]
+ideal shoulder contact mm2 8.731
+shoulder ligament 1.1
+inward free travel 0.411
+axis 36.1 nut Y [8.27 9.87] screw Y [ 7.95 17.95]
+outside walls at pocket vertices (outer, low, high) [2.217 1.729 1.348]
+ideal shoulder contact mm2 8.731
+shoulder ligament 1.1
+inward free travel 0.411
+assembled changed parts vs module and caps {('02 Wedge rear', '23 Key cap'), ('02 Wedge rear', '24 Key cap'), ('02 Wedge rear', '28 Captive slider')}
+intended split and seat contacts {('01 Front bezel', '42 M2 DIN934 AF4'), ('01 Front bezel', '41 M2 DIN934 AF4'), ('01 Front bezel', '02 Wedge rear'), ('02 Wedge rear', '44 M2x8 envelope'), ('02 Wedge rear', '43 M2x8 envelope')}
+5 closed single-body STL
+01-Front-bezel.stl C1.8 surface match
+02-Wedge-rear.stl C1.8 surface match
+M2x7 reach 2.42 nut overlap 0.92 tip margin 1.8
+M2x8 reach 3.42 nut overlap 1.6 tip margin 0.8
+M2x9 reach 4.42 nut overlap 1.6 tip margin -0.2
+M2x10 reach 5.42 nut overlap 1.6 tip margin -1.2
+Assume seat-to-split, split-to-pocket, blind depth and screw length each ±0.20 mm
+Min geometrical overlap 1.32 min bottoming clearance 0.2
+Slot AF 4.24 ±0.20 vs s_max=4.00 e_min=4.32. Check actual corner span > printed gap.

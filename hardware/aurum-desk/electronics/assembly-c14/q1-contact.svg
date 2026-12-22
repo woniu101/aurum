@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="520" viewBox="0 0 960 520"><rect width="960" height="520" rx="18" fill="#f3f5f6"/><g font-family="Microsoft YaHei,Arial,sans-serif" fill="#132d46">
+<text x="32" y="44" font-size="26" fill="#132d46" text-anchor="start">Aurum Desk   /   Q1   ·   SI1308EDL</text>
+<text x="926" y="42" font-size="16" fill="#132d46" text-anchor="end">C1.4     |     PCB + STEP     |     顶视图</text>
+<rect x="31" y="76" rx="14" width="428" height="348" fill="white"/>
+<text x="245" y="115" font-size="20" fill="#132d46" text-anchor="middle">原模型   /   多转了 90°</text>
+<polygon points="94.74,161.00 94.74,216.00 197.70,216.00 197.70,161.00 94.74,161.00" fill="#f2c465" stroke="#c79835" stroke-width="1.5" fill-opacity=".9"/>
+<text x="66.21999208000034" y="194.4999947199999" font-size="17" fill="#132d46" text-anchor="middle">1 G</text>
+<polygon points="94.74,304.00 94.74,359.00 197.70,359.00 197.70,304.00 94.74,304.00" fill="#f2c465" stroke="#c79835" stroke-width="1.5" fill-opacity=".9"/>
+<text x="66.21999208000034" y="337.49998812000024" font-size="17" fill="#132d46" text-anchor="middle">2 S</text>
+<polygon points="292.30,232.50 292.30,287.50 395.26,287.50 395.26,232.50 292.30,232.50" fill="#f2c465" stroke="#c79835" stroke-width="1.5" fill-opacity=".9"/>
+<text x="423.77998812000016" y="265.9999914199999" font-size="17" fill="#132d46" text-anchor="middle">3 D</text>
+<polygon points="193.45,315.83 193.45,372.75 156.94,372.75 156.94,315.83 193.45,315.83" fill="#c7443e" stroke="#143148" stroke-width="1.5" fill-opacity=".9"/>
+<polygon points="296.54,372.75 296.54,315.83 333.05,315.83 333.05,372.75 296.54,372.75" fill="#c7443e" stroke="#143148" stroke-width="1.5" fill-opacity=".9"/>
+<polygon points="263.25,204.16 226.74,204.16 226.74,147.25 263.25,147.25 263.25,204.16" fill="#c7443e" stroke="#143148" stroke-width="1.5" fill-opacity=".9"/>
+<text x="245" y="399" font-size="16" fill="#132d46" text-anchor="middle">仅一处部分重叠</text>
+<rect x="501" y="76" rx="14" width="428" height="348" fill="white"/>
+<text x="715" y="115" font-size="20" fill="#132d46" text-anchor="middle">修正模型   /   焊盘保持原位</text>
+<polygon points="564.74,161.00 564.74,216.00 667.70,216.00 667.70,161.00 564.74,161.00" fill="#f2c465" stroke="#c79835" stroke-width="1.5" fill-opacity=".9"/>
+<text x="536.2199920800003" y="194.4999947199999" font-size="17" fill="#132d46" text-anchor="middle">1 G</text>
+<polygon points="564.74,304.00 564.74,359.00 667.70,359.00 667.70,304.00 564.74,304.00" fill="#f2c465" stroke="#c79835" stroke-width="1.5" fill-opacity=".9"/>
+<text x="536.2199920800003" y="337.49998812000024" font-size="17" fill="#132d46" text-anchor="middle">2 S</text>
+<polygon points="762.30,232.50 762.30,287.50 865.26,287.50 865.26,232.50 762.30,232.50" fill="#f2c465" stroke="#c79835" stroke-width="1.5" fill-opacity=".9"/>
+<text x="893.7799881200001" y="265.9999914199999" font-size="17" fill="#132d46" text-anchor="middle">3 D</text>
+<polygon points="657.80,350.20 599.50,350.20 599.50,312.80 657.80,312.80 657.80,350.20" fill="#137571" stroke="#143148" stroke-width="1.5" fill-opacity=".9"/>
+<polygon points="772.20,241.30 830.50,241.30 830.50,278.70 772.20,278.70 772.20,241.30" fill="#137571" stroke="#143148" stroke-width="1.5" fill-opacity=".9"/>
+<polygon points="599.50,207.20 599.50,169.80 657.80,169.80 657.80,207.20 599.50,207.20" fill="#137571" stroke="#143148" stroke-width="1.5" fill-opacity=".9"/>
+<text x="715" y="399" font-size="16" fill="#132d46" text-anchor="middle">三个引脚均在焊盘内</text>
+<text x="480" y="465" font-size="17" fill="#132d46" text-anchor="middle">金色为铜焊盘，红色和绿色为修正前后的引脚接触面。</text>
+<text x="480" y="495" font-size="15" fill="#526981" text-anchor="middle">图中仅显示接触面，已隐藏塑封本体与板上其他元件。</text>
+</g></svg>

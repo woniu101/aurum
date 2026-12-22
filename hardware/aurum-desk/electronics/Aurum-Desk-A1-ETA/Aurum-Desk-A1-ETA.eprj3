@@ -1,0 +1,85 @@
+{
+  "name": "Aurum-Desk-A1-ETA",
+  "format": "folder",
+  "profile": {
+    "boards": {
+      "d939c3e11c819cc4": {
+        "uuid": "d939c3e11c819cc4",
+        "title": "Desk",
+        "zIndex": 1
+      }
+    },
+    "schematics": {
+      "e181bfe785563eda": {
+        "uuid": "e181bfe785563eda",
+        "name": "Desk",
+        "board": "d939c3e11c819cc4",
+        "source": "",
+        "version": "1797379200000",
+        "updateTime": 1797379200000
+      }
+    },
+    "sheets": {
+      "c5d758ecd179c0dd": {
+        "uuid": "c5d758ecd179c0dd",
+        "title": "01-Core",
+        "schematic_uuid": "e181bfe785563eda",
+        "zIndex": 1,
+        "source": "",
+        "version": "1797379200000",
+        "updateTime": 1797379200000
+      },
+      "5ea48754b5b953b6": {
+        "uuid": "5ea48754b5b953b6",
+        "title": "02-USB",
+        "schematic_uuid": "e181bfe785563eda",
+        "zIndex": 2,
+        "source": "",
+        "version": "1797379200000",
+        "updateTime": 1797379200000
+      },
+      "a2d1b4d796c89f2c": {
+        "uuid": "a2d1b4d796c89f2c",
+        "title": "03-Charge",
+        "schematic_uuid": "e181bfe785563eda",
+        "zIndex": 3,
+        "source": "",
+        "version": "1797379200000",
+        "updateTime": 1797379200000
+      },
+      "880324113f4cd535": {
+        "uuid": "880324113f4cd535",
+        "title": "04-Power",
+        "schematic_uuid": "e181bfe785563eda",
+        "zIndex": 4,
+        "source": "",
+        "version": "1797379200000",
+        "updateTime": 1797379200000
+      },
+      "ed0c29a16e42fa57": {
+        "uuid": "ed0c29a16e42fa57",
+        "title": "05-Display",
+        "schematic_uuid": "e181bfe785563eda",
+        "zIndex": 5,
+        "source": "",
+        "version": "1797379200000",
+        "updateTime": 1797379200000
+      },
+      "72768c5e369428f6": {
+        "uuid": "72768c5e369428f6",
+        "title": "06-Controls",
+        "schematic_uuid": "e181bfe785563eda",
+        "zIndex": 6,
+        "source": "",
+        "version": "1797379200000",
+        "updateTime": 1797379200000
+      }
+    },
+    "pcbs": {},
+    "panels": {},
+    "blockSymbols": {},
+    "simSchematics": {},
+    "simulations": {}
+  },
+  "config": {}
+}

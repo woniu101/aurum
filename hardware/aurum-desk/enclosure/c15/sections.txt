@@ -1,0 +1,16 @@
+Rear 01 -31.94 1.5 min wall 0.836
+Rear 01 35.45 1.5 min wall 1.841
+Rear 02 -31.94 1.36 min wall 1.575
+Rear 02 -31.94 2.05 min wall 0.885
+Rear 02 35.45 1.36 min wall 1.981
+Rear 02 35.45 2.05 min wall 1.291
+Side 01 -31.94 1.5 min wall 0.836
+Side 01 35.45 1.5 min wall 1.841
+Side 02 -31.94 1.36 min wall 1.575
+Side 02 -31.94 2.05 min wall 0.885
+Side 02 35.45 1.36 min wall 1.981
+Side 02 35.45 2.05 min wall 1.291
+old Z mm3 0.776 nominal MPa per 1 N transverse 11.308
+left Z mm3 1.673 nominal MPa per 1 N transverse 5.25
+right Z mm3 2.048 nominal MPa per 1 N transverse 4.287
+M2 projection 2.769999999999998 blind clearance 0.8200000000000012 seat area 4.368070425551248

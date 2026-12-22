@@ -1,0 +1,56 @@
+Rear nominal / loss / residual, mm
+01 to 03                            0.4000  0.350  +0.0500 
+02 to 09                            0.6000  0.500  +0.1000 
+01 to EDA Board                     0.4000  0.350  +0.0500 
+02 to EDA Board                     0.4000  0.350  +0.0500 
+01 to 19                            1.0024  0.400  +0.6024 
+02 to 19                            0.7676  0.400  +0.3676 
+J1 to 19                            0.0074  0.100  -0.0926 REVIEW
+01 to 41                            0.1404  0.125  +0.0154 
+01 to 42                            0.1404  0.125  +0.0154 
+02 to SW4                           1.6651  0.350  +1.3151 
+02 to EDA J4                        1.1268  0.350  +0.7768 
+01 to EDA J4                        5.4607  0.350  +5.1107 
+Battery depth at back               0.6000  0.500  +0.1000 
+Display horizontal                  0.5750  0.350  +0.2250 
+Display vertical                    0.5977  0.350  +0.2477 
+Cap perimeter                       0.6000  0.400  +0.2000 
+Slider fork                         0.5500  0.350  +0.2000 
+Slider end                          0.6800  0.400  +0.2800 
+Button rest                         0.3000  0.350  -0.0500 REVIEW
+Button stop                         0.2000  0.350  -0.1500 REVIEW
+Hook approach                       0.4000  0.400  +0.0000 REVIEW
+Hook overlap                        0.8700  0.400  +0.4700 
+Head radial                         0.4000  0.325  +0.0750 
+Shank radial                        0.3600  0.300  +0.0600 
+Engagement                          2.4200  0.500  +1.9200 
+Blind end                           1.1700  0.600  +0.5700 
+Insert end                          0.5800  0.500  +0.0800 
+Side nominal / loss / residual, mm
+01 to 03                            0.4000  0.350  +0.0500 
+02 to 09                            0.6000  0.500  +0.1000 
+01 to EDA Board                     0.4000  0.350  +0.0500 
+02 to EDA Board                     0.4000  0.350  +0.0500 
+01 to 19                            1.0024  0.400  +0.6024 
+02 to 19                            0.7676  0.400  +0.3676 
+J1 to 19                            0.0074  0.100  -0.0926 REVIEW
+01 to 41                            0.1404  0.125  +0.0154 
+01 to 42                            0.1404  0.125  +0.0154 
+02 to SW4                           1.6651  0.350  +1.3151 
+02 to EDA J3                        0.5252  0.350  +0.1752 
+01 to EDA J3                        0.6194  0.350  +0.2694 
+Battery depth at back               0.6000  0.500  +0.1000 
+Display horizontal                  0.5750  0.350  +0.2250 
+Display vertical                    0.5977  0.350  +0.2477 
+Cap perimeter                       0.6000  0.400  +0.2000 
+Slider fork                         0.5500  0.350  +0.2000 
+Slider end                          0.6800  0.400  +0.2800 
+Button rest                         0.3000  0.350  -0.0500 REVIEW
+Button stop                         0.2000  0.350  -0.1500 REVIEW
+Hook approach                       0.4000  0.400  +0.0000 REVIEW
+Hook overlap                        0.8700  0.400  +0.4700 
+Head radial                         0.4000  0.325  +0.0750 
+Shank radial                        0.3600  0.300  +0.0600 
+Engagement                          2.4200  0.500  +1.9200 
+Blind end                           1.1700  0.600  +0.5700 
+Insert end                          0.5800  0.500  +0.0800 

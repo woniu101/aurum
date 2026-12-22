@@ -1,0 +1,39 @@
+Rear pins matched by connectivity 334 BAT_SENSE_EN alias NET_14 U2 EP to GND
+DRC [] pages 7 lines/vias/pours 925 124 2
+Side pins matched by connectivity 334 BAT_SENSE_EN alias NET_14 U2 EP to GND
+DRC [] pages 7 lines/vias/pours 925 124 2
+equal active data Gerber_TopLayer.GTL
+equal active data Gerber_BottomLayer.GBL
+equal active data Gerber_TopSilkscreenLayer.GTO
+equal active data Gerber_BottomSilkscreenLayer.GBO
+equal active data Gerber_TopSolderMaskLayer.GTS
+equal active data Gerber_BottomSolderMaskLayer.GBS
+equal active data Gerber_TopPasteMaskLayer.GTP
+equal active data Gerber_BottomPasteMaskLayer.GBP
+equal active data Gerber_TopAssemblyLayer.GTA
+equal active data Gerber_BottomAssemblyLayer.GBA
+equal active data Gerber_BoardOutlineLayer.GKO
+equal active data Gerber_DrillDrawingLayer.GDD
+equal active data Drill_PTH_Through.DRL
+equal active data Drill_NPTH_Through.DRL
+equal active data Drill_PTH_Through_Via.DRL
+GBO matches legible C1.4 bottom view 39f62fb6d402cb6ab292c93cf760f9989d5cdb06a25e58c73de951053aaa50e7
+one closed outline mm [(-27.0, 4.0), (-27.0, 35.0), (16.0, 35.0), (16.0, 31.0), (31.0, 31.0), (31.0, 18.25), (38.9, 18.25), (38.9, 7.2), (31.0, 7.2), (31.0, 6.7), (26.0, 6.7), (26.0, 4.0), (-27.0, 4.0)]
+Plated (tool mm, type) {(0.3, 'round'): 124, (0.5, 'round'): 16, (0.5, 'slot'): 4, (0.6, 'slot'): 4}
+Nonplated (tool mm, type) {(0.75, 'round'): 6, (0.85, 'round'): 2}
+GTL track widths mm [0.16, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6]
+GBL track widths mm [0.16, 0.2, 0.25, 0.3, 0.35, 0.5, 0.55, 0.6]
+GTS mask flashes 259 no via-centred opening
+GBS mask flashes 122 no via-centred opening
+J1 24 pads. nominal mask web mm 0.0784
+upload Aurum-Desk-C14-2L-Gerber.zip 3f3f5ed4c968a4ba58c95969de9eaf85e507dd792ccd4f5ab548b1a5cdca85a1
+02-SLA-Rear C19-Rear-01-Front-bezel.stl 177684
+02-SLA-Rear C19-Rear-02-Wedge-rear.stl 166584
+02-SLA-Rear C19-Rear-23-Key-cap.stl 22284
+02-SLA-Rear C19-Rear-24-Key-cap.stl 28884
+02-SLA-Rear C19-Rear-28-Captive-slider.stl 31884
+03-Alternative-Side C19-Side-01-Front-bezel.stl 191684
+03-Alternative-Side C19-Side-02-Wedge-rear.stl 168284
+03-Alternative-Side C19-Side-23-Key-cap.stl 22284
+03-Alternative-Side C19-Side-24-Key-cap.stl 28884
+03-Alternative-Side C19-Side-28-Captive-slider.stl 31884

@@ -1,0 +1,31 @@
+Rear
+C19-Rear-01-Front-bezel.stl mm [80.    22.521 40.   ] cm3 7.8559
+C19-Rear-02-Wedge-rear.stl mm [80.  16.6 40. ] cm3 13.4106
+C19-Rear-23-Key-cap.stl mm [8.24 6.4  5.9 ] cm3 0.1592
+C19-Rear-24-Key-cap.stl mm [8.24 6.4  5.9 ] cm3 0.1572
+C19-Rear-28-Captive-slider.stl mm [8.   6.5  6.35] cm3 0.148
+overmould to case, nominal / inward 0.35 0.325 0.0
+BOOT tool to rear / SW3 0.40601 0.0
+J1 / FPC 0.00739
+23 rest / PCB nearest / remaining at 0.55 0.3 0.3842 0.21263
+24 rest / PCB nearest / remaining at 0.55 0.3 0.3842 0.21263
+slider lever / body 0.4 0.45
+slider lever to fork at +/-0.35 0.05 0.05
+Side
+C19-Side-01-Front-bezel.stl mm [80.    22.521 40.   ] cm3 7.6481
+C19-Side-02-Wedge-rear.stl mm [80.  16.9 40. ] cm3 14.2439
+C19-Side-23-Key-cap.stl mm [8.24 6.4  5.9 ] cm3 0.1592
+C19-Side-24-Key-cap.stl mm [8.24 6.4  5.9 ] cm3 0.1572
+C19-Side-28-Captive-slider.stl mm [8.   6.5  6.35] cm3 0.148
+overmould to case, nominal / inward 0.35 0.2 0.0
+BOOT tool to rear / SW3 0.40601 0.0
+J1 / FPC 0.00739
+23 rest / PCB nearest / remaining at 0.55 0.3 0.3842 0.21263
+24 rest / PCB nearest / remaining at 0.55 0.3 0.3842 0.21263
+slider lever / body 0.4 0.45
+slider lever to fork at +/-0.35 0.05 0.05
+Nominal depth screen, 0.001 mm grid 2.03 2.22
+depth/root/stiffener reserve/lateral gap 2.0 1.31319 0.38771 -0.00314
+depth/root/stiffener reserve/lateral gap 2.1 1.26264 0.43826 0.00737
+depth/root/stiffener reserve/lateral gap 2.2 1.21209 0.48882 0.00212
+depth/root/stiffener reserve/lateral gap 3.4 0.60546 1.09544 -0.12401

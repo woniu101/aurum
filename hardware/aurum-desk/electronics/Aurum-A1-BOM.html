@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aurum Desk · C1.4 兼容板采购试算</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ef;color:#242621;font:14px system-ui,"Microsoft YaHei",sans-serif}main{max-width:1580px;padding:3vw;margin:auto}
+h1{font-size:26px;margin:4px 0 18px}b,a{color:#785424}small,p{line-height:1.6;color:#59594e}nav,.stats{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.stats{margin:18px 0}.stats div{min-width:160px;flex:1;border-radius:10px;background:white;padding:16px}
+strong{display:block;font-size:24px;font-variant-numeric:tabular-nums;margin-top:6px}
+select,button,input{border:1px solid #d9d5cb;background:white;color:#214f7d;border-radius:5px;font:inherit;padding:7px}button{cursor:pointer;color:white;background:#343631}button:hover{background:#755526}
+.table{overflow:auto;max-height:63vh;background:white;border-radius:9px}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:1180px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid #eae8e1}th{position:sticky;top:0;background:#343631;color:white;white-space:nowrap;z-index:1}tr:hover{background:#fcf7eb}
+td:nth-child(4),td:nth-child(5),td:nth-child(6),td:nth-child(7),td:nth-child(8){text-align:right;font-variant-numeric:tabular-nums}td:last-child{max-width:240px}td:first-child{width:125px}td input{width:72px;padding:5px;text-align:right}small{display:block}
+main{padding:22px clamp(12px,2vw,30px)}
+.tools{margin:12px 0;display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.tools input[type=search]{width:min(320px,100%)}
+.tools span{color:#46584c;font-size:13px}
+td:nth-child(2){min-width:186px;max-width:235px;overflow-wrap:anywhere;font-weight:600}
+td:nth-child(2) small{font-weight:400}
+td:nth-child(3){min-width:140px}
+td:nth-child(3) a{display:inline-block;margin-right:8px;padding:3px 0}
+td:nth-child(3) small{max-width:174px}
+td:nth-child(7) small{white-space:nowrap;color:#256548}
+td:nth-child(7){min-width:78px;font-weight:600}
+td:nth-child(7).buy{color:#924413;background:#fff7e8}
+td:last-child{min-width:180px}
+tr[hidden]{display:none}
+th:nth-child(n+4):nth-child(-n+8){text-align:right}
+small{font-size:12px}p{margin:6px 0;font-size:13px}
+.table{max-height:66vh}
+td:nth-child(8) small{white-space:nowrap;color:#785424}
+td:nth-child(5) small{white-space:nowrap;color:#486045}
+td:nth-child(3) a:first-child{font-weight:600}
+#saved{color:#225843}.table{max-height:64vh}
+</style>
+<main><b>AURUM　/　DESK　　C1.4　·　兼容板</b><h1>样板采购试算</h1><a href="../enclosure/c19/README.md">C1.9 键帽和测温安装</a> · <a href="../enclosure/c18/README.md">C1.8 免胶装配说明</a> · <a href="../enclosure/c17/README.md">C1.7 铜嵌件备选</a>
+<nav>
+<select id="port" aria-label="USB 出口"><option value="Rear">背出 J4</option><option value="Side">侧出 J3</option></select>
+<select id="power" aria-label="降压方案"><option value="FP">FP6381A · A1 原图</option><option value="ETA" selected>ETA3409 · C1.4</option></select>
+<select id="rf" aria-label="天线"><option value="A">A　板载天线</option><option value="B">B　外接 MHF III</option></select>
+<select id="bat" aria-label="电池"><option value="36">602535 · 600 mAh</option><option value="31">602530 · 500 mAh</option></select>
+<a href="assembly-c14/power-check.md">C1.4 输入电容与浪涌</a>
+<select id="charge" aria-label="电池和温检"><option value="NTC">电池 · 10 kΩ 薄膜温检</option><option value="NONE">电池 · 无温检评审</option><option value="USB">仅 USB · 不接电池</option><option value="OLD">历史 · 20 kΩ 对照</option></select>
+<select id="housing" aria-label="外壳及紧固件"><option value="C1.9">C1.9 · 导向键帽及侧插螺母</option><option value="C1.8">C1.8 · 侧插六角螺母</option><option value="C1.7">C1.7 · 胶固铜嵌件</option></select>
+<select id="seat" aria-label="J1 插座"><option value="YX">优信二代下接 · 试配</option></select>
+<select id="qty" aria-label="台数"><option value="1">打样 1 台</option><option value="5">制作 5 台</option></select>
+<label><input type="checkbox" id="reuse" checked>抵扣可用量</label>
+<button id="download">导出当前方案 CSV</button><button id="save">保存盘点</button><button id="reset">恢复试算</button><small id="saved" role="status"></small>
+</nav>
+<p id="trial" role="status"></p><p id="scope"></p><p>J1 仅采购优信二代下接，保留共用焊盘。优信排线宽度、接触和插深待试装。SW3 须确认未按总高 L。J4 焊环待下单厂审。<a href="assembly-c14/README.md">采购与探头安装说明</a> · <a href="assembly-c14/index.html">兼容板位号图</a></p>
+<section class="stats"><div>单台耗用 · 元<strong id="unit"></strong></div><div>整批采购 · 未扣库存<strong id="gross"></strong></div><div>库存抵扣 · 元<strong id="saving"></strong></div><div>按用量待购 · 元<strong id="pay"></strong></div><div>按淘宝包装估算 · 元<strong id="packed"></strong><small id="coverage"></small></div></section>
+<p>“曾购”按成交和在途订单统计。可用量为备料估计，盘点后可改蓝字并保存到当前浏览器。PCB 按 5 片起算，其余按净用量计，不含整包余料、运费及加工费。</p>
+<p>包装估算按淘宝商品快照向上取整，含待核候选。无报价或自填价按用量计，未含运费。搜索链接仅提供关键词。辅料按 1 台或 5 台共买一份各规格，黑色螺丝计入预算，银白为备选。JP1 默认断开。<a href="assembly-c14/index.html">查看装配图</a></p>
+<details><summary>电源选型与库存电容说明</summary>
+<p>左上切换降压方案。ETA 试验版需核实 1 MHz 版本，输入、输出各 10 µF，反馈用 100 kΩ 与 22 kΩ，22 pF 前馈待实测。切换电源时同型号共用盘点结果。<a href="a1-power-comparison.md">对比记录</a></p>
+<p>R1～R41 全部 0603。C3 为电荷泵飞跨电容，保留 1206。其余电容均为 0603 候选。屏端 1 µF 先用库存 50 V X5R，偏压有效容量和升压波形待核。F1 保留已购 0805 自恢复保险丝。<a href="a1-inventory.md">查看库存来源与未计入物料</a></p></details>
+<div class="tools"><input id="find" type="search" aria-label="查找物料" placeholder="查找位号、型号、规格，如 470Ω、1uF"><label><input id="needOnly" type="checkbox">只看待购</label><label><input id="yxOnly" type="checkbox">优信待购</label><label><input id="bought" type="checkbox">只看曾购</label><span id="count" aria-live="polite"></span><span id="caps"></span></div>
+<div class="table"><table><thead><tr><th>模块 / 位号</th><th>器件名称与规格 / 型号</th><th>淘宝 / 立创编号</th><th>单台</th><th>可用 / 曾购</th><th>单价</th><th>待购 / 抵扣</th><th>用量 / 包装</th><th>用途与核验</th></tr></thead><tbody></tbody></table></div>
+<p>检查条件与设计依据见 <a href="a1-design.md">A1 设计记录</a>。替代料、裸屏和电池均应复核规格，确认余量后再采购。</p></main>
+<script id="data" type="text/plain">模块|位号|器件|封装|料号|每台|库存|单价|状态|渠道|备注|版本
+主控|U1|ESP32-C3-MINI-1-N4X|13.2×16.6 LGA|待核|1|0|16.15|页面|优信|核 N4X 后缀与底部接地焊盘。已购 SuperMini 留台架|A
+主控|U1|ESP32-C3-MINI-1U-N4X|13.2×12.5 LGA|待核|1|0|15|估算|乐鑫授权店|C2911374 是 N4 旧后缀。核对三代座|B
+主控|ANT1|2.4 GHz 50 Ω FPC 定制|≤16×7×0.5|待询|1|0|6|估算|天线厂|MHF III 或 W.FL，按走线定线长，未锁 SKU|B
+屏幕|EP1|佳显 GDEY0213B74|59.2×29.2×1|原厂|1|2|30|页面|佳显淘宝|已发货 2 片，按在途抵扣。C02 单独保留台架
+屏幕|J1|温达 HW05200-24 下接|24P 0.5 二代|试配|1|0|0.50|快照|优信|推荐尾宽 12.42±0.05 mm，屏尾 12.50 mm，先试插，不裁排线|YX
+屏幕|Q1|SI1308EDL-T1-GE3|SOT-323|核厂牌|1|0|0.24|快照|万佳芯|KG，核 1G 2S 3D，单独下单运费 ¥0.50
+屏幕|L1|顺络 SWPA5040S470MT|5×5×4|C86617|1|0|0.33|页面|优信|47 µH ±20%，选 470，1 A，Isat 1.1 A，DCR 354 mΩ。单买运费 ¥1.50
+屏幕|D1 D2 D3|onsemi MBR0530|SOD-123|C232832|3|0|0.42|估算|立创|30 V 0.5 A，按参考图核极性
+屏幕|R1|0603WAF1004T5E|0603|C22935|1|0|0.02|估算|立创|1 MΩ GDR 下拉
+屏幕|R2|0603WAF220KT5E|0603|C22939|1|0|0.03|估算|立创|2.2 Ω 1% 100 mW 试样。复核单脉冲与重复功耗，超限换大封装
+屏幕|C3|CL31B475KBHNFNE|1206|C307575|1|0|0.45|估算|立创|电荷泵飞跨，保留 1206。优信候选 KBHNNNE 后缀不同，核偏压和端头
+充电|U2|芯朋微 AP5056|SO8-EP|C81910|1|3|0.27|历史|优信|C1.4 底部 EP 焊接到 GND，JP1 断开。验证浮充上限和温升
+充电|RT1|GDMF5502|MF55 薄膜|询样|1|0|1.5|估算|冠德或同规格探头|R25 20 kΩ、B25/85 3950 K 均 ±1%，绝缘薄膜带线，贴电芯。含胶≤0.7 mm，核曲线，JP1 断开|NTC20
+充电|R3|0603WAF1402T5E|0603|C22803|1|0|0.02|估算|立创|14 kΩ TEMP 上臂|NTC20
+充电|R4|0603WAF4700T5E|0603|C23179|1|0|0.02|估算|立创|470 Ω TEMP 下臂串联防探头短路|NTC20
+充电|U3|TI TLV7041DBVR|SOT-23-5|C702122|1|0|3.2|快照|淘宝|同页混售 LDO，只选 TLV7041DBVR 开漏比较器，核原卷标签
+充电|R5|0603WAF3302T5E|0603|C4216|1|0|0.02|估算|立创|33 kΩ 比较器分压上臂
+充电|RT1|MF55 10K 3950 25mm|薄膜|待核|1|0|0.35|快照|淘宝|两根绝缘短软线平焊 RT1。C1.9 向板下沿走线，线径按 0.50 mm 占位，探头含胶按 0.70 mm，先比对实物长度与厚度，核 B25/85、公差及热滞后。JP1 断开|NTC10
+充电|R3|6.98 kΩ ±1%|0603|待核|1|0|0.0226|快照|优信|仅配 10 kΩ B3950、220 Ω|NTC10
+充电|R4|0603WAF2200T5E|0603|待核|1|1|0.016|历史|库存|按历史订单预留一只 220 Ω，核 1% 精度|NTC10
+充电|JP1|充电使能焊桥|2 焊盘|板内|0|0|0|板内|PCB|默认开路，温窗确认后才闭合
+充电|LED1|红色低电流 LED|0603|C94869|1|1|0.06|估算|优信|颜色包红色共 20 只，核小电流亮度。CHRG 指示
+电源|U4|FP6381AS5CTR|SOT-23-5|C148091|1|1|0.8|估算|库存|核丝印 FA2，非 ETA 直接换料|FP
+电源|U4|ETA3409S2F|SOT-23-5|C7465553|1|1|0.8|估算|库存|按 1 MHz 版试验，沿用相同预算，先确认库存批次|ETA
+电源|Q2 Q3|AOS AO3401A|SOT-23|C15127|2|2|0.17|估算|优信|一包 5 只，首台暂计 2 只，核丝印和余量
+电源|Q4|onsemi 2N7002DW|SOT-363|C232839|1|1|0.30|历史|优信|库存 K72 核引脚，未用一组栅源接地
+电源|D4|SS14|SMA|C509048|1|1|0.14|估算|优信|核反漏和压降，立创仅替代候选
+电源|L2|0420 2R2|4×4×2|C52024157|1|1|0.34|历史|优信|MPN4020S2R2MT 备选，2.2 µH 需核饱和及温升，不用 0603 小电感
+电源|BT1|KXW 602535 两线保护包|36×25×6|询样|1|0|12|估算|淘宝用户截图|含配套插头和线，600 mAh 待测|36
+电源|BT1|KXW 602530 两线保护包|31×25×6|询样|1|0|11|估算|淘宝用户截图|含配套插头和线，500 mAh 待测|31
+电源|J2|卧贴 1.25 2P|卧贴|待实测|1|10|0.12|历史|优信|电池面朝自己、按键朝上，J2 下红 1 BAT+、上黑 2 GND。先核键位和极性
+接口|J3|Type-C 16P 双排固定脚|卧贴|待实测|1|3|0.25|历史|优信|CF003 模型已转向，库存核四槽两柱、壳体及口面位置。J4 不装|Side
+接口|J4|Type-C母座_16P_立插鱼叉脚10.0|立插 H10|厂审|1|0|0.65|快照|优信|与 J3 同商品不同规格，J3 不装，焊环下单审核|Rear
+接口|U5|ST USBLC6-2SC6|SOT-23-6|C7519|1|0|0.67|页面|优信|USB D+、D− 数据线保护，每台 1 只，与 D5 分开采购
+接口|D5|Nexperia PESD5V0S1BA,115|SOD-323|PESD5V0S1BA,115|1|0|0.462|页面|优信|5 V 双向，VBUS 对地。原设计 TDSEMIC PESD5V0S1BA。库存 LESD5D5.0CT1G 为 SOD-523，不能直接代用。U5 另装
+接口|F1|MF-PSMF110X-2|0805|C89658|1|3|0.11|历史|优信|核包装及额定值，不能作为 USB 输入限流
+接口|SW1 SW2|侧按 2×4×3.5 mm|贴片|待实测|2|20|0.1|历史|优信|优信 67089 第 8 页，柱距 1.70，柱径 0.50，孔 0.75 mm。核触点与外壳绝缘
+接口|SW3|XY 3x4x2-2P-2.5N|贴片|C52190668|1|0|0.35|估算|立创|隐藏 BOOT，2.5 N 为力。优信图 L 未填，需 2.0 mm，中心距 4.10 mm
+接口|SW4|两档 7 脚|贴片|待实测|1|10|0.24|历史|优信|优信 MSK-12C02 七脚两档，柱距 3 mm，柄长 1.5 mm。核 2 脚公共端及两档行程
+阻容|R6 R7 R8 R9 R10 R11 R12 R13 R14 R15 R16 R17|0603WAF1002T5E|0603|C25804|12|12|0.02|估算|库存|10 kΩ，按一套假设
+阻容|R18 R19 R20 R21 R34|0603WAF1003T5E|0603|C25803|5|5|0.02|估算|库存|100 kΩ|FP
+阻容|R18 R21 R22 R34 R35 R36|0603WAF1003T5E|0603|C25803|6|6|0.02|估算|库存|含反馈上臂 R22|ETA
+阻容|R22|NQ03WAF4533T5E|0603|C2780174|1|1|0.03|估算|库存|453 kΩ|FP
+阻容|R20|0603WAF2202T5E|0603|C31850|1|0|0.02|估算|优信|反馈下臂 22 kΩ|ETA
+阻容|R23|0603WAF3003T5E|0603|C23024|1|1|0.02|估算|库存|300 kΩ|FP
+阻容|R19 R23|0603WAF3003T5E|0603|C23024|2|2|0.02|估算|库存|EN 下拉及采样上臂，按两颗库存估计|ETA
+阻容|R24|0603WAF1503T5E|0603|C22807|1|1|0.02|估算|库存|150 kΩ
+阻容|R25 R26 R27|0603WAF5101T5E|0603|C23186|3|3|0.02|估算|库存|5.1 kΩ CC1、CC2、充电灯
+阻容|R28 R29|0603WAF220JT5E|0603|C23345|2|0|0.02|估算|立创|22 Ω USB D−/D+
+接口|Q5|S8050 J3Y B-E-C|SOT-23|待核|1|1|0.06|历史|库存|按曾购预留 1 只，核 1B 2E 3C
+充电|R37|0R TEMP OPTION|0603|板内|0|0|0|不装|PCB|默认温检版不装，禁止用作探头断线旁路
+阻容|R30 R31 R32 R33 R40 R41|0603WAF0000T5E|0603|C21189|6|6|0.02|估算|库存|含背出跳线，R38 R39 不装|Rear
+阻容|R30 R31 R32 R33 R38 R39|0603WAF0000T5E|0603|C21189|6|6|0.02|估算|库存|含侧出跳线，R40 R41 不装|Side
+阻容|C13 C14 C15 C16|CC0603KRX7R9BB104|0603|C14663|4|4|0.03|估算|库存|历史 200 只装 104，材质与补购料需核，U1 / U3 / U4 / ADC
+阻容|C17 C18 C19|CL10A106MA8NRNC|0603|C96446|3|3|0.07|历史|优信|10 µF 25V，U1、U2 BAT、U4 输出，核有效值|FP
+阻容|C17 C18 C19 C21 C22|CL10A106MA8NRNC|0603|C96446|5|5|0.07|历史|优信|含充电输入 C21、降压输入 C22。5 V 典型约 4.72 µF，待测 USB 插入浪涌|ETA
+阻容|C2 C5 C6 C7 C9 C10 C11 C12 C20|CL10A105KB8NNNC|0603|C15849|9|9|0.04|历史|优信|50 V X5R 库存试装。C6 及 C20 为低压，其余屏内与升压节点须核有效容量及纹波
+阻容|C4 C21 C22|CL10A475KO8NNNC|0603|C19666|3|0|0.08|估算|立创|C4 仅接屏幕 3.3 V，C21 充电输入，C22 降压输入。核容值和浪涌|FP
+阻容|C4|CL10A475KA8NQNC|0603|C69335|1|0|0.1114|快照|优信|屏幕 EPD_3V3，按装配表 25 V|ETA
+阻容|C26|CL10C220JB8NNNC|0603|C1653|1|1|0.03|历史|优信|跨 R22 的前馈电容，试装核相位裕度|ETA
+阻容|C23 C24|USB 调试电容|0603|板内|0|0|0|不装|PCB|预留，按信号完整性实测
+阻容|C25|CL10A106MA8NRNC|0603|C96446|0|0|0.07|不装|立创|3V3 对地预留。首板留空，不短接。实测瞬态后决定是否补焊库存 10 µF
+结构|PAD1|NTC 绝缘导热双面胶|0.15 mm × 5 mm|25 m|1|0|0.01|估算|淘宝|单层，先核绝缘、实厚和 RT1 合计 ≤0.70 mm，勿用导电胶
+结构|WIRE1|NTC 延长线|UL10064 36 AWG 多股|蓝色 4 m|1|0|0.13|估算|淘宝|外径标称 0.28 mm，预估每套共 10 cm。两根短线，接头分别绝缘，避开软包。仅供探头
+结构|PAD2|显示边缘缓冲泡棉|0.30 mm × 2 mm|10 m × 2 卷|1|0|0.03|估算|淘宝|裁至约 1.3 mm，短段贴框，玻璃侧保留离型膜并复测总厚。避开显示区及排线，不能单独固定屏
+结构|FIX1|电池固定 PET 双面胶|0.10 mm × 30 mm|10 m|1|0|0.02|估算|淘宝|裁窄少量限位，留拆卸余地，不叠贴、不压电芯，勿覆盖线根和探头
+结构|CASE1|嘉立创单色 SLA 前后壳及键帽|按套|待询价|1|0|6|预算|嘉立创|按所选壳版及出口打印五件，C1.9 含两枚 U 形导向键帽和 2.10 mm 拨叉。6 元为预算，待询价
+结构|M1 M2|M2×8 内六角杯头全牙螺丝|头径 ≤3.8 mm，头高 ≤2 mm|DIN 912 型|2|0|0.0375|券前|淘宝|金超 12.9 级黑色 100 只。白壳可选亿豪 304 本色银白 50 只，两款二选一，核头下长 8 mm
+结构|NUT1 NUT2|M2 普通六角螺母 DIN 934|M2×0.4，对边 4 mm，厚 1.6 mm|304|2|0|0.049|券前|淘宝|申固 50 只，运费 ¥1。对边 3.82–4.00，厚 1.35–1.60，实测对角须大于成品槽高，试装防转|C1.8 / C1.9
+结构|INS1 INS2|M2 通孔滚花铜嵌件|长 3 mm，外径 3.2 mm|试购|2|0|0.075|页面价|淘宝|广联五金 20 只，按内径×高度×外径选，胶粘固定，禁热压，胶另计|C1.7
+结构|PCB1|双层 FR-4 1.6 mm|65.9×31 外包络|试算|1|0|4|估算|嘉立创|每批至少 5 片，20 元/批为预算</script>
+<script>
+const el=id=>document.getElementById(id), raw=el("data").textContent.trim().split("\n").map(s=>s.split("|"));
+const cols=raw.shift(), rows=raw.map(r=>r.slice());
+const values={
+ R19:"300 kΩ",R20:"22 kΩ",C26:"22 pF 50 V C0G",
+ R37:"0 Ω",R1:"1 MΩ",R2:"2.2 Ω",R3:"14 kΩ",R4:"470 Ω",R5:"33 kΩ",R6:"10 kΩ",R18:"100 kΩ",
+ R22:"453 kΩ",R23:"300 kΩ",R24:"150 kΩ",R25:"5.1 kΩ",R28:"22 Ω",R30:"0 Ω",
+ C2:"1 µF 50 V X5R",C3:"4.7 µF 50 V X7R",C4:"4.7 µF 16 V X5R",
+ C13:"100 nF 50 V X7R",C17:"10 µF 25 V X5R",
+ C23:"USB 调试 · 容值待定",C25:"10 µF · 预留",
+ L1:"47 µH 功率电感",L2:"2.2 µH 功率电感",RT1:"20 kΩ NTC · B3950",
+ U1:"Wi-Fi / BLE 模组",U2:"锂电池充电芯片",U3:"开漏比较器",U4:"同步降压芯片",
+ U5:"USB 数据线保护",D1:"30 V 0.5 A 肖特基",D4:"SS14 肖特基",D5:"USB 电源保护 · 5 V 双向",
+ Q1:"N 沟道 MOS 管",Q2:"P 沟道 MOS 管",Q4:"双 N 沟道 MOS 管",
+ J1:"墨水屏 FPC 座",J2:"电池连接器",J3:"USB-C 母座",EP1:"2.13 英寸黑白墨水屏",
+ SW1:"侧按轻触开关",SW3:"BOOT 轻触开关",SW4:"电源拨动开关",F1:"1.1 A 自恢复保险丝"
+};
+const key=r=>r[1].split(" ")[0];
+function part(r){
+ const k=key(r);
+ if(k==="BT1")return r[11]==="36"?"600 mAh 保护包":"500 mAh 保护包";
+ if(k==="C4"&&r[11]!=="FP")return "4.7 µF 25 V X5R 电容";
+ if(r[11]==="NTC10")return {RT1:"10 kΩ NTC · B3950 · 1% 25 mm",R3:"6.98 kΩ 电阻",R4:"220 Ω 电阻"}[k];
+ const label=values[k]||r[2];
+ if(/^R\d/.test(k))return label+" 电阻";
+ if(/^C\d/.test(k))return label+" 电容";
+ return label;
+}
+// Price snapshots for one 50-piece pack. Alternate part numbers are not approved substitutions.
+const packs={
+ R1:["525898476191","1.13"],R2:["525741229141&skuId=5869898526228","1.45"],
+ R3:["525777943950&skuId=5700482624687","1.13"],R5:["525832274690","1.13"],
+ R20:["525777943950&skuId=5700482624697","1.13"],
+ R4:["525787826203","1.13"],R28:["525742732761","1.13"],
+ C2:["537706477476","3.36"],C17:["620467815833","9.24"],C4:["537708737443","4.65"],
+ C13:["537743724825","4.30","CL10B104KB8NNNC"]
+};
+// Historical quantities are purchase evidence, independent of user counts.
+// Entries for shared parts use the MPN so that FP and ETA never double count them.
+const purchaseHistory={
+ "S8050 J3Y B-E-C":[20,"522577964105"],
+ "佳显 GDEY0213B74":[2,"524797693002&skuId=3988100540892","在途"],
+ "FP6381AS5CTR":[3,"729243131513"],"ETA3409S2F":[6,"733526698507"],
+ "芯朋微 AP5056":[3,"522554855843"],"红色低电流 LED":[20,"526211410115","红色"],
+ "AOS AO3401A":[5,"619514059506"],"onsemi 2N7002DW":[1,"676795589871"],
+ "SS14":[10,"642255079751"],"0420 2R2":[5,"528437837997"],
+ "卧贴 1.25 2P":[10,"528819360986"],"Type-C 16P 双排固定脚":[6,"573090887123"],
+ "MF-PSMF110X-2":[3,"522576700717"],"侧按 2×4×3.5 mm":[20,"546690284515"],
+ "两档 7 脚":[10,"557092773462"],
+ "0603WAF1002T5E":[50,"525777943950"],"0603WAF1003T5E":[50,"525898432256"],
+ "NQ03WAF4533T5E":[50,"606093995657"],"0603WAF3003T5E":[50,"525898064924"],
+ "0603WAF1503T5E":[50,"525878714196"],"0603WAF5101T5E":[50,"525833032129"],
+ "0603WAF0000T5E":[50,"584519288165"],"CL10A105KB8NNNC":[50,"537706477476"],
+ "CC0603KRX7R9BB104":[200,"522573286298"],"CL10A106MA8NRNC":[50,"620467815833"],
+ "CL10C220JB8NNNC":[50,"537695325802"]
+};
+const previous=r=>+r[5]?purchaseHistory[r[2]]:undefined;
+const direct={
+ M1:["601176600704&skuId=6165795484199","金超 · 黑杯头","¥3.75 / 100 只 · 券前包邮"],
+ NUT1:["20080291016&skuId=3421529051646","申固 · 304 M2","¥2.45 / 50 只 · 券前，运费另计"],
+ PAD1:["920543687283&skuId=5796624665174","3j · 导热胶","¥2.30 / 1 卷 · 包邮"],
+ WIRE1:["631329734532&skuId=4493536704719","便民发明 · 蓝线","¥4.90 / 1 包 · 包邮"],
+ PAD2:["634485408362&skuId=4712545718269","新宏森 · 泡棉","¥5.00 / 2 卷 · 券前包邮"],
+ FIX1:["887624242351&skuId=5899998603655","新宏森 · PET","¥3.90 / 1 卷 · 券前包邮"],
+ INS1:["704268738618&skuId=5126640122976","广联 · 铜嵌件","¥1.50 / 20 只"],
+ J4:["573090887123&skuId=5770750381272","优信直达","¥0.65 / 只 · 16P 立插鱼叉脚 10.0"],
+ J1:["666565678497&skuId=5160201923306","优信候选","¥0.50 / 只 · 24P 二代下接，待试插"],
+ J2:["528819360986","优信原款","1.25 mm · 2P 卧贴，核极性"],
+ SW1:["546690284515","优信原款","2×4×3.5 侧按，核定位柱、柄长和键帽间隙"],
+ SW4:["557092773462","优信原款","MSK-12C02 · 核柄长、帽槽和两端行程"],
+ Q1:["915283178097&skuId=5948594810940","万佳芯","¥0.24 / 只 · 单独下单运费 ¥0.50"],
+ L1:["589065154890&skuId=5738903121888","优信公司店","¥0.33 / 只 · 47uH_±20%"],
+ D1:["685355899371","优信候选","¥1.78 / 10 只 · 核品牌"],
+ C3:["537849366857","优信替代","¥3.57 / 10 只 · KBHNNNE"],
+ U3:["1093666591093&skuId=6152109041896","大湾区候选","¥3.20 / 只 · 免运费，核 1IF2"],
+ U5:["522577364943","优信直达","¥0.67 / 只 · ST"],
+ D5:["580850337036","优信直达","¥2.31 / 5 只 · 5 V 双向"],
+ SW3:["546724645617","优信候选","两脚 3×4 龟仔 · 确认 2.0 mm 高及焊盘后再买"]
+};
+const shop="https://youxin-electronic.taobao.com/search.htm?keyword=";
+const taobao=q=>"https://s.taobao.com/search?q="+encodeURIComponent(q);
+function channel(r){
+ const k=key(r),pack=packs[k],item="https://item.taobao.com/item.htm?id=";
+ if(k==="C4"&&r[11]!=="FP")return ["优信直达",item+"619933681914","¥5.57 / 50 只"];
+ if(k==="M1"||k==="FIX1"||k==="PAD2")return [direct[k][1],"https://detail.tmall.com/item.htm?id="+direct[k][0],direct[k][2]];
+ if(k==="R37")return ["","",""];
+ if(k==="U1"&&r[11]==="A")return ["优信直达",item+"1080326329959","¥16.15 / 只 · N4X"];
+ if(r[11]==="NTC10")return {
+  RT1:["淘宝候选",item+"683266826704&skuId=5771394636040","¥0.35 / 只 · MF55 25 mm"],
+  R3:["优信直达",item+"525777943950&skuId=5869585235106","¥1.13 / 50 只"],
+  R4:["库存复核",taobao("0603 220R 1%"),"220 Ω，非 22 Ω"]}[k];
+ if(direct[k]){const [id,title,price]=direct[k];return [title,item+id,price]}
+ if(pack)return [pack[2]?"优信替代":"优信直达",item+pack[0],"¥"+pack[1]+" / 50 只"+(pack[2]?" · "+pack[2]:"")];
+ if(k==="EP1")return ["佳显裸屏",item+"524797693002&skuId=3988100540892","¥30 / 片"];
+ if(previous(r))return ["原购商品",item+previous(r)[1],"按原单复选规格"];
+ if(["PCB1","CASE1","JP1","C23"].includes(k))return ["","",""];
+ const queries={J1:"HW05200 24P 0.5 下接",J2:"1.25 2P 卧贴",J3:"TYPE-C 16P 卧贴 双排",
+ U2:"AP5056 SOP8",U3:"TLV7041DBVR",Q1:"SI1308EDL",Q2:"AO3401A",Q4:"2N7002DW",
+ SW1:"侧按 2x4x3.5",SW3:"轻触开关 3x4x2 2P",SW4:"拨动开关 7脚 两档",LED1:"0603 红色 LED",
+ L2:"0420 2R2 2.2uH",L1:"SWPA5040S470MT",RT1:"MF55 20K B3950 1%",U5:"USBLC6-2SC6",
+ D1:"MBR0530",D5:"PESD5V0S1BA",BT1:"KXW "+(r[11]==="36"?"602535":"602530")+" 3.7V 带保护板",
+ PAD1:"绝缘导热胶带 NTC",PAD2:"绝缘缓冲泡棉",M1:"M2×8 内六角 杯头",ANT1:"2.4GHz FPC MHF III 天线"};
+ const q=/^R\d/.test(k)?r[3]+" "+values[k].replaceAll(" ","").replace(/([kM])Ω/,"$1").replace("Ω","R")+" 1%":queries[k]||r[2];
+ return ["淘宝搜索",taobao(q),q];
+}
+function kOriginal(r,label){return previous(r)&&label==="优信替代"}
+function link(parent,label,url){
+ const a=document.createElement("a");a.textContent=label;
+ a.href=url;a.target="_blank";a.rel="noopener noreferrer";parent.append(a);
+}
+function normal(s){return s.toLowerCase().replace(/[µμ]/g,"u").replace(/\s/g,"").replace(/ohm/g,"Ω").replace(/ω/g,"Ω")}
+function filter(){
+ const q=normal(el("find").value), list=subset();
+ const exactRef=list.some(r=>r[1].split(" ").some(id=>normal(id)===q));
+ const exactValue=/^\d+(\.\d+)?(kΩ|mΩ|Ω|uf|nf|uh)$/.test(q);
+ let visible=0,used=0,needed=0;
+ list.forEach((r,i)=>{
+  const tr=el("n"+i).parentNode;
+  const demand=quote(r)[2];
+  const matched=exactRef?r[1].split(" ").some(id=>normal(id)===q):
+   exactValue?normal(part(r)).startsWith(q):normal([part(r),...r,channel(r)[0],channel(r)[2]].join(" ")).includes(q);
+  tr.hidden=(el("yxOnly").checked&&(!demand||!channel(r)[0].startsWith("优信")))||(el("bought").checked&&!previous(r))||(el("needOnly").checked&&(!demand||r[9]==="PCB"))||!matched;
+  if(!tr.hidden)visible++;
+  if(/^C\d/.test(key(r))&&r[3]==="0603"){needed+=+r[5]*+el("qty").value;used+=+r[5]*+el("qty").value-demand}
+ });
+ el("count").textContent="显示 "+visible+" / "+list.length+" 项 · 总额和导出含完整方案";
+ el("caps").textContent="0603 电容已抵扣 "+used+" / "+needed+" 颗";
+}
+function calc(r,n,use){
+ const q=+r[5],cost=+r[7],all=r[1]==="PCB1"?Math.ceil(q*n/5)*5:q*n;
+ const need=Math.max(0,all-(use?+r[6]:0));
+ return [q*cost,all*cost,need,need*cost];
+}
+function matches(r,rf,bat){
+ const mode=el("charge").value,k=key(r);
+ if(k==="INS1")return el("housing").value==="C1.7";
+ if(k==="NUT1")return ["C1.8","C1.9"].includes(el("housing").value);
+ if(k==="J1")return (r[11]==="YX")===(el("seat").value==="YX");
+ if(mode==="NONE"&&["RT1","R3","R4","R5","U3","PAD1","WIRE1","R37"].includes(k))return false;
+ if(mode==="USB"&&["RT1","BT1","PAD1","WIRE1","FIX1","J2"].includes(k))return false;
+ if(["NTC10","NTC20"].includes(r[11]))return r[11]===(el("charge").value==="OLD"?"NTC20":"NTC10");
+ return !r[11]||[rf,bat,el("power").value,el("port").value].includes(r[11])}
+function subset(){return rows.filter(r=>matches(r,el("rf").value,el("bat").value))}
+function quote(r){return calc(r,+el("qty").value,el("reuse").checked)}
+const silverBolt="https://item.taobao.com/item.htm?id=575648359890&skuId=5038999763906";
+function purchase(r,need,total){
+ // 一卷或一包足够当前两种批量（1 台、5 台），不重复计卷。
+ if(need&&r[8]!=="自填"&&["PAD1","PAD2","WIRE1","FIX1"].includes(key(r)))return [1,Number(direct[key(r)][2].split(" ")[0].slice(1)),false];
+ const [title,,detail]=channel(r);
+ const price=/^¥([\d.]+) \/ (?:(\d+) )?(只|片)/.exec(detail);
+ if(!price||!need||r[8]==="自填")return ["",total,false];
+ const count=Math.ceil(need/Number(price[2]||1));
+ return [count,count*Number(price[1]),/候选|替代/.test(title)];
+}
+function sum(){
+ let u=0,g=0,p=0,budget=0,quoted=0,pending=0;subset().forEach((r,i)=>{
+ const [unit,gross,need,total]=quote(r);u+=unit;g+=gross;p+=total;
+ const [lots,money,verify]=purchase(r,need,total);
+ budget+=money;if(lots)quoted++;if(verify)pending++;
+ const n=el("n"+i);
+ n.textContent=+r[5]?need:"不装";n.classList.toggle("buy",need>0);
+ const used=calc(r,+el("qty").value,false)[2]-need;
+ if(used){let tag=document.createElement("small");tag.textContent="已抵 "+used;n.append(tag)}
+ const amount=el("p"+i);amount.textContent=total.toFixed(2);
+ if(lots){const t=document.createElement("small");t.textContent=lots+" 份 ¥"+money.toFixed(2);amount.append(t)}
+ });[["unit",u],["gross",g],["saving",g-p],["pay",p],["packed",budget]].forEach(([k,v])=>el(k).textContent=v.toFixed(2))
+ el("coverage").textContent=quoted+" 项用商品价，其中 "+pending+" 项候选"+(subset().some(r=>key(r)==="NUT1"&&+r[7]===0&&quote(r)[2]>0)?" · 未计六角螺母，请填单价":"");
+ filter();
+}
+function draw(){
+ const mode=el("charge").value;
+ rows.forEach((r,i)=>{
+  const k=key(r);
+  if(k==="R6"||k==="R30"){
+   r[1]=raw[i][1];r[5]=raw[i][5];r[10]=raw[i][10];
+   if(mode==="NONE"){
+    if(k==="R6"){r[1]=r[1].replace(" R8 "," ");r[5]="11"}
+    else {r[1]+=" R37";r[5]="7";r[10]+="，R37 仅无温检独立装配"}
+   }
+  }
+ });
+ el("trial").textContent=({
+ NTC:"带探头 · 可放电。验证后闭合 JP1 可充电，探头断线停充。R37 不装。",
+ NONE:"无探头评审 · 可放电。R37 并入 0 Ω 行，不装 U3、RT1、R3、R4、R5、R8。验证后闭合 JP1 可充电，无电芯温度保护。",
+ USB:"仅 USB · 不接电池，不装 J2 和探头。保留温检电路供调试，JP1 断开，无充放电。",
+ OLD:"历史对照，禁止混装。"
+ })[mode]+" 当前试验配置 JP1 断开，插 USB 不充电。";
+ el("scope").textContent=(mode!=="OLD"&&el("power").value==="ETA"&&el("rf").value==="A"&&el("bat").value==="36"?"C1.4 每板装 "+({NTC:86,NONE:81,USB:84})[mode]+" 件，另计屏幕、电池和结构件。":"历史选型试算，未验证。")+(el("port").value==="Rear"?"背出装 J4、R40、R41。":"侧出装 J3、R38、R39。")+"100 kΩ 和 0 Ω 按曾购各预留 6 只，实际余量待盘点。";
+ const body=document.querySelector("tbody");body.replaceChildren();
+ subset().forEach((r,i)=>{
+ const tr=body.insertRow(),cell=(s,t)=>{let c=tr.insertCell();c.textContent=s;if(t){let small=document.createElement("small");small.textContent=t;c.append(small)}return c};
+ cell(r[0],r[1]);cell(part(r),[r[3],part(r)===r[2]?"":r[2]].filter(Boolean).join(" · "));
+ const lp=cell(""),[label,url,detail]=channel(r);
+ if(url)link(lp,label,url);
+
+ if(key(r)==="U3")link(lp,"安久泰备选 · ¥2.80+2 运费","https://item.taobao.com/item.htm?id=1105491703383");
+ if(key(r)==="M1")link(lp,"白壳可选 · 304 银白 ¥2.80 / 50 只（券前）",silverBolt);
+ if(key(r)==="J2")link(lp,"插接方向图","../docs/j2-polarity.svg");
+ if(key(r)==="PAD1")link(lp,"优信绝缘覆盖胶带","https://item.taobao.com/item.htm?id=555803215066");
+ if(r[11]==="NTC20"&&key(r)==="RT1")link(lp,"20K 珠头仅台架","https://item.taobao.com/item.htm?id=881522264658&skuId=5888071774871");
+ if(key(r)==="RT1")link(lp,"MF55 系列参考","https://goodesensor.com/wp-content/uploads/2024/09/MF55-Thin-Film-NTC-Thermistor.pdf");
+ if(label==="淘宝搜索"&&!["BT1","RT1","ANT1","PAD1","PAD2","M1","NUT1"].includes(key(r))){
+  const term=/^R\d/.test(key(r))?detail.replace(" 1%",""):detail;
+  link(lp,"搜优信",shop+encodeURIComponent(term));
+ }
+ if(url&&label!=="淘宝搜索"){const s=document.createElement("small");s.textContent=detail;lp.append(s)}
+ const source=document.createElement("small");lp.append(source);
+ if(/^C\d+$/.test(r[4]))link(source,r[4],"https://www.lcsc.com/product-detail/"+r[4]+".html");
+ source.append(r[9]);
+ if(kOriginal(r,label))link(source,"原购", "https://item.taobao.com/item.htm?id="+previous(r)[1]);
+ cell(r[5]);for(let k of [6,7]){
+ let prior=previous(r);
+ let c=cell("",k===7?r[8]:prior?((prior[2]||"曾购")+" "+prior[0]):""),f=document.createElement("input");f.type="number";f.min=0;f.step=k===6?1:0.0001;f.value=r[k];f.setAttribute("aria-label",r[1]+cols[k]);
+ if(r[5]==="0")f.disabled=true;
+ if(k===6&&r.counted)c.title="已手填现存量";
+ f.onchange=()=>{const v=Number(f.value);if(f.value!==""&&Number.isFinite(v)&&v>=0&&(k!==6||Number.isInteger(v))){for(const row of rows)if((row[2]===r[2]&&row[5]!=="0"&&r[5]!=="0")||row===r){
+ row[k]=String(v);if(k===7)row[8]="自填";if(k===6)row.counted=true}
+ if(k===7)c.lastChild.textContent=r[8];else c.title="已手填现存量";el("saved").textContent="改动未保存"}f.value=r[k];sum()};c.prepend(f)
+ }cell("").id="n"+i;cell("").id="p"+i;cell(r[10])
+ });sum()
+}
+for(let id of ["housing","charge","seat","port","power","rf","bat","qty","reuse"])el(id).onchange=draw;
+el("yxOnly").onchange=()=>{if(el("yxOnly").checked)el("bought").checked=false;filter()};
+el("bought").onchange=()=>{if(el("bought").checked)el("yxOnly").checked=false;filter()};
+const storageKey="aurum.desk.a1.counts.v1";
+el("save").onclick=()=>{
+ const counts={};
+ for(const r of rows)if(r[5]!=="0"&&r.counted)counts[r[2]]=Number(r[6]);
+ try{localStorage.setItem(storageKey,JSON.stringify(counts));el("saved").textContent="已保存 "+Object.keys(counts).length+" 项手填库存"}
+ catch{el("saved").textContent="无法本地保存，请导出 CSV"}
+};
+try{
+ const counts=JSON.parse(localStorage.getItem(storageKey)||"{}");
+ for(const r of rows)if(r[5]!=="0"&&Number.isSafeInteger(counts[r[2]])&&counts[r[2]]>=0){
+  r[6]=String(counts[r[2]]);r.counted=true;el("saved").textContent="已载入手填库存"}
+}catch{el("saved").textContent="本地存储不可用，可导出 CSV"}
+el("find").oninput=filter;el("needOnly").onchange=filter;
+el("reset").onclick=()=>{el("housing").value="C1.9";el("charge").value="NTC";el("seat").value="YX";el("power").value="ETA";el("port").value="Rear";el("rf").value="A";el("bat").value="36";el("bought").checked=false;el("saved").textContent="已恢复初值，保存后覆盖盘点";raw.forEach((r,i)=>rows[i]=r.slice());el("find").value="";el("needOnly").checked=false;el("yxOnly").checked=false;draw()};
+el("download").onclick=()=>{
+ const data=[["外壳","电池模式","插座","出口","器件名称与规格",...cols.slice(0,11),"适用","台数","抵扣库存","待购量","待购元","淘宝渠道","淘宝链接","淘宝参考价或搜索词","历史数量","库存依据","原商品链接","淘宝份数","包装估算元","含候选","备选链接（不计价）"],...subset().map(r=>[el("housing").value,el("charge").value,el("seat").value,el("port").value,part(r),...r.slice(0,11),r[11]||"通用",el("qty").value,el("reuse").checked?"是":"否",quote(r)[2],quote(r)[3].toFixed(2),...channel(r),previous(r)?.[0]??"",r.counted?"手填":previous(r)?.[2]==="在途"?"在途预留":"试算",previous(r)?"https://item.taobao.com/item.htm?id="+previous(r)[1]:"",...purchase(r,...quote(r).slice(2)).map((v,i)=>i===1?v.toFixed(2):i===2?(v?"是":"否"):v),key(r)==="M1"?silverBolt:""])];
+ const csv=data.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(",")).join("\r\n");
+ const a=document.createElement("a");a.download="Aurum-C14-"+el("housing").value+"-"+el("charge").value+"-"+el("seat").value+"-"+(el("power").value==="ETA"?"C21-10u-":"")+el("port").value+"-"+el("power").value+"-"+el("rf").value+"-"+el("bat").value+"-"+el("qty").value+".csv";a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+};
+if(typeof location!=="undefined"&&location.hash==="#youxin")el("yxOnly").checked=true;
+draw();
+</script></html>

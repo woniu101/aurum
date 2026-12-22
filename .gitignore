@@ -49,8 +49,9 @@ hardware/**/*.tmp
 # the C1.7/C1.9 Fusion assemblies used for the current design.
 /hardware/aurum-desk/electronics/assembly-c1[23]/*/board.step
 /hardware/aurum-desk/electronics/assembly-c12/*/Desk-fit.f3d
-/hardware/aurum-desk/electronics/assembly-c1[234]/*/*/Desk-fit.f3d
+/hardware/aurum-desk/electronics/assembly-c13/*/*/Desk-fit.f3d
 /hardware/aurum-desk/enclosure/c1[56]/*/YX/Desk-fit.f3d
 /hardware/aurum-desk/enclosure/c17/*/YX/assembly-view/*.f3d
-/hardware/aurum-desk/enclosure/c18/*/YX/*.f3d
+/hardware/aurum-desk/enclosure/c18/*/YX/Exploded.f3d
+/hardware/aurum-desk/enclosure/c18/*/YX/Left-section.f3d
 /hardware/aurum-desk/enclosure/c1[89]/*/YX/Desk-fit.step

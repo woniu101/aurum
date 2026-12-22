@@ -1,0 +1,27 @@
+10 RT1 MF55 10k sensor envelope / 10 RT1 insulating adhesive   0.00000000 mm3
+10 RT1 MF55 10k sensor envelope / 10 RT1 joint 1   0.00000000 mm3
+10 RT1 MF55 10k sensor envelope / 10 RT1 insulated lead 1   0.00000000 mm3
+10 RT1 MF55 10k sensor envelope / 10 RT1 joint 2   0.00000000 mm3
+10 RT1 MF55 10k sensor envelope / 10 RT1 insulated lead 2   0.00000000 mm3
+10 RT1 MF55 10k sensor envelope / 09 KXW 602535   0.00000000 mm3
+10 RT1 MF55 10k sensor envelope / EDA Board 0   0.00000000 mm3
+10 RT1 insulating adhesive / 10 RT1 joint 1   0.00000000 mm3
+10 RT1 insulating adhesive / 10 RT1 insulated lead 1   0.00000000 mm3
+10 RT1 insulating adhesive / 10 RT1 joint 2   0.00000000 mm3
+10 RT1 insulating adhesive / 10 RT1 insulated lead 2   0.00000000 mm3
+10 RT1 insulating adhesive / 09 KXW 602535   0.00000000 mm3
+10 RT1 insulating adhesive / EDA Board 0   0.00000000 mm3
+10 RT1 joint 1 / 10 RT1 insulated lead 1   0.00000000 mm3
+10 RT1 joint 1 / 10 RT1 joint 2   0.00000000 mm3
+10 RT1 joint 1 / 10 RT1 insulated lead 2   0.00000000 mm3
+10 RT1 joint 1 / 09 KXW 602535   0.00000000 mm3
+10 RT1 joint 1 / EDA Board 0   0.00000000 mm3
+10 RT1 insulated lead 1 / 10 RT1 joint 2   0.00000000 mm3
+10 RT1 insulated lead 1 / 10 RT1 insulated lead 2   0.00000000 mm3
+10 RT1 insulated lead 1 / 09 KXW 602535   0.00000000 mm3
+10 RT1 insulated lead 1 / EDA Board 0   0.00000000 mm3
+10 RT1 joint 2 / 10 RT1 insulated lead 2   0.00000000 mm3
+10 RT1 joint 2 / 09 KXW 602535   0.00000000 mm3
+10 RT1 joint 2 / EDA Board 0   0.00000000 mm3
+10 RT1 insulated lead 2 / 09 KXW 602535   0.00000000 mm3
+10 RT1 insulated lead 2 / EDA Board 0   0.00000000 mm3

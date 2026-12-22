@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aurum Desk · 双面布局</title><style>
+*{box-sizing:border-box}body{margin:0 auto;padding:28px 3vw;background:#f5f4ef;color:#202c2b;max-width:1660px;font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif}
+header,nav,.bar{display:flex;align-items:center;flex-wrap:wrap;gap:12px}header{justify-content:space-between}
+header b,.num{color:#94652b;letter-spacing:2px}h1{margin:3px 0;font-size:28px}p{margin:6px 0;color:#535d5a}
+button,select,input,a{border:1px solid #d0d4cb;border-radius:6px;padding:8px 12px;color:#1c4944;font:inherit;background:white;text-decoration:none}button{background:#163b35;color:white;cursor:pointer}
+section{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:22px 0}article,aside{background:white;border:1px solid #e7e5db;border-radius:12px;padding:18px}
+h2{margin:0;font-size:17px}.bar{justify-content:space-between}.bar span{color:#596966;font-size:14px}
+svg{display:block;width:100%;margin:12px 0}.part{cursor:pointer}.part:hover .body,.on .body{fill:#ad511a;stroke:#ffc65f;stroke-width:.17}.part text{pointer-events:none}
+.pad{fill:#eac487;stroke:#f0ce92;stroke-width:.026}.on .pad{fill:#fff}.hit{fill:#ff7f41;stroke:#fcf8dc;stroke-width:.055}
+aside{display:grid;grid-template-columns:1fr 2fr;gap:14px}#detail{font-size:18px}#pins{font:14px/1.85 Consolas,monospace;overflow-wrap:anywhere}.note{font-size:13px}
+#print{display:none}@media(max-width:1000px){section,aside{grid-template-columns:1fr}article{padding:10px}}
+@media print{@page{size:A4 portrait;margin:15mm}body{background:white;padding:0;color:#111}nav,aside,.note,header p,article p,.bar span,#boardnote{display:none}
+section{display:block}article{padding:0;break-inside:avoid;margin:8mm 0;border:0}svg{width:64mm;height:37mm;margin:4mm 0}
+#print{display:block;width:50mm;border-top:1px solid #000;border-left:1px solid;border-right:1px solid;text-align:center}
+svg .board{fill:white;stroke:black}svg .body{fill:none;stroke:#666;stroke-width:.05}svg .pad{fill:#aaa;stroke:#222}svg text{fill:#111}svg .overlay{display:none}h1{font-size:15pt}h2{font-size:11pt}}
+</style>
+<header><div><b>AURUM　/　DESK　　A1</b><h1>主板双面试排</h1><p>58 × 31 × 1.6 mm　·　板载天线　·　602535　·　未布线</p></div>
+<nav><select id="model" aria-label="方案"><option value="ETA">ETA3409 试样</option><option value="FP">FP6381A 对照</option></select><input id="query" list="options" placeholder="位号或网络，如 J3、LX" size="19" aria-label="位号或网络"><datalist id="options"></datalist><button onclick="window.print()">打印 1∶1</button><a href="Aurum-A1-BOM.html">查 BOM</a></nav></header>
+<section><article><div class="bar"><h2>01　屏幕侧 · Top</h2><span>从正面看</span></div><svg id="F" viewBox="-30 -38 64 37"></svg><p>左侧进排线，右侧出 USB-C。绿色区域为板材，金色为焊盘。</p></article>
+<article><div class="bar"><h2>02　电池侧 · Bottom</h2><span>从背面看，左右翻转</span></div><svg id="B" viewBox="-34 -38 64 37"></svg><p>虚线是电池投影。天线伸出板材，电池引线、探头和键程待试装。</p></article></section>
+<div id="print">50 mm 校准线<br>按实际大小打印，关闭缩放</div>
+<aside><div><b id="detail"></b><p id="spec"></p></div><div id="pins"></div></aside>
+<p id="boardnote">点器件查看封装和焊盘，选网络查看关联焊盘。J1 上端为 1 脚，下端为 24 脚，三角标出 1 脚。圆孔为定位孔。未布线，不能制板或据此开通充电。</p>
+<p class="note">图中同时显示预留件，C23～C25 默认不装，JP1 保持断开。AP5056 背焊盘未定，USB-C、开关和电池座按库存候选试排。</p>
+<script>
+const boards=__LAYOUT__;
+const el=id=>document.getElementById(id), fmt=v=>Number(v.toFixed(4));
+let parts;
+function show(key){
+ key=key.trim().toUpperCase();
+ for(const n of document.querySelectorAll('.part'))n.classList.toggle('on',n.dataset.ref===key);
+ for(const p of document.querySelectorAll('.pad'))p.classList.toggle('hit',!!key&&p.dataset.net===key);
+ const item=parts[key], linked=Object.entries(parts).flatMap(([r,d])=>d.pads.filter(p=>p[5]===key&&key).map(p=>r+'.'+p[0]));
+ el('detail').textContent=item?key+'　'+item.part:linked.length?key+'　'+linked.length+' 个焊盘':'选择位号或网络';
+ el('spec').textContent=item?item.pkg+'　·　X '+item.x+' / Z '+item.z+' mm'+(item.status==='REVIEW'?'':'　'+item.status):'';
+ el('pins').textContent=item?[...new Set(item.pads.map(p=>p[0]+' → '+(p[5]||'—')))].join('　'):linked.join('　');
+}
+function draw(){
+ parts=boards[el('model').value];
+ const opts=new Set(Object.keys(parts));
+ for(const side of ['F','B']){
+  const s=side==='F'?1:-1;
+  let body='<path class="board" fill="#154e44" stroke="#092f29" stroke-width=".1" d="M-27 -4H26V-6.7H31V-31H16V-35H-27Z" transform="scale('+s+' 1)"/>';
+  if(s<0)body+='<rect class="overlay" x="-11" y="-29" width="36" height="25" fill="#fff" fill-opacity=".055" stroke="#acc7b7" stroke-dasharray=".42 .35" stroke-width=".09"/>';
+  for(const [r,d] of Object.entries(parts)){
+   if(d.side!==side)continue;
+   const rect=(b,attr)=>'<rect x="'+(s===1?b[0]:-b[2])+'" y="'+(-b[3])+'" width="'+fmt(b[2]-b[0])+'" height="'+fmt(b[3]-b[1])+'" '+attr+'/>';
+   body+='<g class="part" data-ref="'+r+'"><title>'+r+' '+d.part+'</title>';
+   const col=r[0]==='C'?'#996c40':r[0]==='J'?'#496980':r[0]==='L'?'#556469':'#1e2729';
+   body+=rect(d.box,'class="body" rx=".08" stroke="#9aac9d" stroke-width=".048" fill="'+col+'"');
+   for(const [n,x,y,X,Y,net,hole] of d.pads){
+    if(net)opts.add(net);
+    body+=rect([x,y,X,Y],'class="pad" data-net="'+net+'" rx="'+(r.startsWith('TP') ? .5 : .04)+'"');
+    if(hole)body+=rect([x+.3,y+.3,X-.3,Y-.3],'fill="#172626" rx=".22"');
+   }
+   for(const [u,v,dia] of d.holes)body+='<circle cx="'+s*u+'" cy="'+(-v)+'" r="'+dia/2+'" fill="white" stroke="#222" stroke-width=".055"/>';
+   if(r==='J1')body+='<path d="M-20 -25.15 l.66 -.32 v.64 Z" fill="#ffeaad" stroke="#422" stroke-width=".04"/><g fill="white" font-size=".82" text-anchor="middle"><text x="-24" y="-25">1</text><text x="-24" y="-13.4">24</text></g>';
+   if(r==='U1')body+='<rect x="-30.2" y="-36.4" width="13.2" height="5.4" fill="#b57f33"/><text x="-23.6" y="-33.25" text-anchor="middle" fill="white" font-size="1.1">ANT</text>';
+   const size=r.startsWith('TP') ? .48 : /^[RC]\d/.test(r) ? .55 : r==='U1'?1.45:.75;
+   const rot=[90,-90,270].includes(d.a)?-90:0;
+   body+='<text transform="translate('+s*d.x+' '+(-d.z)+') rotate('+rot+')" text-anchor="middle" dominant-baseline="central" font-size="'+size+'" font-family="Consolas,monospace" font-weight="bold" fill="#fff" stroke="#142a28" stroke-width=".13" paint-order="stroke">'+r+'</text></g>';
+  }
+  el(side).innerHTML=body;
+  el(side).onclick=e=>{const r=e.target.closest('.part')?.dataset.ref;if(r){el('query').value=r;show(r)}};
+ }
+ el('options').innerHTML=[...opts].map(k=>'<option value="'+k+'"></option>').join('');
+ show(el('query').value||'U1')
+}
+el('model').onchange=draw;el('query').oninput=e=>show(e.target.value);draw();
+</script></html>

@@ -1,0 +1,24 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aurum Desk · C1.2 装配评审</title>
+<style>
+body{background:#f6f4ee;color:#272b2e;font:16px/1.7 system-ui;margin:4vw auto;width:min(94%,1080px)}
+small,a{color:#885212}h1{font-size:clamp(26px,4vw,44px);margin:8px 0}button{border:1px solid #ddd3c4;padding:10px 16px;background:none;border-radius:6px;cursor:pointer;color:inherit;font:inherit}button[aria-pressed=true]{background:#242728;color:white}
+nav{display:flex;gap:8px;flex-wrap:wrap}img{width:100%;border-radius:10px;display:block}figure{margin:0}section{display:grid;grid-template-columns:1fr 1fr;gap:16px}p{max-width:54em}h2{margin-top:32px}figcaption{padding:8px 0} @media(max-width:680px){section{grid-template-columns:1fr}}</style>
+<small>AURUM　/　DESK　　 C1.2　·　装配评审　/　未打样</small>
+<h1>平背楔形外壳</h1>
+<nav><button>主选 · 优信 10 mm</button><button>备选 · Y449 10.5 mm</button><button>侧出 J3</button><button>对照 C1.1</button></nav>
+<p id="spec"></p><img id="back" alt="背面开口"><p><a id="cad">Fusion 归档</a>　<a id="step">STEP 装配</a>　<a href="https://item.taobao.com/item.htm?id=573090887123">优信电子 · 查看规格</a>　<a href="../../electronics/Desk-C1.2.html">主板试排</a>　<a href="../../electronics/Desk-C1.2-Side.html">侧出专板</a>　<a href="README.md">评审记录</a></p>
+<section><figure><img id="angle" alt="正面"><figcaption>正面 · 屏幕为演示数据</figcaption></figure><figure><img id="tray" alt="后壳内侧"><figcaption>后壳内侧 · 上沿及螺柱</figcaption></figure></section>
+<h2>C1.2 如何合盖</h2><p>先装帽件、主板和屏幕组件。前框下沿向外张开约 6.5°，将两个上钩送入挡台下方，再转回底边锁两颗 M2。两侧短止口辅助对齐。图中省略实际螺钉与胶层。</p>
+<section><figure><img src="inside.png" alt="上钩及电池"><figcaption>移除后壳 · 上钩分列两侧</figcaption></figure><figure><img src="C1.2-youxin-fixture.png" alt="内部止挡"><figcaption>移除前框与屏幕 · 主板定位</figcaption></figure></section>
+<script>
+const el=id=>document.getElementById(id),buttons=document.querySelectorAll('button');
+function show(i){
+ const port=['youxin','rear','side','rear'][i],base=i===3?'../c11/':'',cad=base+(i===3?'C1.1-':'C1.2-')+port;
+ buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+ el('spec').textContent=['深 24.8 mm，背孔 9.90 × 4.86 mm。已按 PDF 建 16 孔、4 槽，外壳截面仍为估算。焊环不足，暂停制板。','深 25.3 mm，背孔 9.90 × 4.86 mm。沿用 C1.1 焊孔，取消包胶凹槽，座口名义突出 0.30 mm。','深 25.3 mm，沿用侧孔 10.2 × 5.5 mm。仅焊 J3。','深 26.5 mm，背部 15 × 9.5 mm 凹槽深 1.2 mm，未设上钩。'][i];
+ for(const id of ['angle','back'])el(id).src=base+port+'-'+id+'.png';
+ el('tray').src=cad+'-tray.png';el('cad').href=cad+'.f3d';el('step').href=cad+'.step'
+}
+buttons.forEach((b,i)=>b.onclick=()=>show(i));show(0)
+</script></html>

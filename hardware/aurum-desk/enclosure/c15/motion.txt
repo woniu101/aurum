@@ -1,0 +1,18 @@
+Rear
+cap 28 Captive slider 320 {}
+cap 23 Key cap 320 {}
+cap 24 Key cap 320 {}
+module 280 {}
+bezel 350 {}
+press 23 Key cap 45 {}
+press 24 Key cap 45 {}
+slider 113 {}
+Side
+cap 28 Captive slider 320 {}
+cap 23 Key cap 320 {}
+cap 24 Key cap 320 {}
+module 280 {}
+bezel 350 {}
+press 23 Key cap 45 {}
+press 24 Key cap 45 {}
+slider 113 {}

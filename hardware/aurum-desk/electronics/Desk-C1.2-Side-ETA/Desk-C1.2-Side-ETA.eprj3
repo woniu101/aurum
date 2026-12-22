@@ -1,0 +1,105 @@
+{
+  "name": "Desk-C1.2-Side-ETA",
+  "format": "folder",
+  "profile": {
+    "boards": {
+      "3b4e3648f299dc4f": {
+        "uuid": "3b4e3648f299dc4f",
+        "title": "Desk",
+        "zIndex": 1
+      }
+    },
+    "schematics": {
+      "a42be77b8d4e394a": {
+        "uuid": "a42be77b8d4e394a",
+        "name": "Desk",
+        "board": "3b4e3648f299dc4f",
+        "source": "",
+        "version": "1797379200000",
+        "updateTime": 1797379200000
+      }
+    },
+    "sheets": {
+      "adeac6106cdba7e6": {
+        "uuid": "adeac6106cdba7e6",
+        "title": "01-Core",
+        "schematic_uuid": "a42be77b8d4e394a",
+        "zIndex": 1,
+        "source": "",
+        "version": "1797379200000",
+        "updateTime": 1797379200000
+      },
+      "1bb595f8229c7e0b": {
+        "uuid": "1bb595f8229c7e0b",
+        "title": "02-USB",
+        "schematic_uuid": "a42be77b8d4e394a",
+        "zIndex": 2,
+        "source": "",
+        "version": "1797379200000",
+        "updateTime": 1797379200000
+      },
+      "579960c1b709427f": {
+        "uuid": "579960c1b709427f",
+        "title": "03-Charge",
+        "schematic_uuid": "a42be77b8d4e394a",
+        "zIndex": 3,
+        "source": "",
+        "version": "1797379200000",
+        "updateTime": 1797379200000
+      },
+      "6ebc06a0bcd23837": {
+        "uuid": "6ebc06a0bcd23837",
+        "title": "04-Power",
+        "schematic_uuid": "a42be77b8d4e394a",
+        "zIndex": 4,
+        "source": "",
+        "version": "1797379200000",
+        "updateTime": 1797379200000
+      },
+      "a2cbb0f7ff78fe44": {
+        "uuid": "a2cbb0f7ff78fe44",
+        "title": "05-Display",
+        "schematic_uuid": "a42be77b8d4e394a",
+        "zIndex": 5,
+        "source": "",
+        "version": "1797379200000",
+        "updateTime": 1797379200000
+      },
+      "2b81f3249649f2ef": {
+        "uuid": "2b81f3249649f2ef",
+        "title": "06-Controls",
+        "schematic_uuid": "a42be77b8d4e394a",
+        "zIndex": 6,
+        "source": "",
+        "version": "1797379200000",
+        "updateTime": 1797379200000
+      },
+      "fe7b331f2e947f5b": {
+        "uuid": "fe7b331f2e947f5b",
+        "title": "07-Options",
+        "schematic_uuid": "a42be77b8d4e394a",
+        "zIndex": 7,
+        "source": "",
+        "version": "1797379200000",
+        "updateTime": 1797379200000
+      }
+    },
+    "pcbs": {
+      "7e5c756b11e78657": {
+        "uuid": "7e5c756b11e78657",
+        "title": "Desk-C1.2-Side-ETA",
+        "name": "Desk-C1.2-Side-ETA",
+        "board": "3b4e3648f299dc4f",
+        "zIndex": 1,
+        "source": "",
+        "version": "1797379200000",
+        "updateTime": 1797379200000
+      }
+    },
+    "panels": {},
+    "blockSymbols": {},
+    "simSchematics": {},
+    "simulations": {}
+  },
+  "config": {}
+}

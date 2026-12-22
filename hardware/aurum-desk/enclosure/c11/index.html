@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aurum Desk · C1.1 双接口选装评审</title>
+<style>
+*{box-sizing:border-box}body{background:#f7f5ef;color:#262623;font:15px/1.75 "Microsoft YaHei",sans-serif;margin:auto;padding:24px 4vw 50px;max-width:1560px}
+header,nav,footer,.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header,footer{padding:12px 0 20px;border-bottom:1px solid #d1cdc3}strong{font:600 23px Arial;letter-spacing:4px}span,small,.eyebrow{color:#826138;letter-spacing:1px;font-weight:600}
+h1{font:normal 42px/1.25 Georgia;margin:24px 0 10px}h2{font-size:24px;font-weight:500;margin:0}p{margin:6px 0 16px;color:#5e5d56}
+a{color:#73542e;text-decoration-line:underline;text-underline-offset:4px}figure{margin:0}figcaption{padding:8px 0;color:#625d54}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}img{width:100%;display:block;border-radius:12px}button{font:inherit;font-size:15px;background:transparent;color:inherit;cursor:pointer;border:none;padding:8px 22px;border-radius:22px}button[aria-pressed=true]{color:#fff;background:#302e29}
+nav{background:#e8e5dc;padding:3px;border-radius:28px;gap:4px}.bar{margin:24px 0 14px}section{margin-top:24px;border-top:1px solid #d1cdc3;padding:20px 0}
+.note{padding:14px 20px;background:#ede9dd;border-radius:10px}footer{border-top:1px solid #d1cdc3;border-bottom:0}
+@media(max-width:780px){.grid{grid-template-columns:1fr;gap:8px}h1{font-size:32px}button{padding:6px 14px}section{margin-top:12px}body{padding:12px 5vw}}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:12px;align-items:end}input{width:100%;font:16px Consolas,monospace;padding:9px;background:white;border:1px solid #d9d4c6;border-radius:5px}#restore{background:#234c42;color:white}#results{white-space:pre-line;font-variant-numeric:tabular-nums;margin-top:1em}
+</style></head><body>
+<header><strong>Λ　AURUM</strong><small>DESK　 /　 C1.1　·　排线试装</small><a href="../../electronics/Desk-C1.1.html">查看 PCB 双面图 ↗</a></header>
+<main>
+<h1>从玻璃边缘到 24P 插座</h1>
+<p>排线先沿屏幕左边伸出 1.25 mm，绕过两道弯，再平直进入顺时针旋转 12° 的 J1。两种出线方向共用这套结构。</p>
+<div class="grid">
+<figure><a href="routing.png"><img src="routing.png" alt="屏幕侧 J1 与升压器件局部"></a><figcaption>移去前框和屏幕。橙色为排线，白色为 J1，底部黑色方块为 L1。</figcaption></figure>
+<figure><a href="bend.png"><img src="bend.png" alt="侧面排线"></a><figcaption>从左侧看。绿色主板在左，屏幕在右。第二弯上下边按最大占用空间显示。</figcaption></figure>
+</div>
+<section><h2>排线展开检查</h2>
+<p>输入实测值，检查当前 J1 固定位置下的余量。单位为 mm。采用两段半径 0.95 的圆弧。插深和根部层位暂按模型，数值只用于评审。</p>
+<div class="grid">
+<div>
+<form id="measure">
+<label>尾长<input id="length" type="number" step="any" min="12" max="16" value="14.30" required></label>
+<label>补强长度<input id="stiff" type="number" step="any" min="4" max="8" value="6.50" required></label>
+<label>插入深度<input id="insert" type="number" step="any" min="1" max="3.5" value="2.05" required></label>
+<label>上边距<input id="top" type="number" step="any" min="7" max="9" value="8.15" required></label>
+<label>玻璃宽<input id="width" type="number" step="any" min="58" max="60" value="59.2" required></label>
+<label>玻璃高<input id="height" type="number" step="any" min="28" max="30" value="29.2" required></label>
+<label>玻璃厚<input id="thick" type="number" step="any" min=".7" max="1.3" value="1.00" required></label>
+<button type="button" id="restore">恢复设计值</button>
+</form>
+<p id="results" aria-live="polite"></p>
+</div><figure>
+<svg viewBox="-1 -1 19 15" style="display:block;width:100%;max-height:320px" id="flat" role="img" aria-label="从玻璃边缘至尾端的展开图"></svg>
+<figcaption>左侧接玻璃，右侧插入 J1。金色为弯曲区，青色为补强，深绿为插入段。补强预设为上限 6.50。</figcaption></figure>
+</div>
+<p class="note">插座槽宽暂按 12.64，排线宽 12.50，单边仅 0.07。即使弯曲余量足够，也需要断电试插确认针脚对齐。图形不按实物打印比例。</p>
+</section>
+<section>
+<div class="bar"><div><h2>两种 USB 后壳</h2><span>75 × 40 × 26.5 mm　 /　 12°　 /　 602535</span></div>
+<nav aria-label="USB 装配"><button id="rear" aria-pressed="true">背出　J4</button><button id="side" aria-pressed="false">侧出　J3</button></nav></div>
+<p id="desc" aria-live="polite"></p>
+<div class="grid">
+<figure><a><img id="angle" alt="合壳正面与侧面"></a><figcaption>01　屏幕使用固件演示帧，实物颜色与表面以样件为准。</figcaption></figure>
+<figure><a><img id="back" alt="后壳、USB、维护孔及螺位"></a><figcaption>02　后壳小孔用于 BOOT，底部两处为螺钉通道。</figcaption></figure>
+</div>
+<div class="note"><b>仅用于评审</b>　双座共用 VBUS 和 CC，只能选焊一种。PCB 尚未布线，JP1 默认断开。整机模型不可直接送印。点击图片可看原图。</div>
+<section><h2>拆掉后壳，看电池如何放置</h2><p>从背面观察，电池位于右下，导线朝左。机壳内侧留出胶垫、探头和线束空间。灰色块为电池包络，橙色为线束或排线占位。</p>
+<div class="grid"><figure><a><img id="battery" alt="主板电池侧合装"></a><figcaption>03　主板与电池位置</figcaption></figure><figure><a><img id="tray" alt="后盖内侧电池托台和限位筋"></a><figcaption>04　从内侧观察后壳，左右相对背视图翻转</figcaption></figure></div></section>
+<section><h2>屏幕侧与板边固定</h2><p>上、下边限位，前后壳夹持板边。插座位置由 EDA 布局生成。玻璃、补强和折弯尺寸仍待实测。</p>
+<div class="grid"><figure><a><img id="fixture" alt="主板正面"></a><figcaption>05　屏侧元件与后壳支点</figcaption></figure><figure><a><img id="front" alt="Fusion 前框"></a><figcaption>06　前框、凹标和三颗键帽</figcaption></figure></div></section>
+</section><footer><a id="f3d">Fusion 源文件</a><a id="step">STEP 合装</a><a href="../../electronics/Desk-C1.1-ETA/assembly.csv">选装清单</a><a href="README.md">尺寸与验证记录</a><a href="../../docs/c1-plan.md">开发方案</a></footer>
+</main>
+<script>
+const by=id=>document.getElementById(id);
+function show(port){
+ for(const n of ['rear','side'])by(n).setAttribute('aria-pressed',String(n===port));
+ const base='C1.1-'+port;
+ for(const name of ['angle','back','battery','tray','fixture','front']){
+  const file=(['angle','back'].includes(name)?port:base)+'-'+name+'.png';
+  by(name).src=file;by(name).parentElement.href=file;
+ }
+ for(const fmt of ['step','f3d'])by(fmt).href=base+'.'+fmt;
+ by('desc').textContent=port==='rear'?'背出优先。立式 Y449 配 R40、R41，后盖局部下沉 1.2 mm，侧边由后盖延伸片封口。':'侧出复用库存座。卧式 CF003 候选配 R38、R39，右侧插口齐平，后背不留 USB 孔。';
+}
+for(const id of ['rear','side'])by(id).onclick=()=>show(id);
+show('rear');
+function assess(){
+ const form=by('measure'),msg=by('results'),svg=by('flat');
+ if(!form.checkValidity()){msg.textContent='请检查输入范围';svg.innerHTML='';return}
+ const [L,K,I,T,W,H,D]=['length','stiff','insert','top','width','height','thick'].map(k=>Number(by(k).value));
+ const c=Math.cos(Math.PI/15),s=Math.sin(Math.PI/15),r=.95,arc=r*Math.PI/2;
+ const h=20/c+H/2-T-6.25,d=3.87+D,span=(12.65-d*c-h*s-r*c-r)/c;
+ const b=L-1.25-arc-span-arc/c;
+ const dx=-W/2-1.25+c*b+21.48-c*(I-3.35),dz=h*c-d*s-s*(r+span+arc/c+b)-16.3123+s*(I-3.35);
+ const shift=(dx*c-dz*s)/(1+c),a=1.25+shift,off=(dx-shift*(1+c))*s+(dz+shift*s)*c;
+ const t=6.25*s/c,bridge=span-t,reserve=b-shift-t-K,wall=32.875-W/2-a-r-.06;
+ const ok=a>=1&&a<=1.5&&bridge>0&&reserve>0&&Math.abs(off)<.07&&wall>0;
+ msg.style.color=ok?'#225445':'#9b3d1e';
+ msg.textContent=[ok?'几何初筛通过，仍需实测':'超出当前模型余量，请复核',...['根部直段','两弯间最短直段','补强前最小余量','沿针排偏移','前框侧壁余量'].map((title,i)=>title+'　'+[a,bridge,reserve,off,wall][i].toFixed(3))].join(String.fromCharCode(10));
+ const u=a+arc+bridge,v=u+2*t,g=arc/c;
+ svg.innerHTML=`<rect width="${L}" height="12.5" fill="#f2e7d2"/><rect x="${a}" width="${arc}" height="12.5" fill="#d99027"/><polygon points="${u},0 ${u+g},0 ${v+g},12.5 ${v},12.5" fill="#d99027"/><rect x="${L-K}" width="${K}" height="12.5" fill="#9dc6b5" opacity=".8"/><rect x="${L-I}" width="${I}" height="12.5" fill="#195048"/><rect width="${L}" height="12.5" fill="none" stroke="#373732" stroke-width=".05"/><g font-size=".72" fill="#31312e"><text y="-.25">玻璃边缘</text><text x="${L}" y="-.25" text-anchor="end">J1</text><text x="${L+.25}" y=".65">1</text><text x="${L+.25}" y="12.4">24</text></g>`;
+}
+by('measure').oninput=assess;
+by('measure').onsubmit=e=>e.preventDefault();
+by('restore').onclick=()=>{by('measure').reset();assess()};
+assess();
+</script></body></html>

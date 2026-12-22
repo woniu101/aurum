@@ -1,0 +1,11 @@
+{
+  "autodeskProduct": "Fusion360",
+  "type": "script",
+  "author": "Aurum",
+  "description": {
+    "": "Rev.A packaging and interference study"
+  },
+  "version": "1.0",
+  "runOnStartup": false,
+  "supportedOS": "windows|mac"
+}

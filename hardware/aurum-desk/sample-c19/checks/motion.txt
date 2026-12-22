@@ -1,0 +1,24 @@
+Rear
+cap 28 Captive slider 320 {}
+cap 23 Key cap 320 {}
+cap 24 Key cap 320 {}
+module 280 {}
+bezel 350 {}
+press 23 Key cap 55 {}
+press 24 Key cap 55 {}
+slider 113 {}
+fasteners 380 {}
+feed 41 M2 DIN934 AF4 316 {}
+feed 42 M2 DIN934 AF4 316 {}
+Side
+cap 28 Captive slider 320 {}
+cap 23 Key cap 320 {}
+cap 24 Key cap 320 {}
+module 280 {}
+bezel 350 {}
+press 23 Key cap 55 {}
+press 24 Key cap 55 {}
+slider 113 {}
+fasteners 380 {}
+feed 41 M2 DIN934 AF4 316 {}
+feed 42 M2 DIN934 AF4 316 {}

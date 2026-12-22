@@ -1,0 +1,10 @@
+Rear 01 Front bezel [80.    22.521 40.   ] 7.856 True 1
+Rear 02 Wedge rear [80.  16.6 40. ] 13.411 True 1
+Rear 23 Key cap [8.24 6.4  5.9 ] 0.159 True 1
+Rear 24 Key cap [8.24 6.4  5.9 ] 0.157 True 1
+Rear 28 Captive slider [8.   6.5  6.35] 0.148 True 1
+Side 01 Front bezel [80.    22.521 40.   ] 7.648 True 1
+Side 02 Wedge rear [80.  16.9 40. ] 14.244 True 1
+Side 23 Key cap [8.24 6.4  5.9 ] 0.159 True 1
+Side 24 Key cap [8.24 6.4  5.9 ] 0.157 True 1
+Side 28 Captive slider [8.   6.5  6.35] 0.148 True 1

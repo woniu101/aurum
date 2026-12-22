@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aurum Desk · C1 双接口选装评审</title>
+<style>
+*{box-sizing:border-box}body{background:#f7f5ef;color:#262623;font:15px/1.75 "Microsoft YaHei",sans-serif;margin:auto;padding:24px 4vw 50px;max-width:1560px}
+header,nav,footer,.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header,footer{padding:12px 0 20px;border-bottom:1px solid #d1cdc3}strong{font:600 23px Arial;letter-spacing:4px}span,small,.eyebrow{color:#826138;letter-spacing:1px;font-weight:600}
+h1{font:normal 42px/1.25 Georgia;margin:24px 0 10px}h2{font-size:24px;font-weight:500;margin:0}p{margin:6px 0 16px;color:#5e5d56}
+a{color:#73542e;text-decoration-line:underline;text-underline-offset:4px}figure{margin:0}figcaption{padding:8px 0;color:#625d54}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}img{width:100%;display:block;border-radius:12px}button{font:inherit;font-size:15px;background:transparent;color:inherit;cursor:pointer;border:none;padding:8px 22px;border-radius:22px}button[aria-pressed=true]{color:#fff;background:#302e29}
+nav{background:#e8e5dc;padding:3px;border-radius:28px;gap:4px}.bar{margin:24px 0 14px}section{margin-top:24px;border-top:1px solid #d1cdc3;padding:20px 0}
+.note{padding:14px 20px;background:#ede9dd;border-radius:10px}footer{border-top:1px solid #d1cdc3;border-bottom:0}
+@media(max-width:780px){.grid{grid-template-columns:1fr;gap:8px}h1{font-size:32px}button{padding:6px 14px}section{margin-top:12px}body{padding:12px 5vw}}
+</style></head><body>
+<header><strong>Λ　AURUM</strong><small>DESK　 /　 C1　·　2026.12.16</small><a href="../../electronics/Desk-C1.html">查看 PCB 双面图 ↗</a></header>
+<main>
+<div class="bar"><div><h1>同一块主板，两种出线方向</h1><span>75 × 40 × 26.5 mm　 /　 12°　 /　 602535</span></div>
+<nav aria-label="USB 装配"><button id="rear" aria-pressed="true">背出　J4</button><button id="side" aria-pressed="false">侧出　J3</button></nav></div>
+<p id="desc" aria-live="polite"></p>
+<div class="grid">
+<figure><a><img id="angle" alt="合壳正面与侧面"></a><figcaption>01　屏幕使用固件演示帧，实物颜色与表面以样件为准。</figcaption></figure>
+<figure><a><img id="back" alt="后壳、USB、维护孔及螺位"></a><figcaption>02　后壳小孔用于 BOOT，底部两处为螺钉通道。</figcaption></figure>
+</div>
+<div class="note"><b>仅用于评审</b>　双座共用 VBUS 和 CC，只能选焊一种。PCB 尚未布线，JP1 默认断开。整机模型不可直接送印。点击图片可看原图。</div>
+<section><h2>拆掉后壳，看电池如何放置</h2><p>从背面观察，电池位于右下，导线朝左。机壳内侧留出胶垫、探头和线束空间。灰色块为电池包络，橙色为线束或排线占位。</p>
+<div class="grid"><figure><a><img id="battery" alt="主板电池侧合装"></a><figcaption>03　主板与电池位置</figcaption></figure><figure><a><img id="tray" alt="后盖内侧电池托台和限位筋"></a><figcaption>04　从内侧观察后壳，左右相对背视图翻转</figcaption></figure></div></section>
+<section><h2>屏幕侧与板边固定</h2><p>上、下边限位，前后壳夹持板边。插座位置由 EDA 布局生成。玻璃、补强和折弯尺寸仍待实测。</p>
+<div class="grid"><figure><a><img id="fixture" alt="主板正面"></a><figcaption>05　屏侧元件与后壳支点</figcaption></figure><figure><a><img id="front" alt="Fusion 前框"></a><figcaption>06　前框、凹标和三颗键帽</figcaption></figure></div></section>
+<footer><a id="f3d">Fusion 源文件</a><a id="step">STEP 合装</a><a href="../../electronics/Desk-C1-ETA/assembly.csv">选装清单</a><a href="README.md">尺寸与验证记录</a><a href="../../docs/c1-plan.md">开发方案</a></footer>
+</main>
+<script>
+const by=id=>document.getElementById(id);
+function show(port){
+ for(const n of ['rear','side'])by(n).setAttribute('aria-pressed',String(n===port));
+ const base='C1-'+port;
+ for(const name of ['angle','back','battery','tray','fixture','front']){
+  const file=(['angle','back'].includes(name)?port:base)+'-'+name+'.png';
+  by(name).src=file;by(name).parentElement.href=file;
+ }
+ for(const fmt of ['step','f3d'])by(fmt).href=base+'.'+fmt;
+ by('desc').textContent=port==='rear'?'背出优先。立式 Y449 配 R40、R41，后盖局部下沉 1.2 mm，侧边由后盖延伸片封口。':'侧出复用库存座。卧式 CF003 候选配 R38、R39，右侧插口齐平，后背不留 USB 孔。';
+}
+for(const id of ['rear','side'])by(id).onclick=()=>show(id);
+show('rear');
+</script></body></html>
