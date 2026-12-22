@@ -10,6 +10,7 @@ src-tauri/binaries/*.exe
 src-tauri/gen/
 .runtime*/
 .runtime-auth/
+*.enc
 *.p12
 *.dpapi
 *.tsbuildinfo
